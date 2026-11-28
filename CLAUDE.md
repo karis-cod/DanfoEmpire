@@ -22,7 +22,9 @@ Team: Jacob (systems, gameplay scenes, builds) and Karris (UI, content, art, tes
 - Smoke test (also the Stop hook): `bash scripts/smoke.sh`
 - Validate data: `godot --headless --path . -s tools/validate_data.gd`
 - Balance sim: `godot --headless --path . -s tools/balance_sim.gd`
-- Debug APK: `bash scripts/build_apk.sh`, then `adb install -r build/danfo-empire-debug.apk`
+- Unit tests: add `check_*` functions to `tests/run_tests.gd`; `smoke.sh` runs it.
+- Debug APK: `bash scripts/build_apk.sh`, then copy `build/danfo-empire-debug.apk` to the phone and open it. The phones cannot use USB debugging, so never rely on `adb`.
+- Desktop screenshot: `"$GODOT" --path . --resolution 1080x1920 --write-movie build/shots/x.png --fixed-fps 30 --quit-after 90 res://<scene>.tscn` (real window, never `--headless`).
 - Godot is not on PATH: set `GODOT` to the console executable in `.claude/settings.local.json` under `env`.
 
 ## Conventions
@@ -32,6 +34,17 @@ Team: Jacob (systems, gameplay scenes, builds) and Karris (UI, content, art, tes
 - Signal and function names in `docs/ARCHITECTURE.md` are a contract. Change them only with both teammates.
 - One main action per screen. Touch targets at least 48dp. Main action in the lower third.
 - Finish every task by running the smoke test. If it fails, fix it before reporting done.
+- Never write `uid://` values by hand, and never rename or move files outside the Godot editor. Commit `.uid` and `.import` files; ignore only `.godot/`.
+- A parse check is not a run: any change the player sees needs a desktop screenshot (playtest skill) before it is called done.
+- Tool scripts (`extends SceneTree`) do their work in a helper called from `_init()`, then call `quit()`. A runtime error then still quits, and `smoke.sh` catches the `SCRIPT ERROR` line in the log.
+- Never pass `--debug` or `-d` to Godot in scripts: on Windows a parse error then hangs forever.
+
+## Tools Claude can use
+- `godot-lsp` MCP (minimal-godot-mcp 0.1.9, `.mcp.json`): live GDScript diagnostics and the Godot console. Needs the Godot editor open on this project (LSP port 6005). Use `get_diagnostics` after editing a script.
+- `godot-mcp` MCP (satelliteoflove 4.3.0, addon in `addons/godot_mcp`, enable it in Project Settings > Plugins): run the game, freeze and step the game clock, send input, read state as JSON, take screenshots. Needs the editor open. Use it for desktop playtests. Its game bridge does nothing outside the editor debugger; remove `MCPGameBridge` from autoloads before the final APK export.
+- Context7 plugin: up-to-date Godot 4.7 docs. Check an API there before using one you are not sure exists in 4.7.
+- Godot skills in `.claude/skills/godot-*` (from awesome-gamedev-agent-skills, pinned; see `.claude/third_party/`). Their commands say `godot`: use `"$GODOT"` instead.
+- No `adb`: the phones cannot use USB debugging. Playtest on the desktop (playtest skill); humans test the APK on the phone.
 
 ## Read these
 @docs/PRD.md

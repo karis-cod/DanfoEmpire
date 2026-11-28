@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "godot-lsp": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@ryanmazzolini/minimal-godot-mcp@0.1.9"
+      ],
+      "env": {
+        "GODOT_DAP_CONNECT": "lazy"
+      }
+    },
+    "godot-mcp": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "@satelliteoflove/godot-mcp@4.3.0"
+      ]
+    }
+  }
+}
