@@ -1,0 +1,22 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Builds
+/build/
+*.apk
+*.aab
+
+# Signing and secrets
+*.keystore
+*.jks
+export_credentials.cfg
+
+# Personal Claude Code files
+CLAUDE.local.md
+.claude/settings.local.json
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
