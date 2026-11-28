@@ -12,4 +12,4 @@ apk="build/danfo-empire-debug.apk"
 "$GODOT_BIN" --headless --path . --export-debug "Android" "$apk"
 [ -f "$apk" ] || { echo "build_apk: no APK produced" >&2; exit 1; }
 echo "build_apk: $apk ($(du -h "$apk" | cut -f1))"
-echo "Install: adb install -r $apk"
+echo "Copy $apk to the phone (USB file transfer, Drive or WhatsApp) and open it to install."
