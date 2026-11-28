@@ -1,0 +1,155 @@
+# Danfo Empire: Architecture
+
+How the code is organised, and the interfaces Karris's screens connect to. Jacob owns this file; Karris suggests edits.
+Nothing here is gameplay code. Function and signal names are the agreed contract; change them only together.
+
+## 1. Stack [DECIDED]
+
+| Piece | Choice |
+|---|---|
+| Engine | Godot 4.7.2 stable, standard build (not .NET). Both teammates use the same version. |
+| Language | GDScript, typed |
+| Renderer | Mobile |
+| Target | Android APK, arm64-v8a |
+| Screen | Portrait, 1080×1920 base, stretch mode `canvas_items`, aspect `expand`; test 16:9 and 20:9 |
+| Saves | Local JSON on the phone |
+| Network | None. No ads, no analytics, no accounts. |
+
+## 2. Three layers
+
+1. **Data** (`data/*.json`): content and every number. No numbers hard-coded in scripts.
+2. **Systems** (`src/systems/`): pure game logic. No nodes, no UI, testable headless.
+3. **UI** (`src/ui/`, `src/scenes/`): shows state and sends taps to systems.
+
+Each layer only talks to the one next to it. Systems never call each other directly: they talk through `EventBus` signals.
+
+## 3. Folder layout
+
+```
+data/            events.json, passengers.json, routes.json, upgrades.json
+src/autoload/    game_state.gd, event_bus.gd, save_store.gd, rng.gd, audio_bus.gd
+src/systems/     change.gd, meters.gd, day_loop.gd, passengers.gd, events.gd, shop.gd
+src/ui/          Karris: main_menu, morning, shop, evening, run_end, settings, unlocks, pause, hud, theme
+src/scenes/      Jacob: route, event_card
+tests/           worked examples from docs/RULES.md as tests
+tools/           validate_data.gd, balance_sim.gd
+scripts/         smoke.sh, build_apk.sh
+```
+
+## 4. Autoloads
+
+| Autoload | Job |
+|---|---|
+| `GameState` | The current run: day, cash, meters, flags, owned upgrades, route. The only place run state lives. |
+| `EventBus` | Signals only. No logic. |
+| `SaveStore` | Load and save JSON. Survives an empty or corrupted file. |
+| `Rng` | The only source of randomness. Seedable for the daily route. |
+| `AudioBus` | Plays short sounds by name (`tap`, `coin`, `error`, `horn`). |
+
+## 5. EventBus signals [PROPOSED contract]
+
+```gdscript
+# run and day flow
+signal run_started(seed: int, is_daily: bool)
+signal day_started(day: int, route_id: String)
+signal stop_started(stop_index: int, stop_count: int)
+signal day_ended(ledger: Dictionary)        # {"earned": int, "spent": int, "lines": Array}
+signal run_ended(reason: String)            # see section 8
+
+# meters
+signal cash_changed(old_value: int, new_value: int)
+signal meter_changed(meter: String, old_value: int, new_value: int)   # "goodwill" | "bus" | "park"
+signal meter_in_danger(meter: String)
+
+# passengers and change
+signal passenger_arrived(passenger: Dictionary)
+signal change_updated(given: Array[int], due: int)
+signal passenger_served(result: String)     # "exact" | "overpaid" | "rejected_fake" | "accepted_fake"
+signal passenger_left(passenger_id: String) # patience ran out
+
+# event cards
+signal event_card_shown(card_id: String)
+signal event_choice_made(card_id: String, choice_index: int, effects: Dictionary)
+
+# shop, unlocks, settings
+signal upgrade_bought(upgrade_id: String)
+signal unlock_bought(unlock_id: String)
+signal settings_changed(key: String, value: Variant)
+```
+
+UI rule: screens listen to signals to update, and call one system function per tap. Screens never change `GameState` themselves.
+
+## 6. System functions the UI calls [PROPOSED contract]
+
+| System | Function | Called by |
+|---|---|---|
+| `day_loop.gd` | `start_run(is_daily: bool)`, `choose_route(route_id: String)`, `next_day()` | Main menu, Morning, Evening |
+| `change.gd` | `add_note(value: int)`, `remove_note(value: int)`, `reject_note()` | Route scene |
+| `passengers.gd` | `grant_discount()`, `refuse_discount()` | Route scene (Student) |
+| `events.gd` | `choose(choice_index: int)` | Event card scene |
+| `shop.gd` | `buy(upgrade_id: String) -> bool` | Shop |
+| `SaveStore` | `save_run()`, `load_run() -> bool`, `has_run() -> bool` | Pause, Main menu |
+
+## 7. Money and change rules
+
+- **Money is always `int` naira.** Never `float`.
+- Note values: 50, 100, 200, 500 (paid notes can be larger, for example 1000).
+- `change.gd` and its rules belong to Karris, written from `docs/RULES.md` with worked examples. Every example becomes a test in `tests/`.
+- Must handle: exact change, overpaying, and the case where the change cannot be made with the notes available.
+
+## 8. Meters and run end
+
+- After every change: clamp Goodwill, Bus and Park to 0..100.
+- Checked immediately after each change: Bus = 0, Goodwill = 0, Park = 0, Park = 100.
+- Checked at the end of each day: Cash below the debt limit.
+- **[OPEN]** If two endings trigger at the same moment, which wins? Proposed order: Bus, Goodwill, Park 0, Park 100, Cash. Karris confirms in `docs/RULES.md`.
+- `run_ended(reason)` reasons: `broke`, `no_goodwill`, `bus_dead`, `park_locked_out`, `park_takeover`, `week_complete`.
+
+## 9. Data files
+
+Content only. Adding a card or upgrade must never need code. `tools/validate_data.gd` checks every file on each smoke test.
+
+Example entry, `data/events.json` (shape only, numbers are placeholders):
+
+```json
+{
+  "id": "park_dues",
+  "title": "Park dues",
+  "text": "A tout blocks your door. \"Oga, settle the park first.\"",
+  "icon": "tout",
+  "requires_flags": [],
+  "choices": [
+    { "label": "Pay ₦500", "effects": { "cash": -500, "park": 5 } },
+    { "label": "Negotiate", "effects": { "cash": -200, "park": -3 }, "set_flags": ["haggled_tout"] },
+    { "label": "Refuse", "effects": { "park": -12, "goodwill": 2 } }
+  ]
+}
+```
+
+Similar shapes: `passengers.json` (type, patience, fare range, note rules), `routes.json` (stops, fare range, hazards, unlock cost), `upgrades.json` (price, effect key, value).
+
+## 10. Randomness and the daily route
+
+- All randomness goes through `Rng`. No `randi()` or `randf()` anywhere else.
+- Daily seed: hash of the date string `YYYY-MM-DD` (local date).
+- The same seed must give the same run on two phones. Karris checks this on Day 5.
+
+## 11. Saves
+
+- One file: `user://save.json`. Holds the current run and meta progress (reputation, unlocks, best scores, settings).
+- Save at the start of each stop, after each event choice, and at the end of each day.
+- An empty, missing or corrupted file must not crash: fall back to a fresh state.
+- Write to a temp file, then rename, so a killed app cannot leave half a file.
+
+## 12. Tests and tools
+
+| Command | What it checks |
+|---|---|
+| `scripts/smoke.sh` | Boots headless, validates data, runs 20 simulated days with a bot, fails on any error or soft-lock |
+| `godot --headless -s tools/validate_data.gd` | Data file format |
+| `godot --headless -s tools/balance_sim.gd` | 1,000 runs per bot style (greedy, cautious, random) against the targets in PRD section 15 |
+| `scripts/build_apk.sh` | Debug APK |
+
+## 13. Performance budget
+
+Steady 60 FPS on a low-end Android phone. Flat shapes, few draw calls, few particles, small audio files. Test on a real phone every build day.

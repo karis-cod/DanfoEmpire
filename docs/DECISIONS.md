@@ -1,0 +1,49 @@
+# Danfo Empire: Decisions log
+
+One entry per decision, newest at the bottom. Record what was decided, why, and who agreed. Balance changes also go here with the simulator result.
+
+Format:
+
+```
+## YYYY-MM-DD: short title
+Decision: ...
+Why: ...
+Agreed by: ...
+```
+
+---
+
+## 2026-11-21: Not a driving game
+Decision: Danfo Empire is a people-and-consequences management game, not a driving game.
+Why: Several danfo driving games already exist (Lagos Run, ChopUp's Danfo series, Gidi Run). Telling the story through conductors, touts and officials sets us apart.
+Agreed by: Jacob
+
+## 2026-11-22: Godot 4.7.2 with GDScript, Android APK
+Decision: Godot 4.7.2 stable (standard build), GDScript, Mobile renderer, Android APK. Fallback is Phaser + Capacitor, only if both agree by 29 Nov.
+Why: Plain-text scenes and scripts work well with git and Claude Code; built-in Android export; light renderer for low-end phones.
+Agreed by: Jacob (Team Guide)
+
+## 2026-11-22: AI-assisted coding is allowed
+Decision: We use Claude Code. Each teammate prompts their own session.
+Why: The organizers confirmed in writing that AI-assisted coding is allowed if the team member does the prompting. Keep that email.
+Agreed by: Jacob (organizers' email)
+
+## 2026-11-22: No gameplay code before 30 Nov
+Decision: Until 30 Nov, only setup, planning, docs and design sketches.
+Why: The organizers have not said whether work may start early.
+Agreed by: Jacob (Team Guide)
+
+## 2026-11-22: Money is whole naira
+Decision: All money is stored and calculated as `int` naira. No floats.
+Why: Floats cause rounding bugs in change-giving.
+Agreed by: Jacob (Team Guide)
+
+## 2026-11-23: Simple screens, one main action each
+Decision: The first screen sketch was too busy. The approved version has one main action per screen: route choice starts the day; one passenger at a time with "Give ₦X" as the headline; Evening shows one profit number and one button.
+Why: The judges ask "can someone understand it quickly?". The dense version had too much to take in.
+Agreed by: Jacob. Karris to review.
+
+## 2026-11-23: Proposed cuts (waiting for Karris)
+Decision (proposed): Shop hidden on Day 1, opens from Day 2. No Undo button (tap a given note to take it back). Reject button only for fake notes. Ledger shows earned and spent only (details on tap). Unlocks shown at the end of a run. Save & Quit moves to a pause menu.
+Why: Follows from the "one main action" rule.
+Agreed by: pending
