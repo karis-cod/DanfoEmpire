@@ -1,10 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bedgcw2j6c05j"]
 
-[ext_resource type="Script" path="res://src/scenes/route.gd" id="1"]
+[ext_resource type="Script" uid="uid://b4w8x4wk6yih8" path="res://src/scenes/route.gd" id="1"]
 
-[node name="Route" type="Control"]
+[node name="Route" type="Control" unique_id=894597139]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1")

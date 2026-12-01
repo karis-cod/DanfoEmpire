@@ -1,7 +1,7 @@
 # Route screen: one passenger at a time, tap notes to give change, 4 to 6 stops a day.
 # Calls one system function per tap; reads state from EventBus signals.
-# PLACEHOLDER overlays stand in for Karris's Morning, Evening and Run end screens
-# (src/ui/) until they exist; the top bar stands in for her HUD.
+# Hosts the top bar (src/ui/hud.gd), Morning and Evening (src/ui/) so the systems live
+# for the whole run. A PLACEHOLDER overlay stands in for Karris's Run end screen.
 extends Control
 
 const INK: Color = Color("#16130F")
@@ -12,14 +12,11 @@ const MUTED: Color = Color("#7A6A58")
 const YELLOW: Color = Color("#F7C600")
 const GOOD: Color = Color("#7BD99B")  # Good #1F7A45 lightened for the dark sheet
 const BAD: Color = Color("#FF8A80")   # Bad #B3261E lightened for the dark sheet
-const BAD_BAR: Color = Color("#B3261E")
 const NOTE_COLOURS: Array[Color] = [Color("#0F766E"), Color("#6D28D9"), Color("#15803D"), Color("#1D4ED8")]
 const TYPE_COLOURS: Dictionary = {
 	"regular": Color("#7A6A58"), "student": Color("#1D4ED8"), "elder": Color("#6D28D9"),
 	"big_note": Color("#15803D"), "fake_note": Color("#0F766E"),
 }
-const METERS: Array[String] = ["goodwill", "bus", "park"]
-const METER_NAMES: Dictionary = {"goodwill": "Goodwill", "bus": "Bus", "park": "Park"}
 const END_TEXT: Dictionary = {
 	"broke": "Debt too deep. The bus is gone.",
 	"no_goodwill": "Nobody enters your bus.",
@@ -36,10 +33,6 @@ var _change: Change = Change.new()
 var _notes: Array[int] = []
 var _last_cash_delta: int = 0
 
-var _day: Label
-var _cash: Label
-var _bars: Dictionary = {}
-var _values: Dictionary = {}
 var _stop: Label
 var _bubble: Label
 var _figure: ColorRect
@@ -55,6 +48,8 @@ var _grant: Button
 var _refuse: Button
 var _reject: Button
 var _note_buttons: Array[Button] = []
+var _morning: Morning
+var _evening: Evening
 var _overlay: ColorRect
 var _overlay_box: VBoxContainer
 
@@ -63,16 +58,12 @@ func _ready() -> void:
 	for n: Variant in Data.game()["notes"]:
 		_notes.append(int(n))
 	_build_ui()
-	EventBus.run_started.connect(func(_s: int, _d: bool) -> void: _refresh_bar())
-	EventBus.day_started.connect(func(_d: int, _r: String) -> void: _refresh_bar())
 	EventBus.cash_changed.connect(_on_cash_changed)
-	EventBus.meter_changed.connect(func(_m: String, _o: int, _n: int) -> void: _refresh_bar())
 	EventBus.stop_started.connect(_on_stop_started)
 	EventBus.passenger_arrived.connect(_on_passenger_arrived)
 	EventBus.change_updated.connect(_on_change_updated)
 	EventBus.passenger_served.connect(_on_served)
 	EventBus.passenger_left.connect(_on_left)
-	EventBus.day_ended.connect(_on_day_ended)
 	EventBus.run_ended.connect(_on_run_ended)
 	_new_run()
 
@@ -84,37 +75,18 @@ func _process(delta: float) -> void:
 
 
 func _new_run() -> void:
+	_overlay.visible = false
 	_loop.start_run(false)
 	# Desktop screenshots skip the Morning tap: godot ... route.tscn -- --route=yaba
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--route="):
-			_start_day(arg.trim_prefix("--route="))
+			_loop.choose_route(arg.trim_prefix("--route="))
 			return
-	_show_morning()
-
-
-# PLACEHOLDER Morning: pick a route to start the day.
-func _show_morning() -> void:
-	var buttons: Array = []
-	for r: Dictionary in Data.load_file("routes")["routes"]:
-		buttons.append(["%s
-%s" % [r["name"], r["hint"]], _start_day.bind(str(r["id"]))])
-	_show_overlay("Day %d" % GameState.day, "Where to today?", buttons)
-
-
-func _start_day(route_id: String) -> void:
-	_overlay.visible = false
-	_loop.choose_route(route_id)
-
-
-func _next_day() -> void:
-	_loop.next_day()
-	_show_morning()
+	_morning.show_day()
 
 
 func _on_cash_changed(old_value: int, new_value: int) -> void:
 	_last_cash_delta = new_value - old_value
-	_refresh_bar()
 
 
 func _on_stop_started(stop_index: int, stop_count: int) -> void:
@@ -172,19 +144,11 @@ func _on_left(_id: String) -> void:
 	_say("They walked off! ▼ Goodwill", BAD)
 
 
-# PLACEHOLDER Evening.
-func _on_day_ended(ledger: Dictionary) -> void:
-	if GameState.ended_reason != "":
-		return
-	var profit: int = int(ledger["earned"]) - int(ledger["spent"])
-	var body: String = "%s₦%d today\nEarned ₦%d · Spent ₦%d" % [
-		"+" if profit >= 0 else "−", absi(profit), int(ledger["earned"]), int(ledger["spent"])]
-	_show_overlay("Day %d done" % GameState.day, body, [["Next day", _next_day]])
-
-
 # PLACEHOLDER Run end.
 func _on_run_ended(reason: String) -> void:
 	_set_taps_enabled(false)
+	_morning.visible = false
+	_evening.visible = false
 	_show_overlay("Run over" if reason != "week_complete" else "Week complete",
 		"%s\nReached day %d with ₦%d" % [END_TEXT.get(reason, reason), GameState.day, GameState.cash],
 		[["Play again", _new_run]])
@@ -206,18 +170,6 @@ func _set_taps_enabled(on: bool) -> void:
 		_patience.value = 0
 
 
-func _refresh_bar() -> void:
-	_day.text = "Day %d" % GameState.day
-	_cash.text = "%s₦%d" % ["−" if GameState.cash < 0 else "", absi(GameState.cash)]
-	_cash.add_theme_color_override("font_color", YELLOW if GameState.cash >= 0 else BAD)
-	for m: String in METERS:
-		var v: int = int(GameState.get(m))
-		var bar: ProgressBar = _bars[m] as ProgressBar
-		bar.value = v
-		bar.add_theme_stylebox_override("fill", _box(BAD_BAR if v <= int(Data.game()["danger_at"]) else YELLOW, 12, 0))
-		(_values[m] as Label).text = str(v)
-
-
 func _show_overlay(title: String, body: String, buttons: Array) -> void:
 	for c: Node in _overlay_box.get_children():
 		c.queue_free()
@@ -231,62 +183,32 @@ func _show_overlay(title: String, body: String, buttons: Array) -> void:
 	for entry: Array in buttons:
 		var btn: Button = Button.new()
 		btn.text = str(entry[0])
-		_style_button(btn, YELLOW, 44, 150)
-		btn.add_theme_color_override("font_color", INK)
-		btn.add_theme_color_override("font_pressed_color", INK)
-		btn.add_theme_color_override("font_hover_color", INK)
+		_style_button(btn, YELLOW, 44, 150, INK)
 		btn.pressed.connect(entry[1] as Callable)
 		_overlay_box.add_child(btn)
 	_overlay.visible = true
 
 
 func _build_ui() -> void:
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	# Also resets offsets, so a root node nudged in the editor cannot shift the screen.
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var sky: ColorRect = ColorRect.new()
 	sky.color = SAND
 	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(sky)
-	_build_top_bar()
+	var hud: Hud = Hud.new()
+	hud.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	add_child(hud)
 	_build_passenger_area()
 	_build_sheet()
+	_morning = Morning.new()
+	_morning.loop = _loop
+	add_child(_morning)
+	_evening = Evening.new()
+	_evening.loop = _loop
+	_evening.next_pressed.connect(func() -> void: _morning.show_day())
+	add_child(_evening)
 	_build_overlay()
-
-
-func _build_top_bar() -> void:
-	var bar: PanelContainer = PanelContainer.new()
-	bar.add_theme_stylebox_override("panel", _box(INK, 0, 24))
-	bar.set_anchors_preset(Control.PRESET_TOP_WIDE)
-	add_child(bar)
-	var col: VBoxContainer = VBoxContainer.new()
-	col.add_theme_constant_override("separation", 8)
-	bar.add_child(col)
-	var head: HBoxContainer = HBoxContainer.new()
-	col.add_child(head)
-	_day = _label("", 48, SAND)
-	_day.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(_day)
-	_cash = _label("", 72, YELLOW)
-	head.add_child(_cash)
-	for m: String in METERS:
-		var row: HBoxContainer = HBoxContainer.new()
-		row.add_theme_constant_override("separation", 16)
-		col.add_child(row)
-		var name_label: Label = _label(str(METER_NAMES[m]), 36, SAND)
-		name_label.custom_minimum_size = Vector2(200, 0)
-		row.add_child(name_label)
-		var pb: ProgressBar = ProgressBar.new()
-		pb.show_percentage = false
-		pb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		pb.custom_minimum_size = Vector2(0, 28)
-		pb.add_theme_stylebox_override("background", _box(DARK.lightened(0.15), 12, 0))
-		row.add_child(pb)
-		_bars[m] = pb
-		var value: Label = _label("", 36, SAND)
-		value.custom_minimum_size = Vector2(80, 0)
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		row.add_child(value)
-		_values[m] = value
 
 
 func _build_passenger_area() -> void:
@@ -427,7 +349,9 @@ func _box(color: Color, radius: int, pad: int = 24) -> StyleBoxFlat:
 	return sb
 
 
-func _style_button(b: Button, color: Color, font_size: int, height: int) -> void:
+func _style_button(b: Button, color: Color, font_size: int, height: int, text: Color = PAPER) -> void:
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(state, text)
 	b.custom_minimum_size = Vector2(b.custom_minimum_size.x, height)
 	b.add_theme_stylebox_override("normal", _box(color, 24))
 	b.add_theme_stylebox_override("hover", _box(color, 24))
