@@ -11,11 +11,17 @@ config_version=5
 [application]
 
 config/name="Danfo Empire"
+run/main_scene="res://src/scenes/route.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 config/icon="res://icon.svg"
 
 [autoload]
 
+EventBus="*res://src/autoload/event_bus.gd"
+Rng="*res://src/autoload/rng.gd"
+GameState="*res://src/autoload/game_state.gd"
+SaveStore="*res://src/autoload/save_store.gd"
+AudioBus="*res://src/autoload/audio_bus.gd"
 MCPGameBridge="res://addons/godot_mcp/game_bridge/mcp_game_bridge.gd"
 
 [debug]
