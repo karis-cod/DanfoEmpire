@@ -53,6 +53,7 @@ scripts/         smoke.sh, build_apk.sh
 signal run_started(seed: int, is_daily: bool)
 signal day_started(day: int, route_id: String)
 signal stop_started(stop_index: int, stop_count: int)
+signal stop_cleared(stop_index: int)        # added 1 Dec by Jacob, Karris to confirm
 signal day_ended(ledger: Dictionary)        # {"earned": int, "spent": int, "lines": Array}
 signal run_ended(reason: String)            # see section 8
 
@@ -86,9 +87,12 @@ UI rule: screens listen to signals to update, and call one system function per t
 | `day_loop.gd` | `start_run(is_daily: bool)`, `choose_route(route_id: String)`, `next_day()` | Main menu, Morning, Evening |
 | `change.gd` | `add_note(value: int)`, `remove_note(value: int)`, `reject_note()` | Route scene |
 | `passengers.gd` | `grant_discount()`, `refuse_discount()` | Route scene (Student) |
+| `passengers.gd` | `tick(delta: float)`: patience and the gap between passengers (added 1 Dec, Karris to confirm) | Route scene `_process`, tests, balance sim |
 | `events.gd` | `choose(choice_index: int)` | Event card scene |
 | `shop.gd` | `buy(upgrade_id: String) -> bool` | Shop |
 | `SaveStore` | `save_run()`, `load_run() -> bool`, `has_run() -> bool` | Pause, Main menu |
+
+Systems change cash and meters only through `GameState.apply(effects: Dictionary)` (same shape as event card `effects`). It clamps meters and emits `cash_changed` / `meter_changed`. `Meters` listens and ends the run. `Data.load_file(name)` / `Data.find(file, list_key, id)` read `data/*.json`.
 
 ## 7. Money and change rules
 

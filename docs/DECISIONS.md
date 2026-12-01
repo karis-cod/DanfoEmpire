@@ -47,3 +47,8 @@ Agreed by: Jacob. Karris to review.
 Decision (proposed): Shop hidden on Day 1, opens from Day 2. No Undo button (tap a given note to take it back). Reject button only for fake notes. Ledger shows earned and spent only (details on tap). Unlocks shown at the end of a run. Save & Quit moves to a pause menu.
 Why: Follows from the "one main action" rule.
 Agreed by: pending
+
+## 2026-12-01: Day 2 systems and draft content
+Decision: Added `meters.gd`, `day_loop.gd`, `passengers.gd` and a `Data` loader. New signal `stop_cleared(stop_index)` and `Passengers.tick(delta)` (patience needs a clock; systems have no nodes). Systems change state only through `GameState.apply(effects)`. Placeholder numbers in `data/game.json` (start meters, debt limit 5,000, danger at 20). Jacob drafted `data/routes.json`, `data/passengers.json` and the matching `docs/COPY.md` lines while Karris was off sick.
+Why: Day 2 needs a full route with meters and run end. Contract signals had no way to say a stop was finished.
+Agreed by: Jacob. Karris to confirm the signal, `tick`, and to own and rewrite the draft data and lines.
