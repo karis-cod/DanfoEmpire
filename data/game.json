@@ -1,0 +1,10 @@
+{
+  "start": { "cash": 2000, "goodwill": 50, "bus": 80, "park": 50 },
+  "debt_limit": 5000,
+  "danger_at": 20,
+  "days_in_week": 7,
+  "notes": [50, 100, 200, 500],
+  "paid_notes": [100, 200, 500, 1000],
+  "fare_step": 50,
+  "gap_seconds": 0.6
+}

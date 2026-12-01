@@ -1,0 +1,68 @@
+{
+  "_note": "DRAFT by Jacob while Karris is off sick. Karris owns this file: change freely. Lines are in docs/COPY.md. goodwill_<result> applies after passenger_served(result).",
+  "types": [
+    {
+      "id": "regular",
+      "name": "Regular",
+      "weight": 50,
+      "patience": 10,
+      "pay": "smallest",
+      "fake": false,
+      "discount": 0,
+      "goodwill_exact": 1,
+      "goodwill_walkoff": -4,
+      "lines": ["{stop}, abeg!", "{stop} dey your side?", "Drop me for {stop}."]
+    },
+    {
+      "id": "student",
+      "name": "Student",
+      "weight": 15,
+      "patience": 10,
+      "pay": "smallest",
+      "fake": false,
+      "discount": 50,
+      "goodwill_grant": 3,
+      "goodwill_refuse": -2,
+      "goodwill_exact": 1,
+      "goodwill_walkoff": -4,
+      "lines": ["{stop}. Abeg, student price!", "Conductor, I be student o. {stop}."]
+    },
+    {
+      "id": "elder",
+      "name": "Elder",
+      "weight": 12,
+      "patience": 16,
+      "pay": "smallest",
+      "fake": false,
+      "discount": 0,
+      "goodwill_exact": 3,
+      "goodwill_walkoff": -8,
+      "lines": ["My son, {stop}. Gently.", "{stop}, my daughter. Take your time."]
+    },
+    {
+      "id": "big_note",
+      "name": "Big-note payer",
+      "weight": 15,
+      "patience": 9,
+      "pay": "largest",
+      "fake": false,
+      "discount": 0,
+      "goodwill_exact": 1,
+      "goodwill_walkoff": -4,
+      "lines": ["{stop}. Na only this big note I get.", "Oga, {stop}. Find my change."]
+    },
+    {
+      "id": "fake_note",
+      "name": "Fake-note payer",
+      "weight": 8,
+      "patience": 9,
+      "pay": "largest",
+      "fake": true,
+      "discount": 0,
+      "goodwill_exact": 0,
+      "goodwill_walkoff": -2,
+      "goodwill_rejected_fake": -1,
+      "lines": ["{stop}! Quick quick, I dey rush.", "Collect am, {stop}. No wahala."]
+    }
+  ]
+}
