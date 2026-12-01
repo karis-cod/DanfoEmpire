@@ -6,11 +6,17 @@ Every line of in-game text. Owner: Karris. Rules: `.claude/rules/content-tone.md
 
 ## Main menu
 
+- Title: "Danfo Empire"
+- Tagline: "Run a Lagos danfo for one week."
+- Button: "Play"
+
 ## Morning
 
-*(draft, Hero; placeholder overlay in the Route scene)*
+*(draft, Hero)*
 - Title: "Day {n}"
 - "Where to today?"
+- In debt: "In debt: −₦{debt}. Limit ₦{limit}."
+- Day 7: "Last day of the week!"
 - Route buttons: "{route}" with "{hint}" on a second line
 - Route hints: Yaba "Short and easy"; Oshodi "Busy: more money, more trouble"; Ikorodu "Long road, more fuel"
 
@@ -63,10 +69,12 @@ Every line of in-game text. Owner: Karris. Rules: `.claude/rules/content-tone.md
 
 ## Evening
 
-*(draft, Hero; placeholder overlay)*
+*(draft, Hero)*
 - Title: "Day {n} done"
-- "+₦{profit} today" / "−₦{loss} today"
+- "+₦{profit} profit today" / "−₦{loss} loss today"
 - "Earned ₦{earned} · Spent ₦{spent}"
+- Meter lines: "{meter}  ▲ +{n}", "{meter}  ▼ −{n}", "{meter}  no change"
+- Warnings: "In debt: −₦{debt}. Limit ₦{limit}.", "{meter} is low!"
 - Button: "Next day"
 
 ## Run end
