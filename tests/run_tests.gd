@@ -9,6 +9,32 @@ var _failures: int = 0
 var _checks: int = 0
 var _days_ended: int = 0
 var _left: int = 0
+var _result: String = ""
+
+# docs/RULES.md section 3: [paid, fare, fake, taps, result, cash].
+# Taps: +n gives a note, -n takes one back, "R" rejects, "W" walks off.
+const RULES_EXAMPLES: Array = [
+	[500, 350, false, [100, 50], "exact", 350],
+	[200, 150, false, [50], "exact", 150],
+	[1000, 650, false, [200, 100, 50], "exact", 650],
+	[500, 350, false, [100, "W", 50], "walked_off", 0],
+	[200, 150, false, [100], "overpaid", 100],
+	[500, 350, false, [200], "overpaid", 300],
+	[1000, 300, false, [500, 500], "overpaid", 0],
+	[1000, 400, false, [500, 200], "overpaid", 300],
+	[500, 450, false, [100], "overpaid", 400],
+	[1000, 600, false, [500, 500], "overpaid", 500],
+	[500, 300, false, [100, -100, 200], "exact", 300],
+	[1000, 350, false, [500, 100, -100, 100, 50], "exact", 350],
+	[500, 350, false, [-100, 100, 50], "exact", 350],
+	[1000, 300, true, [500, 200], "accepted_fake", -700],
+	[1000, 300, true, [500, 500], "accepted_fake", -1000],
+	[1000, 400, true, ["R"], "rejected_fake", 0],
+	[1000, 400, true, [500, "R"], "rejected_fake", 0],
+	[500, 350, false, ["R", 100, 50], "exact", 350],
+	[200, 100, false, [100], "exact", 100],
+	[1000, 150, false, [500, 200, 100, 50], "exact", 150],
+]
 
 
 func _ready() -> void:
@@ -19,7 +45,9 @@ func _ready() -> void:
 
 func _run() -> void:
 	check_harness()
+	EventBus.passenger_served.connect(func(r: String) -> void: _result = r)
 	check_change()
+	check_rules_examples()
 	EventBus.day_ended.connect(func(_l: Dictionary) -> void: _days_ended += 1)
 	EventBus.passenger_left.connect(func(_id: String) -> void: _left += 1)
 	check_fake_and_meters()
@@ -141,6 +169,27 @@ func _play_until_day_end(pax: Passengers, c: Change, days: int) -> void:
 						break
 		pax.tick(0.1)
 	expect_equal(true, false, "soft-lock: day never ended")
+
+
+func check_rules_examples() -> void:
+	var c: Change = Change.new()
+	for i: int in RULES_EXAMPLES.size():
+		var ex: Array = RULES_EXAMPLES[i] as Array
+		GameState.reset()
+		_result = ""
+		EventBus.passenger_arrived.emit({"id": str(i), "paid": ex[0], "fare": ex[1], "fake": ex[2]})
+		for tap: Variant in ex[3] as Array:
+			if tap is String and tap == "R":
+				c.reject_note()
+			elif tap is String and tap == "W":
+				_result = "walked_off"
+				EventBus.passenger_left.emit(str(i))
+			elif int(tap) > 0:
+				c.add_note(int(tap))
+			else:
+				c.remove_note(-int(tap))
+		expect_equal(_result, ex[4], "RULES example %d result" % (i + 1))
+		expect_equal(GameState.cash, ex[5], "RULES example %d cash" % (i + 1))
 
 
 func check_harness() -> void:
