@@ -44,6 +44,6 @@ fi
 
 # 3. Data validation, then unit tests. Add the 20-day bot run here with the same gd call.
 if [ -f tools/validate_data.gd ]; then gd validate_data 60 -s tools/validate_data.gd; fi
-if [ -f tests/run_tests.gd ]; then gd run_tests 60 -s tests/run_tests.gd; fi
+if [ -f tests/run_tests.tscn ]; then gd run_tests 60 res://tests/run_tests.tscn; fi
 
 echo "smoke: OK"
