@@ -9,4 +9,4 @@ description: Given the time left before the 6 Dec 2026 deadline and the Danfo Em
 2. List what is done, in progress and not started, grouped Must, Should, Stretch.
 3. Estimate the time left before feature freeze (Sat 5 Dec) and before submission (Sun 6 Dec).
 4. Recommend cuts from the bottom: Stretch first, then Should. Never cut a Must without saying so plainly.
-5. Name the top three tasks for tomorrow, one per line, with the owner (Jacob or Karris).
+5. Name the top three tasks for tomorrow, one per line, with the owner (Hero or Karris).

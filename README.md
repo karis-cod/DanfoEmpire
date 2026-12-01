@@ -36,7 +36,7 @@ Built with Claude Code for AI-assisted coding, as permitted by the organizers. E
 
 ## Team
 
-Jacob and Karris.
+Hero and Karris.
 
 ## Credits
 

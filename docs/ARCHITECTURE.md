@@ -1,6 +1,6 @@
 # Danfo Empire: Architecture
 
-How the code is organised, and the interfaces Karris's screens connect to. Jacob owns this file; Karris suggests edits.
+How the code is organised, and the interfaces Karris's screens connect to. Hero owns this file; Karris suggests edits.
 Nothing here is gameplay code. Function and signal names are the agreed contract; change them only together.
 
 ## 1. Stack [DECIDED]
@@ -30,7 +30,7 @@ data/            events.json, passengers.json, routes.json, upgrades.json
 src/autoload/    game_state.gd, event_bus.gd, save_store.gd, rng.gd, audio_bus.gd
 src/systems/     change.gd, meters.gd, day_loop.gd, passengers.gd, events.gd, shop.gd
 src/ui/          Karris: main_menu, morning, shop, evening, run_end, settings, unlocks, pause, hud, theme
-src/scenes/      Jacob: route, event_card
+src/scenes/      Hero: route, event_card
 tests/           worked examples from docs/RULES.md as tests
 tools/           validate_data.gd, balance_sim.gd
 scripts/         smoke.sh, build_apk.sh
@@ -53,7 +53,7 @@ scripts/         smoke.sh, build_apk.sh
 signal run_started(seed: int, is_daily: bool)
 signal day_started(day: int, route_id: String)
 signal stop_started(stop_index: int, stop_count: int)
-signal stop_cleared(stop_index: int)        # added 1 Dec by Jacob, Karris to confirm
+signal stop_cleared(stop_index: int)        # added 1 Dec by Hero, Karris to confirm
 signal day_ended(ledger: Dictionary)        # {"earned": int, "spent": int, "lines": Array}
 signal run_ended(reason: String)            # see section 8
 

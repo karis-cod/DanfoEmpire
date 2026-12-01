@@ -2,13 +2,13 @@
 
 Every line of in-game text. Owner: Karris. Rules: `.claude/rules/content-tone.md`.
 
-> DRAFT lines marked *(draft, Jacob)* were added on 1 Dec while Karris was off sick, so the Route scene has text. Karris: rewrite freely, then update `data/passengers.json`, `data/routes.json` and `src/scenes/route.gd` to match. `{stop}` is replaced by a stop name.
+> DRAFT lines marked *(draft, Hero)* were added on 1 Dec while Karris is not available yet, so the Route scene has text. Karris: rewrite freely, then update `data/passengers.json`, `data/routes.json` and `src/scenes/route.gd` to match. `{stop}` is replaced by a stop name.
 
 ## Main menu
 
 ## Morning
 
-*(draft, Jacob; placeholder overlay in the Route scene)*
+*(draft, Hero; placeholder overlay in the Route scene)*
 - Title: "Day {n}"
 - "Where to today?"
 - Route buttons: "{route}" with "{hint}" on a second line
@@ -16,7 +16,7 @@ Every line of in-game text. Owner: Karris. Rules: `.claude/rules/content-tone.md
 
 ## Route: screen text
 
-*(draft, Jacob)*
+*(draft, Hero)*
 - "Stop {i} of {n} · {stop}"
 - "+{n} waiting"
 - "Paid ₦{paid} · Fare ₦{fare}"; fake note: "Paid ₦{paid} (faded note) · Fare ₦{fare}"
@@ -34,28 +34,28 @@ Every line of in-game text. Owner: Karris. Rules: `.claude/rules/content-tone.md
 ## Route: passenger lines
 
 ### Regular
-*(draft, Jacob)*
+*(draft, Hero)*
 - "{stop}, abeg!"
 - "{stop} dey your side?"
 - "Drop me for {stop}."
 
 ### Student
-*(draft, Jacob)*
+*(draft, Hero)*
 - "{stop}. Abeg, student price!"
 - "Conductor, I be student o. {stop}."
 
 ### Elder
-*(draft, Jacob)*
+*(draft, Hero)*
 - "My son, {stop}. Gently."
 - "{stop}, my daughter. Take your time."
 
 ### Big-note payer
-*(draft, Jacob)*
+*(draft, Hero)*
 - "{stop}. Na only this big note I get."
 - "Oga, {stop}. Find my change."
 
 ### Fake-note payer
-*(draft, Jacob)*
+*(draft, Hero)*
 - "{stop}! Quick quick, I dey rush."
 - "Collect am, {stop}. No wahala."
 
@@ -63,7 +63,7 @@ Every line of in-game text. Owner: Karris. Rules: `.claude/rules/content-tone.md
 
 ## Evening
 
-*(draft, Jacob; placeholder overlay)*
+*(draft, Hero; placeholder overlay)*
 - Title: "Day {n} done"
 - "+₦{profit} today" / "−₦{loss} today"
 - "Earned ₦{earned} · Spent ₦{spent}"
@@ -71,7 +71,7 @@ Every line of in-game text. Owner: Karris. Rules: `.claude/rules/content-tone.md
 
 ## Run end
 
-*(draft, Jacob; placeholder overlay)*
+*(draft, Hero; placeholder overlay)*
 - Titles: "Run over", "Week complete"
 - broke: "Debt too deep. The bus is gone."
 - no_goodwill: "Nobody enters your bus."

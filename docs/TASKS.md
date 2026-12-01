@@ -11,7 +11,7 @@ Tick items as they are done. At the end of each day, check what is left against 
 - [ ] git and GitHub CLI installed and signed in
 - [ ] Agree the open items: submitter, licence, repo name, test phones, scripting split
 
-### Jacob
+### Hero
 - [x] Sketch of Morning, Route and Evening screens (`mockups/first_look.png`)
 - [x] Write PRD, ARCHITECTURE, DESIGN, TASKS, DECISIONS
 - [x] Public GitHub repo exists: `karis-cod/DanfoEmpire` (created by Karris)
@@ -26,7 +26,7 @@ Tick items as they are done. At the end of each day, check what is left against 
 
 ## Build week
 
-| Day | Date | Jacob (systems, gameplay scenes, builds) | Karris (content, UI, art, testing) |
+| Day | Date | Hero (systems, gameplay scenes, builds) | Karris (content, UI, art, testing) |
 |---|---|---|---|
 | 1 | Mon 30 Nov | Project skeleton, autoloads, Route scene with one stop and change-giving playable on a phone | Top bar and main menu with placeholder art; shared theme; `docs/RULES.md` with 20 worked change examples; 5 passenger types in `passengers.json` |
 | 2 | Tue 1 Dec | Full Route scene (4 to 6 stops), four meters, day loop, run end | Morning and Evening layouts; 3 routes in `routes.json`; first palette and bus art; `change.gd` and its tests from the rules sheet |

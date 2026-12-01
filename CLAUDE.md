@@ -2,7 +2,7 @@
 
 Mobile game (Godot 4.7.2, typed GDScript, Android APK, portrait) for the Mavuly Hackathon 2026.
 Pitch: run a Lagos danfo for one week without going broke, losing your passengers, or losing your bus.
-Team: Jacob (systems, gameplay scenes, builds) and Karris (UI, content, art, testing). Each prompts their own Claude Code session.
+Team: Hero (systems, gameplay scenes, builds) and Karris (UI, content, art, testing). Each prompts their own Claude Code session.
 
 ## Hard rules
 - Build window is 30 Nov to 6 Dec 2026. No gameplay code before 30 Nov unless both teammates confirm the organizers allow it.
