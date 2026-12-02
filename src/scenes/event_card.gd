@@ -71,13 +71,12 @@ func _on_shown(_card_id: String) -> void:
 	t.tween_property(_holder, "modulate:a", 1.0, 0.2)
 
 
-func _on_choice_made(card_id: String, choice_index: int, effects: Dictionary) -> void:
+func _on_choice_made(card_id: String, _choice_index: int, effects: Dictionary) -> void:
 	if card_id == "" or GameState.ended_reason != "":
 		visible = false
 		return
 	_head()
-	var choice: Dictionary = (_card["choices"] as Array)[choice_index] as Dictionary
-	_box.add_child(_label(str(choice["result"]), 48, INK))
+	_box.add_child(_label(events.last_result, 48, INK))
 	for key: String in EFFECT_ORDER:
 		var v: int = int(effects.get(key, 0))
 		if v != 0:

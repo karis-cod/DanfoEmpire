@@ -193,32 +193,42 @@ func _play_until_day_end(pax: Passengers, c: Change, ev: Events, days: int) -> v
 	expect_equal(true, false, "soft-lock: day never ended")
 
 
-# Card data rules: a no-cash choice on every card, every choice costs something,
-# follow-up flags are set somewhere, every icon can be drawn.
+# Card data rules (data/events.json): every card has a cost-0 choice; a cost-0 choice has a
+# downside in every outcome (no free option); 3 outcomes per choice; a price is shown in the
+# label; every base choice sets a karma flag and every flag has a follow-up; icons exist.
 func check_events_data() -> void:
 	var cards: Array = Data.load_file("events")["cards"] as Array
 	var set_flags: Array = []
+	var needed: Array = []
 	var base: int = 0
 	for card: Dictionary in cards:
-		for ch: Dictionary in card["choices"]:
-			set_flags.append_array(ch.get("set_flags", []) as Array)
-	for card: Dictionary in cards:
 		var id: String = str(card["id"])
+		var follow_up: bool = not (card["requires_flags"] as Array).is_empty()
+		needed.append_array(card["requires_flags"] as Array)
 		var free: bool = false
 		for ch: Dictionary in card["choices"]:
-			var effects: Dictionary = ch["effects"] as Dictionary
-			free = free or int(effects.get("cash", 0)) >= 0
-			var costs: bool = false
-			for v: Variant in effects.values():
-				costs = costs or int(v) < 0
-			expect_equal(costs, true, "%s: choice '%s' costs something" % [id, ch["label"]])
+			var cost: int = int(ch["cost"])
+			free = free or cost == 0
+			set_flags.append_array(ch.get("set_flags", []) as Array)
+			if not follow_up:
+				expect_equal((ch.get("set_flags", []) as Array).is_empty(), false, "%s: '%s' sets a karma flag" % [id, ch["label"]])
+			if cost > 0:
+				expect_equal(str(ch["label"]).contains("₦"), true, "%s: '%s' shows its price" % [id, ch["label"]])
+			expect_equal((ch["outcomes"] as Array).size(), 3, "%s: '%s' has 3 outcomes" % [id, ch["label"]])
+			for oc: Dictionary in ch["outcomes"]:
+				var costs: bool = cost > 0
+				for v: Variant in (oc["effects"] as Dictionary).values():
+					costs = costs or int(v) < 0
+				expect_equal(costs, true, "%s: '%s' outcome costs something" % [id, ch["label"]])
 		expect_equal(free, true, "%s: has a choice with no cash cost" % id)
 		expect_equal(str(card["icon"]) in IconArt.ICONS, true, "%s: icon can be drawn" % id)
-		for f: Variant in card["requires_flags"]:
-			expect_equal(f in set_flags, true, "%s: flag %s is set by some choice" % [id, f])
-		if (card["requires_flags"] as Array).is_empty():
+		if not follow_up:
 			base += 1
-	expect_equal(base >= 12, true, "at least 12 base cards")
+	for f: Variant in set_flags:
+		expect_equal(f in needed, true, "karma flag %s has a follow-up card" % f)
+	for f: Variant in needed:
+		expect_equal(f in set_flags, true, "follow-up flag %s is set by some choice" % f)
+	expect_equal(base >= 24, true, "at least 24 base cards")
 
 
 func check_event_choices() -> void:
@@ -231,20 +241,20 @@ func check_event_choices() -> void:
 	GameState.cash = 1000
 	ev.choose(1)
 	expect_equal(GameState.cash, 800, "negotiate costs 200")
-	expect_equal(GameState.park, 47, "negotiate costs 3 park")
-	expect_equal("haggled_tout" in GameState.flags, true, "negotiate sets the follow-up flag")
+	expect_equal(ev.last_result != "", true, "a rolled outcome has a result line")
+	expect_equal("haggled_tout" in GameState.flags, true, "negotiate sets the karma flag")
 	# The follow-up can now come up, once a run; one without its flag never does.
 	var shown: Array[String] = []
 	EventBus.event_card_shown.connect(func(id: String) -> void: shown.append(id))
 	EventBus.run_started.emit(0, false)
 	Rng.seed_with(3)
-	for i: int in 40:
-		EventBus.day_started.emit(1, "yaba")
+	for i: int in 60:
 		EventBus.event_card_requested.emit()
 		ev.current = {}
 	expect_equal(shown.count("tout_returns"), 1, "follow-up card comes once a run")
 	expect_equal(shown.count("officer_returns"), 0, "follow-up without its flag never comes")
-	# Spare tyre takes one Bus hit, then is used up.
+	_check_repeat_rule(shown)
+	# Spare tyre takes one Bus hit, then is used up (Push and pray always hits the bus).
 	GameState.reset()
 	GameState.upgrades.append("spare_tyre")
 	ev.current = Data.find("events", "cards", "small_breakdown")
@@ -254,7 +264,28 @@ func check_event_choices() -> void:
 	expect_equal("used_spare_tyre" in GameState.flags, true, "used spare tyre is flagged")
 	ev.current = Data.find("events", "cards", "small_breakdown")
 	ev.choose(2)
-	expect_equal(GameState.bus, 86, "second hit lands")
+	expect_equal(GameState.bus < 100, true, "second hit lands")
+
+
+# No base card shows again before 70% of the other base cards have shown since.
+func _check_repeat_rule(shown: Array[String]) -> void:
+	var base: Array[String] = []
+	for c: Dictionary in Data.load_file("events")["cards"]:
+		if (c["requires_flags"] as Array).is_empty():
+			base.append(str(c["id"]))
+	var needed: int = ceili(float(Data.game()["card_repeat_after"]) * float(base.size() - 1))
+	var repeats: int = 0
+	for i: int in shown.size():
+		var prev: int = shown.slice(0, i).rfind(shown[i])
+		if prev < 0 or not shown[i] in base:
+			continue
+		repeats += 1
+		var others: Array[String] = []
+		for j: int in range(prev + 1, i):
+			if shown[j] in base and not shown[j] in others:
+				others.append(shown[j])
+		expect_equal(others.size() >= needed, true, "%s repeats after %d others (needs %d)" % [shown[i], others.size(), needed])
+	expect_equal(repeats > 0, true, "repeat rule was exercised")
 
 
 func check_shop() -> void:

@@ -9,6 +9,7 @@
   "gap_seconds": 0.6,
   "travel_seconds": 1.4,
   "cards_per_day": [2, 3],
+  "card_repeat_after": 0.7,
   "shop_from_day": 2,
   "routes_per_day": 3,
   "notes_bottom_gap": 110,

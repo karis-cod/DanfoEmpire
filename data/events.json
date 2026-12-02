@@ -1,205 +1,4156 @@
 {
-  "_note": "Event cards between stops. Lines are in docs/COPY.md. Every card needs one choice that costs no cash (so a player in debt can always answer) and every choice must cost something. Cards with requires_flags are follow-ups: once per run. breakdown: true cards get rarer with the Engine tune.",
-  "cards": [
+ "_note": "Event cards. Lines are in docs/COPY.md. Each choice: label, cost (cash up front, the only thing checked for \"Not enough cash\"), set_flags (karma), and 3 weighted outcomes rolled at random. Every card has a cost-0 choice; a cost-0 choice has a downside in every outcome. Cards with requires_flags are karma follow-ups: once a run. breakdown: true cards get rarer with the Engine tune. Generated from a table; keep the same shape when editing by hand.",
+ "cards": [
+  {
+   "id": "rain_starts",
+   "title": "Rain starts",
+   "text": "Rain is pouring. People are running for any bus with a roof.",
+   "icon": "rain",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
     {
-      "id": "rain_starts",
-      "title": "Rain starts",
-      "text": "Rain is pouring. People are running for any bus with a roof.",
-      "icon": "rain",
-      "weight": 10,
-      "requires_flags": [],
-      "choices": [
-        { "label": "Charge rain price", "effects": { "cash": 600, "goodwill": -7 }, "result": "They pay, but they grumble all the way." },
-        { "label": "Same fare, drive slow", "effects": { "cash": -300, "goodwill": 4 }, "result": "Slow trip, more fuel. The passengers thank you." }
-      ]
+     "label": "Charge rain price",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 600,
+        "goodwill": -6
+       },
+       "result": "They pay, but they grumble all the way."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 900,
+        "goodwill": -9
+       },
+       "result": "Everyone pays double. Nobody says thank you."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 300,
+        "goodwill": -10,
+        "park": -2
+       },
+       "result": "A passenger films you. The park is not happy."
+      }
+     ],
+     "set_flags": [
+      "gouged"
+     ]
     },
     {
-      "id": "fuel_queue",
-      "title": "Fuel queue",
-      "text": "Fuel light is on. The only station with fuel has a long queue.",
-      "icon": "fuel",
-      "weight": 10,
-      "requires_flags": [],
-      "choices": [
-        { "label": "Join the queue", "effects": { "goodwill": -6 }, "result": "Twenty minutes in the line. Two passengers get down and take another bus." },
-        { "label": "Buy from a roadside jerrycan", "effects": { "cash": -800, "bus": -5 }, "result": "Fast, but the fuel is dirty. The engine coughs." },
-        { "label": "Pay the attendant ₦600 to skip", "effects": { "cash": -600, "goodwill": -3, "park": -2 }, "result": "You jump the line. The queue curses your name." }
-      ]
-    },
-    {
-      "id": "park_dues",
-      "title": "Park dues",
-      "text": "A tout blocks your door. \"Oga, settle the park first.\"",
-      "icon": "tout",
-      "weight": 10,
-      "requires_flags": [],
-      "choices": [
-        { "label": "Pay ₦500", "effects": { "cash": -500, "park": 5 }, "result": "He moves aside. The park is happy with you." },
-        { "label": "Negotiate", "effects": { "cash": -200, "park": -3 }, "set_flags": ["haggled_tout"], "result": "He takes ₦200 and gives you a long look." },
-        { "label": "Refuse", "effects": { "park": -12, "goodwill": 2 }, "result": "Your passengers cheer. The park will remember." }
-      ]
-    },
-    {
-      "id": "roadside_officer",
-      "title": "Roadside check",
-      "text": "Officer Bello flags you down. \"Particulars!\"",
-      "icon": "officer",
-      "weight": 10,
-      "requires_flags": [],
-      "choices": [
-        { "label": "Show your papers", "effects": { "goodwill": -5 }, "result": "He reads every page slowly. Passengers hiss and check their watches." },
-        { "label": "Settle him ₦500", "effects": { "cash": -500, "goodwill": -2 }, "set_flags": ["bribed_officer"], "result": "He waves you on. He will remember your face." },
-        { "label": "Argue your rights", "effects": { "cash": -1000, "goodwill": 5 }, "result": "He fines you anyway. Your passengers clap for you." }
-      ]
-    },
-    {
-      "id": "small_breakdown",
-      "title": "Engine trouble",
-      "text": "Smoke from the engine. The bus coughs to a stop.",
-      "icon": "breakdown",
-      "weight": 10,
-      "breakdown": true,
-      "requires_flags": [],
-      "choices": [
-        { "label": "Call a mechanic ₦900", "effects": { "cash": -900, "goodwill": -2 }, "result": "A roadside mechanic fixes it fast. Some passengers walk away." },
-        { "label": "Tie it with wire", "effects": { "cash": -200, "bus": -8 }, "result": "It holds. For now." },
-        { "label": "Push and pray", "effects": { "bus": -14, "goodwill": 2 }, "result": "The passengers push. Everyone laughs. The engine does not." }
-      ]
-    },
-    {
-      "id": "overloaded_bus",
-      "title": "Full bus",
-      "text": "A crowd begs to squeeze in. \"Abeg, we go manage!\"",
-      "icon": "crowd",
-      "weight": 10,
-      "requires_flags": [],
-      "choices": [
-        { "label": "Let them all in", "effects": { "cash": 700, "bus": -6, "goodwill": -2 }, "result": "Full to the door. The springs groan." },
-        { "label": "Seats only", "effects": { "goodwill": -4 }, "result": "The crowd shouts at you as you leave." }
-      ]
-    },
-    {
-      "id": "change_dispute",
-      "title": "Change wahala",
-      "text": "A passenger swears he paid ₦1000, not ₦500.",
-      "icon": "dispute",
-      "weight": 10,
-      "requires_flags": [],
-      "choices": [
-        { "label": "Give him ₦500", "effects": { "cash": -500, "goodwill": 3 }, "result": "He smiles. You are not sure he was right." },
-        { "label": "Stand your ground", "effects": { "goodwill": -6 }, "result": "The whole bus takes his side." },
-        { "label": "Split it: ₦250", "effects": { "cash": -250, "goodwill": -1 }, "result": "Nobody is happy. Nobody is angry." }
-      ]
-    },
-    {
-      "id": "forgotten_bag",
-      "title": "Forgotten bag",
-      "text": "Someone left a bag under the back seat.",
-      "icon": "bag",
-      "weight": 10,
-      "requires_flags": [],
-      "choices": [
-        { "label": "Hand it in at the park", "effects": { "goodwill": -2, "park": 4 }, "set_flags": ["returned_bag"], "result": "The park office is impressed. A passenger says you are too honest for this job." },
-        { "label": "Keep it", "effects": { "cash": 800, "goodwill": -5 }, "set_flags": ["kept_bag"], "result": "There is ₦800 inside. Your passengers saw you." }
-      ]
-    },
-    {
-      "id": "rival_conductor",
-      "title": "Rival conductor",
-      "text": "A rival conductor is shouting your stop and stealing your passengers.",
-      "icon": "rival",
-      "weight": 10,
-      "requires_flags": [],
-      "choices": [
-        { "label": "Shout louder", "effects": { "cash": 300, "goodwill": -4 }, "result": "You win them back. Your voice is gone." },
-        { "label": "Drop your fare", "effects": { "cash": -500, "goodwill": 4 }, "result": "Cheaper ride, happier passengers." },
-        { "label": "Report him to the park ₦300", "effects": { "cash": -300, "park": 4 }, "result": "The Chairman of the Park sorts it out. For a small fee." }
-      ]
-    },
-    {
-      "id": "blocked_road",
-      "title": "Road blocked",
-      "text": "A trailer has fallen across the junction. The road is blocked.",
-      "icon": "roadblock",
-      "weight": 10,
-      "requires_flags": [],
-      "choices": [
-        { "label": "Take the long way", "effects": { "cash": -600 }, "result": "More fuel, but you keep moving." },
-        { "label": "Wait it out", "effects": { "goodwill": -5 }, "result": "Stuck in go-slow. Passengers start to complain." },
-        { "label": "Drive over the median", "effects": { "bus": -8, "goodwill": 2 }, "result": "The passengers love it. The bus does not." }
-      ]
-    },
-    {
-      "id": "park_friend",
-      "title": "Friend of the park",
-      "text": "The Chairman of the Park's cousin wants a free ride.",
-      "icon": "friend",
-      "weight": 10,
-      "requires_flags": [],
-      "choices": [
-        { "label": "Free ride", "effects": { "cash": -300, "park": 5 }, "result": "He pats your shoulder. \"You be correct guy.\"" },
-        { "label": "Charge him", "effects": { "cash": 300, "park": -8 }, "result": "He pays. The Chairman hears about it." }
-      ]
-    },
-    {
-      "id": "radio_hit",
-      "title": "Hit song",
-      "text": "The radio plays a hit song. The whole bus starts singing.",
-      "icon": "radio",
-      "weight": 10,
-      "requires_flags": [],
-      "choices": [
-        { "label": "Turn it up", "effects": { "goodwill": 5, "bus": -2 }, "result": "The speaker crackles, but the bus is dancing." },
-        { "label": "Sell mixtape CDs", "effects": { "cash": 400, "goodwill": -3 }, "result": "Some buy. Some just want the song back." }
-      ]
-    },
-    {
-      "id": "tout_returns",
-      "title": "The tout is back",
-      "text": "The tout is back with two friends. \"You owe us from last time.\"",
-      "icon": "tout",
-      "weight": 30,
-      "requires_flags": ["haggled_tout"],
-      "choices": [
-        { "label": "Pay ₦600", "effects": { "cash": -600, "park": 3 }, "result": "They count it twice and let you go." },
-        { "label": "Refuse again", "effects": { "park": -10, "bus": -4 }, "result": "They bang on your bus as you drive off." }
-      ]
-    },
-    {
-      "id": "officer_returns",
-      "title": "Officer Bello again",
-      "text": "Officer Bello waves you down again. \"My friend! Same arrangement?\"",
-      "icon": "officer",
-      "weight": 30,
-      "requires_flags": ["bribed_officer"],
-      "choices": [
-        { "label": "Pay ₦700", "effects": { "cash": -700, "goodwill": -3 }, "result": "The price went up. It always goes up." },
-        { "label": "Not today", "effects": { "goodwill": -6, "park": -3 }, "result": "He searches every bag. Everyone is late." }
-      ]
-    },
-    {
-      "id": "bag_owner",
-      "title": "The bag's owner",
-      "text": "A woman stops your bus. \"My bag! Someone saw you take it.\"",
-      "icon": "bag",
-      "weight": 30,
-      "requires_flags": ["kept_bag"],
-      "choices": [
-        { "label": "Return it with the ₦800", "effects": { "cash": -800, "goodwill": 2 }, "result": "She takes it and leaves without a word." },
-        { "label": "Deny it", "effects": { "goodwill": -8, "park": -4 }, "result": "The whole street is talking about you now." }
-      ]
-    },
-    {
-      "id": "bag_reward",
-      "title": "A thank-you",
-      "text": "The bag's owner finds you at the park. \"God bless you! Take this.\"",
-      "icon": "bag",
-      "weight": 30,
-      "requires_flags": ["returned_bag"],
-      "choices": [
-        { "label": "Accept ₦700", "effects": { "cash": 700, "goodwill": -1 }, "result": "She thanks you. A few people mutter." },
-        { "label": "Give her a free ride instead", "effects": { "cash": -200, "goodwill": 6 }, "result": "She tells everyone at the park about you." }
-      ]
+     "label": "Same fare, drive slow",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": -300,
+        "goodwill": 4
+       },
+       "result": "Slow trip, more fuel. The passengers thank you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": -300,
+        "goodwill": 6,
+        "bus": -2
+       },
+       "result": "A pothole hides under the water. The bus hurts, but they love you."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": -500,
+        "goodwill": 8
+       },
+       "result": "An old woman blesses you loudly the whole way."
+      }
+     ],
+     "set_flags": [
+      "kind"
+     ]
     }
-  ]
+   ]
+  },
+  {
+   "id": "fuel_queue",
+   "title": "Fuel queue",
+   "text": "Fuel light is on. The only station with fuel has a long queue.",
+   "icon": "fuel",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Join the queue",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -6
+       },
+       "result": "Twenty minutes in the line. Two passengers get down and take another bus."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "The line moves fast today. Only small grumbling."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -8,
+        "cash": -200
+       },
+       "result": "Fuel finishes just before you. The next station is dearer."
+      }
+     ],
+     "set_flags": [
+      "careful"
+     ]
+    },
+    {
+     "label": "Roadside jerrycan ₦800",
+     "cost": 800,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -4
+       },
+       "result": "Fast, but the fuel is dirty. The engine coughs."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": -1
+       },
+       "result": "Clean enough. You are back on the road."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -10
+       },
+       "result": "Half water. The engine knocks badly."
+      }
+     ],
+     "set_flags": [
+      "dirty_fuel"
+     ]
+    },
+    {
+     "label": "Pay the attendant ₦600 to skip",
+     "cost": 600,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "You jump the line. The queue curses your name."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -3,
+        "cash": -300
+       },
+       "result": "\"Na ₦600? Add something.\" He takes more."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -6,
+        "park": -3
+       },
+       "result": "A queue marshal sees it and reports you to the park."
+      }
+     ],
+     "set_flags": [
+      "bribed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "park_dues",
+   "title": "Park dues",
+   "text": "A tout blocks your door. \"Oga, settle the park first.\"",
+   "icon": "tout",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Pay ₦500",
+     "cost": 500,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": 5
+       },
+       "result": "He moves aside. The park is happy with you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": 3
+       },
+       "result": "He takes it and asks for \"something for the boys\". You ignore him."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": 8
+       },
+       "result": "The Chairman of the Park hears you paid on time."
+      }
+     ],
+     "set_flags": [
+      "park_friend"
+     ]
+    },
+    {
+     "label": "Negotiate ₦200",
+     "cost": 200,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": -3
+       },
+       "result": "He takes ₦200 and gives you a long look."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": 1
+       },
+       "result": "He laughs. \"You sabi talk.\" Fine."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -6,
+        "bus": -2
+       },
+       "result": "His friends kick your door as you leave."
+      }
+     ],
+     "set_flags": [
+      "haggled_tout"
+     ]
+    },
+    {
+     "label": "Refuse",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": -12,
+        "goodwill": 2
+       },
+       "result": "Your passengers cheer. The park will remember."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": -8,
+        "goodwill": 4
+       },
+       "result": "He backs down. The whole bus claps."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -15,
+        "bus": -4
+       },
+       "result": "They smash your side mirror."
+      }
+     ],
+     "set_flags": [
+      "park_enemy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "roadside_officer",
+   "title": "Roadside check",
+   "text": "Officer Bello flags you down. \"Particulars!\"",
+   "icon": "officer",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Show your papers",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -4
+       },
+       "result": "He reads every page slowly. Passengers hiss."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "All correct. He waves you on, disappointed."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -6,
+        "cash": -500
+       },
+       "result": "He finds an old sticker and fines you anyway."
+      }
+     ],
+     "set_flags": [
+      "stood_rights"
+     ]
+    },
+    {
+     "label": "Settle him ₦500",
+     "cost": 500,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "He waves you on. He will remember your face."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -2,
+        "cash": -300
+       },
+       "result": "\"Na ₦500? My oga go vex.\" He takes more."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -8,
+        "goodwill": -3
+       },
+       "result": "His boss sees it. Now the park knows."
+      }
+     ],
+     "set_flags": [
+      "bribed"
+     ]
+    },
+    {
+     "label": "Argue your rights",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": -1000,
+        "goodwill": 5
+       },
+       "result": "He fines you anyway. Your passengers clap for you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 6,
+        "park": -2
+       },
+       "result": "A crowd gathers. He lets you go to avoid a scene."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": -1500,
+        "bus": -3
+       },
+       "result": "He removes your plate number. Expensive day."
+      }
+     ],
+     "set_flags": [
+      "stood_rights"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "small_breakdown",
+   "title": "Engine trouble",
+   "text": "Smoke from the engine. The bus coughs to a stop.",
+   "icon": "breakdown",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Call a mechanic ₦900",
+     "cost": 900,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "A roadside mechanic fixes it fast. Some passengers walk away."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": 5
+       },
+       "result": "He fixes another fault too. The bus feels new."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -2,
+        "cash": -400
+       },
+       "result": "He finds \"another problem\". More money."
+      }
+     ],
+     "set_flags": [
+      "good_fix"
+     ]
+    },
+    {
+     "label": "Tie it with wire ₦200",
+     "cost": 200,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -8
+       },
+       "result": "It holds. For now."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": -4
+       },
+       "result": "Surprisingly strong. You are moving."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -14
+       },
+       "result": "It snaps after two streets."
+      }
+     ],
+     "set_flags": [
+      "cheap_fix"
+     ]
+    },
+    {
+     "label": "Push and pray",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -12,
+        "goodwill": 2
+       },
+       "result": "The passengers push. Everyone laughs. The engine does not."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": -6,
+        "goodwill": 4
+       },
+       "result": "It starts! The bus cheers."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -16,
+        "goodwill": -4
+       },
+       "result": "Nobody wants to push. You push alone."
+      }
+     ],
+     "set_flags": [
+      "cheap_fix"
+     ]
+    }
+   ],
+   "breakdown": true
+  },
+  {
+   "id": "overloaded_bus",
+   "title": "Full bus",
+   "text": "A crowd begs to squeeze in. \"Abeg, we go manage!\"",
+   "icon": "crowd",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Let them all in",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 700,
+        "bus": -6,
+        "goodwill": -2
+       },
+       "result": "Full to the door. The springs groan."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 900,
+        "bus": -8
+       },
+       "result": "Two people on the step. Big money, sad springs."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 700,
+        "bus": -6,
+        "park": -4
+       },
+       "result": "An officer sees the people hanging out."
+      }
+     ],
+     "set_flags": [
+      "overloaded"
+     ]
+    },
+    {
+     "label": "Seats only",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -4
+       },
+       "result": "The crowd shouts at you as you leave."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "They understand. One even says thank you."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -6,
+        "bus": -2
+       },
+       "result": "Someone slaps the side of your bus."
+      }
+     ],
+     "set_flags": [
+      "careful"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "change_dispute",
+   "title": "Change wahala",
+   "text": "A passenger swears he paid ₦1000, not ₦500.",
+   "icon": "dispute",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Give him ₦500",
+     "cost": 500,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 3
+       },
+       "result": "He smiles. You are not sure he was right."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 5
+       },
+       "result": "A woman confirms he gave ₦1000. You did right."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": 1
+       },
+       "result": "He winks at his friend. You have been played."
+      }
+     ],
+     "set_flags": [
+      "fair_dealer"
+     ]
+    },
+    {
+     "label": "Stand your ground",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -6
+       },
+       "result": "The whole bus takes his side."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "He backs down, then sulks."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "He finds the note in his own pocket and says sorry."
+      }
+     ],
+     "set_flags": [
+      "hard_dealer"
+     ]
+    },
+    {
+     "label": "Split it: ₦250",
+     "cost": 250,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "Nobody is happy. Nobody is angry."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 2
+       },
+       "result": "He shakes your hand. Fair is fair."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "He wanted all of it. He tells everyone you cheated."
+      }
+     ],
+     "set_flags": [
+      "fair_dealer"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "forgotten_bag",
+   "title": "Forgotten bag",
+   "text": "Someone left a bag under the back seat.",
+   "icon": "bag",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Hand it in at the park",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -2,
+        "park": 4
+       },
+       "result": "The park office is impressed. A passenger says you are too honest."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": 6,
+        "goodwill": -1
+       },
+       "result": "The owner is already at the park, crying with joy."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": 2,
+        "goodwill": -3
+       },
+       "result": "The park officer opens it and keeps the snacks."
+      }
+     ],
+     "set_flags": [
+      "returned_bag"
+     ]
+    },
+    {
+     "label": "Keep it",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 800,
+        "goodwill": -5
+       },
+       "result": "There is ₦800 inside. Your passengers saw you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 300,
+        "goodwill": -5
+       },
+       "result": "Only ₦300 and an old phone charger."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -8
+       },
+       "result": "Empty, and the whole bus saw you take it."
+      }
+     ],
+     "set_flags": [
+      "kept_bag"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rival_conductor",
+   "title": "Rival conductor",
+   "text": "A rival conductor is shouting your stop and stealing your passengers.",
+   "icon": "rival",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Shout louder",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 300,
+        "goodwill": -4
+       },
+       "result": "You win them back. Your voice is gone."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 500,
+        "goodwill": -2
+       },
+       "result": "Your shout is legendary. Full bus."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -6,
+        "park": -2
+       },
+       "result": "Shouting match. The park warns both of you."
+      }
+     ],
+     "set_flags": [
+      "rival_war"
+     ]
+    },
+    {
+     "label": "Drop your fare ₦500",
+     "cost": 500,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 4
+       },
+       "result": "Cheaper ride, happier passengers."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 6
+       },
+       "result": "Your bus fills first."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": 2,
+        "park": -3
+       },
+       "result": "Other conductors say you are spoiling the market."
+      }
+     ],
+     "set_flags": [
+      "rival_war"
+     ]
+    },
+    {
+     "label": "Report him to the park ₦300",
+     "cost": 300,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": 4
+       },
+       "result": "The Chairman of the Park sorts it out. For a small fee."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": 6
+       },
+       "result": "He is moved to another stop."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -2
+       },
+       "result": "The Chairman is his uncle. Nothing happens."
+      }
+     ],
+     "set_flags": [
+      "peacemaker"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "blocked_road",
+   "title": "Road blocked",
+   "text": "A trailer has fallen across the junction. The road is blocked.",
+   "icon": "roadblock",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Take the long way ₦600",
+     "cost": 600,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {},
+       "result": "More fuel, but you keep moving."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 2
+       },
+       "result": "The long way is clear. Smooth ride."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "The long way is blocked too."
+      }
+     ],
+     "set_flags": [
+      "careful"
+     ]
+    },
+    {
+     "label": "Wait it out",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -5
+       },
+       "result": "Stuck in go-slow. Passengers start to complain."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "Cleared quickly. Not bad."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -8
+       },
+       "result": "It drags on. Some passengers walk."
+      }
+     ],
+     "set_flags": [
+      "careful"
+     ]
+    },
+    {
+     "label": "Drive over the median",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -8,
+        "goodwill": 2
+       },
+       "result": "The passengers love it. The bus does not."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": -4,
+        "goodwill": 3
+       },
+       "result": "Smooth jump. Everyone screams with joy."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -10,
+        "park": -4
+       },
+       "result": "An officer sees you. Fine and a scolding."
+      }
+     ],
+     "set_flags": [
+      "reckless"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "park_friend",
+   "title": "Friend of the park",
+   "text": "The Chairman of the Park's cousin wants a free ride.",
+   "icon": "friend",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Free ride",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": -300,
+        "park": 5
+       },
+       "result": "He pats your shoulder. \"You be correct guy.\""
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": -300,
+        "park": 7
+       },
+       "result": "He talks you up to the Chairman."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": -300,
+        "park": 2,
+        "goodwill": -2
+       },
+       "result": "He brings two friends. Also free."
+      }
+     ],
+     "set_flags": [
+      "park_friend"
+     ]
+    },
+    {
+     "label": "Charge him",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 300,
+        "park": -8
+       },
+       "result": "He pays. The Chairman hears about it."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 300,
+        "park": -3
+       },
+       "result": "He pays and laughs it off."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -12
+       },
+       "result": "He refuses to pay and reports you anyway."
+      }
+     ],
+     "set_flags": [
+      "park_enemy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "radio_hit",
+   "title": "Hit song",
+   "text": "The radio plays a hit song. The whole bus starts singing.",
+   "icon": "radio",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Turn it up",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 5,
+        "bus": -2
+       },
+       "result": "The speaker crackles, but the bus is dancing."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 7,
+        "bus": -1
+       },
+       "result": "Everyone sings the chorus. Best trip this week."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -2,
+        "bus": -3
+       },
+       "result": "The speaker blows. Silence."
+      }
+     ],
+     "set_flags": [
+      "party_bus"
+     ]
+    },
+    {
+     "label": "Sell mixtape CDs",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 400,
+        "goodwill": -3
+       },
+       "result": "Some buy. Some just want the song back."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 700,
+        "goodwill": -2
+       },
+       "result": "Sold out!"
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 100,
+        "goodwill": -4
+       },
+       "result": "One buyer says the CD is empty."
+      }
+     ],
+     "set_flags": [
+      "hustler"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "agbero_levy",
+   "title": "New stop, new levy",
+   "text": "At a new stop, a different union wants a levy. \"This na our stop.\"",
+   "icon": "tout",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Pay ₦400",
+     "cost": 400,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": 2
+       },
+       "result": "They let you load. Peace for today."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": 4
+       },
+       "result": "They give you a sticker. No more wahala here."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -2
+       },
+       "result": "Your own park hears you paid a rival union."
+      }
+     ],
+     "set_flags": [
+      "park_friend"
+     ]
+    },
+    {
+     "label": "Show your park tag",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": 2,
+        "goodwill": -2
+       },
+       "result": "They read it, grumble, and let you pass."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -4
+       },
+       "result": "They argue for ten minutes. Passengers hiss."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -5,
+        "park": -2
+       },
+       "result": "They do not care about tags. A mirror is gone."
+      }
+     ],
+     "set_flags": [
+      "stood_rights"
+     ]
+    },
+    {
+     "label": "Drive past",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "You skip the stop. Waiting passengers watch you go."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "Nobody chases you."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -6,
+        "park": -3
+       },
+       "result": "They throw a stone at your back window."
+      }
+     ],
+     "set_flags": [
+      "park_enemy"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "road_inspector",
+   "title": "Road inspector",
+   "text": "A road inspector points at your bus. \"Your indicator no dey work.\"",
+   "icon": "officer",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Fix it on the spot ₦600",
+     "cost": 600,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "A roadside electrician fixes it in minutes."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": 3
+       },
+       "result": "Fixed, and your headlight too."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "He takes long. Passengers complain."
+      }
+     ],
+     "set_flags": [
+      "good_fix"
+     ]
+    },
+    {
+     "label": "Settle him ₦400",
+     "cost": 400,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {},
+       "result": "He waves you on."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": -200
+       },
+       "result": "\"Add for my partner.\""
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -6
+       },
+       "result": "A camera crew is filming him. Awkward."
+      }
+     ],
+     "set_flags": [
+      "bribed"
+     ]
+    },
+    {
+     "label": "Argue",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 3,
+        "cash": -700
+       },
+       "result": "You pay the fine. Passengers admire your nerve."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 4,
+        "park": -1
+       },
+       "result": "He gives up. You were right."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": -1200,
+        "goodwill": -2
+       },
+       "result": "He calls a tow truck. You pay big to stop it."
+      }
+     ],
+     "set_flags": [
+      "stood_rights"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "okada_cut",
+   "title": "Okada scratch",
+   "text": "An okada rider cuts in and scratches your bus.",
+   "icon": "rival",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Demand he pays",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 300,
+        "goodwill": -3
+       },
+       "result": "His friends gather. He pays ₦300 to end it."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 600,
+        "goodwill": -1
+       },
+       "result": "He pays for the scratch."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -4,
+        "goodwill": -5
+       },
+       "result": "Ten okadas surround you. You leave fast."
+      }
+     ],
+     "set_flags": [
+      "rival_war"
+     ]
+    },
+    {
+     "label": "Let it go",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -3
+       },
+       "result": "Just a scratch. Life goes on."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": -2,
+        "goodwill": 2
+       },
+       "result": "Passengers praise your calm."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -5
+       },
+       "result": "The scratch is a dent."
+      }
+     ],
+     "set_flags": [
+      "peacemaker"
+     ]
+    },
+    {
+     "label": "Chase him",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -5,
+        "goodwill": -3
+       },
+       "result": "You lose him in traffic and scare your passengers."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 500,
+        "bus": -3
+       },
+       "result": "You catch him at the junction. He pays."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -10,
+        "park": -3
+       },
+       "result": "You hit a kerb. An officer sees it all."
+      }
+     ],
+     "set_flags": [
+      "reckless"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bus_preacher",
+   "title": "Bus preacher",
+   "text": "A preacher stands up: \"Let us pray for this bus!\" He wants an offering.",
+   "icon": "preacher",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Let him preach",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 3,
+        "cash": -100
+       },
+       "result": "You drop ₦100 too. The bus feels blessed."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 5,
+        "cash": -100
+       },
+       "result": "Half the bus says amen. Good vibes."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -4
+       },
+       "result": "Some passengers are not here for church. They complain."
+      }
+     ],
+     "set_flags": [
+      "kind"
+     ]
+    },
+    {
+     "label": "Ask him to stop",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "He sits down, offended."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 2,
+        "bus": -1
+       },
+       "result": "Passengers clap. He prays against your engine."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -6
+       },
+       "result": "He preaches louder, about you."
+      }
+     ],
+     "set_flags": [
+      "hard_dealer"
+     ]
+    },
+    {
+     "label": "Join in ₦200",
+     "cost": 200,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 4
+       },
+       "result": "You sing along and give ₦200. Loud bus, happy bus."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 6
+       },
+       "result": "Full praise session. Everyone is smiling."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "You miss a stop while singing."
+      }
+     ],
+     "set_flags": [
+      "party_bus"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "window_hawker",
+   "title": "Hawker on board",
+   "text": "A hawker with pure water and snacks wants to ride and sell on your bus.",
+   "icon": "hawker",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Let him sell, take a cut",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 300,
+        "goodwill": -1
+       },
+       "result": "He sells well. ₦300 for you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 500,
+        "goodwill": -2
+       },
+       "result": "Hot day. Everything sells."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -4
+       },
+       "result": "He spills water on a passenger."
+      }
+     ],
+     "set_flags": [
+      "hustler"
+     ]
+    },
+    {
+     "label": "Charge him full fare",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 200,
+        "goodwill": -2
+       },
+       "result": "He pays and sells anyway."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 200,
+        "goodwill": -1
+       },
+       "result": "\"Fair is fair,\" he says."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "He gets down and tells others you are wicked."
+      }
+     ],
+     "set_flags": [
+      "hard_dealer"
+     ]
+    },
+    {
+     "label": "Buy water for all ₦500",
+     "cost": 500,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 6
+       },
+       "result": "Cold water on a hot day. They love you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 8,
+        "cash": 200
+       },
+       "result": "One passenger tips you back."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": 3
+       },
+       "result": "Half of them were not thirsty."
+      }
+     ],
+     "set_flags": [
+      "kind"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fainting_passenger",
+   "title": "Passenger faints",
+   "text": "An elderly passenger feels faint in the heat.",
+   "icon": "sick",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Detour to a clinic",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": -500,
+        "goodwill": 6
+       },
+       "result": "She is fine. Her daughter thanks you over and over."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": -300,
+        "goodwill": 8
+       },
+       "result": "The clinic is close. Quick and kind."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": -700,
+        "goodwill": 4,
+        "bus": -2
+       },
+       "result": "Long detour on a bad road."
+      }
+     ],
+     "set_flags": [
+      "helped_sick"
+     ]
+    },
+    {
+     "label": "Water and a fan ₦100",
+     "cost": 100,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 4
+       },
+       "result": "She recovers. Everyone is relieved."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 5
+       },
+       "result": "She buys you a drink later."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "She still feels bad and gets down."
+      }
+     ],
+     "set_flags": [
+      "helped_sick"
+     ]
+    },
+    {
+     "label": "Keep going",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -8
+       },
+       "result": "The bus is quiet and angry with you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -4
+       },
+       "result": "She is fine, but nobody forgets."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -12,
+        "park": -3
+       },
+       "result": "She faints. The park hears about it."
+      }
+     ],
+     "set_flags": [
+      "ignored_sick"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "flooded_road",
+   "title": "Flooded road",
+   "text": "Yesterday's rain has flooded the underpass.",
+   "icon": "flood",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Drive through",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -7
+       },
+       "result": "Water gets into the engine. It coughs but goes."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": -3,
+        "goodwill": 2
+       },
+       "result": "You make it! Passengers cheer."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -15,
+        "goodwill": -4
+       },
+       "result": "Stuck in the water. Everyone pushes."
+      }
+     ],
+     "set_flags": [
+      "reckless"
+     ]
+    },
+    {
+     "label": "Take the long way ₦500",
+     "cost": 500,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {},
+       "result": "Dry, slow, safe."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 2
+       },
+       "result": "Passengers thank you for keeping them dry."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "The long way is flooded too."
+      }
+     ],
+     "set_flags": [
+      "careful"
+     ]
+    },
+    {
+     "label": "Turn back, refund some",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": -400,
+        "goodwill": -3
+       },
+       "result": "You refund part of the fare."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": -200,
+        "goodwill": -1
+       },
+       "result": "Most understand."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": -600,
+        "goodwill": -5
+       },
+       "result": "They want full refunds."
+      }
+     ],
+     "set_flags": [
+      "careful"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pothole",
+   "title": "Pothole",
+   "text": "A pothole as big as a canoe sits in the road.",
+   "icon": "pothole",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Slow right down",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "Slow and steady. Some hissing."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "Smooth. Nobody notices."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -3
+       },
+       "result": "Even slow, it bites."
+      }
+     ],
+     "set_flags": [
+      "careful"
+     ]
+    },
+    {
+     "label": "Swerve round it",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -2,
+        "goodwill": -2
+       },
+       "result": "Sharp turn. A passenger hits the window."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 1,
+        "bus": -1
+       },
+       "result": "Neat move!"
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -6,
+        "park": -3
+       },
+       "result": "You cut off a truck. Big wahala."
+      }
+     ],
+     "set_flags": [
+      "reckless"
+     ]
+    },
+    {
+     "label": "Hit it fast",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -9
+       },
+       "result": "BANG. Something under the bus is loose."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": -5,
+        "goodwill": 1
+       },
+       "result": "Everyone flies, then laughs."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -14,
+        "goodwill": -4
+       },
+       "result": "A hubcap and a passenger's phone are gone."
+      }
+     ],
+     "set_flags": [
+      "reckless"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "loud_phone",
+   "title": "Loud phone call",
+   "text": "A passenger is shouting on his phone. Others are complaining.",
+   "icon": "phone",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Ask him to lower it",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "He lowers it, but sulks loudly."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 3,
+        "cash": -50
+       },
+       "result": "Peace returns. You buy him pure water to say thanks."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -4
+       },
+       "result": "He shouts at you instead."
+      }
+     ],
+     "set_flags": [
+      "peacemaker"
+     ]
+    },
+    {
+     "label": "Turn up the radio",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 2,
+        "bus": -1
+       },
+       "result": "Music drowns him out. Problem solved."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 4,
+        "bus": -1
+       },
+       "result": "He hangs up and starts dancing."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -4
+       },
+       "result": "Now there are two noises."
+      }
+     ],
+     "set_flags": [
+      "party_bus"
+     ]
+    },
+    {
+     "label": "Ignore it",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -4
+       },
+       "result": "The noise goes on. Everyone blames you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "He finishes quickly."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -6
+       },
+       "result": "It is a long call. A very long call."
+      }
+     ],
+     "set_flags": [
+      "hard_dealer"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "exam_students",
+   "title": "Late for exams",
+   "text": "Students are late for an exam. \"Abeg carry us, we no get full money!\"",
+   "icon": "crowd",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Half price for all",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 300,
+        "goodwill": 5,
+        "bus": -2
+       },
+       "result": "Half price, full bus, full blessings."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 300,
+        "goodwill": 7,
+        "bus": -3
+       },
+       "result": "They make it in time and sing for you."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 200,
+        "goodwill": 4,
+        "bus": -6,
+        "park": -2
+       },
+       "result": "Too many on board. An officer notices."
+      }
+     ],
+     "set_flags": [
+      "student_friend"
+     ]
+    },
+    {
+     "label": "Normal fare only",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 800,
+        "goodwill": -3
+       },
+       "result": "Some pay. Some run to another bus."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 1000,
+        "goodwill": -1
+       },
+       "result": "They find the money."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 400,
+        "goodwill": -6
+       },
+       "result": "They call you wicked all the way."
+      }
+     ],
+     "set_flags": [
+      "hard_dealer"
+     ]
+    },
+    {
+     "label": "Leave them",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -5
+       },
+       "result": "They stare as you drive off."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "Another bus carries them."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -8
+       },
+       "result": "One of them is your neighbour's son."
+      }
+     ],
+     "set_flags": [
+      "hard_dealer"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "owner_calls",
+   "title": "Owner calls",
+   "text": "The bus owner calls. He wants today's money early.",
+   "icon": "phone",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Send it now ₦1000",
+     "cost": 1000,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {},
+       "result": "He says thank you. Rare."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": 4
+       },
+       "result": "He promises to fix the brakes this week."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "He asks for more tomorrow too."
+      }
+     ],
+     "set_flags": [
+      "owner_trust"
+     ]
+    },
+    {
+     "label": "Promise later",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": -2
+       },
+       "result": "He calls the park to check on you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": -1
+       },
+       "result": "He forgets. For now."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -5
+       },
+       "result": "He tells the park you are dodging him."
+      }
+     ],
+     "set_flags": [
+      "owner_dodge"
+     ]
+    },
+    {
+     "label": "Switch off your phone",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": -4
+       },
+       "result": "Twenty missed calls."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": -2
+       },
+       "result": "Peace and quiet, for now."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -6,
+        "bus": -3
+       },
+       "result": "He sends a mechanic to \"inspect\" the bus. Ouch."
+      }
+     ],
+     "set_flags": [
+      "owner_dodge"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tyre_puncture",
+   "title": "Flat tyre",
+   "text": "A nail in the back tyre. It is going flat.",
+   "icon": "tyre",
+   "weight": 10,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Vulcaniser ₦500",
+     "cost": 500,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "Patched in ten minutes."
+      },
+      {
+       "weight": 3,
+       "effects": {},
+       "result": "He is fast and friendly."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -2,
+        "cash": -300
+       },
+       "result": "He finds two more nails. More money."
+      }
+     ],
+     "set_flags": [
+      "good_fix"
+     ]
+    },
+    {
+     "label": "Drive on it",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -8
+       },
+       "result": "The rim scrapes. Bad for the bus."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": -4
+       },
+       "result": "You make it to the next stop."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -14
+       },
+       "result": "The tyre shreds."
+      }
+     ],
+     "set_flags": [
+      "cheap_fix"
+     ]
+    },
+    {
+     "label": "Pump it and pray ₦100",
+     "cost": 100,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -3
+       },
+       "result": "It holds for a while."
+      },
+      {
+       "weight": 3,
+       "effects": {},
+       "result": "It holds all day!"
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -6
+       },
+       "result": "Flat again in five minutes."
+      }
+     ],
+     "set_flags": [
+      "cheap_fix"
+     ]
+    }
+   ],
+   "breakdown": true
+  },
+  {
+   "id": "officer_returns",
+   "title": "Officer Bello again",
+   "text": "Officer Bello waves you down again. \"My friend! Same arrangement?\"",
+   "icon": "officer",
+   "weight": 25,
+   "requires_flags": [
+    "bribed"
+   ],
+   "choices": [
+    {
+     "label": "Pay ₦700",
+     "cost": 700,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "The price went up. It always goes up."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -3,
+        "cash": -300
+       },
+       "result": "He brings a colleague. Two people to settle."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -8
+       },
+       "result": "It is a sting. Now the park has your name."
+      }
+     ]
+    },
+    {
+     "label": "Not today",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -6,
+        "park": -3
+       },
+       "result": "He searches every bag. Everyone is late."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "He shrugs. \"Next time.\""
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": -1500,
+        "goodwill": -3
+       },
+       "result": "He books you for an old offence."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tout_returns",
+   "title": "The tout is back",
+   "text": "The tout is back with two friends. \"You owe us from last time.\"",
+   "icon": "tout",
+   "weight": 25,
+   "requires_flags": [
+    "haggled_tout"
+   ],
+   "choices": [
+    {
+     "label": "Pay ₦600",
+     "cost": 600,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": 3
+       },
+       "result": "They count it twice and let you go."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": 5
+       },
+       "result": "Debt settled. They respect you now."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -2
+       },
+       "result": "They take it and still want more next week."
+      }
+     ]
+    },
+    {
+     "label": "Refuse again",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": -10,
+        "bus": -4
+       },
+       "result": "They bang on your bus as you drive off."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": -6
+       },
+       "result": "They let you go, for now."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -14,
+        "bus": -8
+       },
+       "result": "They puncture a tyre."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bag_owner",
+   "title": "The bag's owner",
+   "text": "A woman stops your bus. \"My bag! Someone saw you take it.\"",
+   "icon": "bag",
+   "weight": 25,
+   "requires_flags": [
+    "kept_bag"
+   ],
+   "choices": [
+    {
+     "label": "Return it with ₦800",
+     "cost": 800,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 2
+       },
+       "result": "She takes it and leaves without a word."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 5
+       },
+       "result": "She forgives you. The bus is impressed."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "She tells everyone anyway."
+      }
+     ]
+    },
+    {
+     "label": "Deny it",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -8,
+        "park": -4
+       },
+       "result": "The whole street is talking about you now."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "Nobody can prove it."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -12,
+        "park": -6
+       },
+       "result": "Her brother works at the park."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bag_reward",
+   "title": "A thank-you",
+   "text": "The bag's owner finds you at the park. \"God bless you! Take this.\"",
+   "icon": "bag",
+   "weight": 25,
+   "requires_flags": [
+    "returned_bag"
+   ],
+   "choices": [
+    {
+     "label": "Accept the reward",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 700,
+        "goodwill": -1
+       },
+       "result": "₦700. A few people mutter."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 1000,
+        "goodwill": -1
+       },
+       "result": "She insists you take ₦1000."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 300,
+        "goodwill": -2
+       },
+       "result": "₦300 and a long speech."
+      }
+     ]
+    },
+    {
+     "label": "Free ride for her instead",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": -200,
+        "goodwill": 6
+       },
+       "result": "She tells everyone at the park about you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": -200,
+        "goodwill": 8,
+        "park": 2
+       },
+       "result": "The Chairman hears too."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": -200,
+        "goodwill": 3
+       },
+       "result": "She falls asleep and misses her stop."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rain_story",
+   "title": "They remember",
+   "text": "At the bus stop, people point at you: \"Na this one dey cheat for rain!\"",
+   "icon": "crowd",
+   "weight": 25,
+   "requires_flags": [
+    "gouged"
+   ],
+   "choices": [
+    {
+     "label": "Half price today",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": -400,
+        "goodwill": 5
+       },
+       "result": "They forgive you. Slowly."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": -300,
+        "goodwill": 7
+       },
+       "result": "They board and laugh about it."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": -400,
+        "goodwill": 1
+       },
+       "result": "They take the discount and still complain."
+      }
+     ]
+    },
+    {
+     "label": "Ignore them",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -6
+       },
+       "result": "Nobody from that stop enters your bus."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "They forget fast."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -9
+       },
+       "result": "A crowd shouts at your bus."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "loyal_riders",
+   "title": "Loyal riders",
+   "text": "Passengers remember your kindness. \"Na our conductor be this!\"",
+   "icon": "friend",
+   "weight": 25,
+   "requires_flags": [
+    "kind"
+   ],
+   "choices": [
+    {
+     "label": "Pack them in",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 800,
+        "bus": -3
+       },
+       "result": "A full bus of friends."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 1000,
+        "bus": -3,
+        "goodwill": 2
+       },
+       "result": "They bring their friends too."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 600,
+        "bus": -6
+       },
+       "result": "Too many friends. The springs cry."
+      }
+     ]
+    },
+    {
+     "label": "Front seats, small discount",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 5,
+        "cash": -200
+       },
+       "result": "Front seats, happy faces."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 7,
+        "cash": -200
+       },
+       "result": "They promise to ride with you every day."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": 3,
+        "cash": -200
+       },
+       "result": "Someone else wanted the front seat."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "engine_clogs",
+   "title": "Bad fuel bites",
+   "text": "The cheap fuel is back to haunt you. The engine is choking.",
+   "icon": "breakdown",
+   "weight": 25,
+   "requires_flags": [
+    "dirty_fuel"
+   ],
+   "choices": [
+    {
+     "label": "Flush the tank ₦1200",
+     "cost": 1200,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": 4
+       },
+       "result": "Clean fuel, clean engine."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": 6
+       },
+       "result": "It runs better than before."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": 1,
+        "goodwill": -2
+       },
+       "result": "It takes long. Passengers leave."
+      }
+     ]
+    },
+    {
+     "label": "Keep driving",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -10
+       },
+       "result": "Choke, cough, choke."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": -6
+       },
+       "result": "It clears a bit by itself."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -16
+       },
+       "result": "Dead in the middle of the road."
+      }
+     ]
+    }
+   ],
+   "breakdown": true
+  },
+  {
+   "id": "park_favour",
+   "title": "The Chairman's favour",
+   "text": "The Chairman of the Park sends for you. \"You are a loyal man.\"",
+   "icon": "friend",
+   "weight": 25,
+   "requires_flags": [
+    "park_friend"
+   ],
+   "choices": [
+    {
+     "label": "Take a good loading spot",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 800,
+        "goodwill": -1
+       },
+       "result": "Front of the queue all day. Other conductors are jealous."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 1000,
+        "park": 2,
+        "goodwill": -1
+       },
+       "result": "The best spot and a handshake."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 500,
+        "park": -2
+       },
+       "result": "Jealous conductors complain to the Chairman."
+      }
+     ]
+    },
+    {
+     "label": "Ask for a soft loan",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 2000,
+        "park": -6
+       },
+       "result": "He lends ₦2000. You owe the park now."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 2000,
+        "park": -3
+       },
+       "result": "\"Pay when you can.\""
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 1000,
+        "park": -8
+       },
+       "result": "He gives half and tells everyone."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "park_blacklist",
+   "title": "Slow loading",
+   "text": "The touts are slow to load your bus. \"Wait your turn, big man.\"",
+   "icon": "tout",
+   "weight": 25,
+   "requires_flags": [
+    "park_enemy"
+   ],
+   "choices": [
+    {
+     "label": "Pay ₦800 to make peace",
+     "cost": 800,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": 6
+       },
+       "result": "Peace, for now."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": 9
+       },
+       "result": "The Chairman calls it even."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": 2
+       },
+       "result": "They take it and still go slow."
+      }
+     ]
+    },
+    {
+     "label": "Load it yourself",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -4,
+        "park": -3
+       },
+       "result": "Slow loading. Few passengers."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "Passengers like that you do it yourself."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -6,
+        "park": -6,
+        "bus": -3
+       },
+       "result": "A fight starts at your door."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "officer_respect",
+   "title": "A senior officer",
+   "text": "A senior officer recognises you. \"You na the one wey no gree pay.\"",
+   "icon": "officer",
+   "weight": 25,
+   "requires_flags": [
+    "stood_rights"
+   ],
+   "choices": [
+    {
+     "label": "Greet him politely",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": 3,
+        "goodwill": -1
+       },
+       "result": "He talks for a while, then waves you through every checkpoint."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": 4,
+        "goodwill": -1
+       },
+       "result": "He tells his men to leave your bus alone."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "He wants to \"check\" you anyway."
+      }
+     ]
+    },
+    {
+     "label": "Nod and drive on",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "He nods back. Respect."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": 2,
+        "goodwill": -1
+       },
+       "result": "He remembers you kindly."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": -500
+       },
+       "result": "He takes it as an insult. Fine."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "repair_fails",
+   "title": "The quick fix fails",
+   "text": "Your quick fix from before gives way. The engine dies again.",
+   "icon": "breakdown",
+   "weight": 25,
+   "requires_flags": [
+    "cheap_fix"
+   ],
+   "choices": [
+    {
+     "label": "Proper repair ₦1500",
+     "cost": 1500,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": 8
+       },
+       "result": "Fixed properly this time."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": 12
+       },
+       "result": "The mechanic finds the real fault."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": 4,
+        "goodwill": -3
+       },
+       "result": "It takes forever."
+      }
+     ]
+    },
+    {
+     "label": "More wire",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -8
+       },
+       "result": "Wire on wire."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": -4
+       },
+       "result": "It holds again!"
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -15
+       },
+       "result": "Smoke everywhere."
+      }
+     ]
+    }
+   ],
+   "breakdown": true
+  },
+  {
+   "id": "mechanic_friend",
+   "title": "Mechanic friend",
+   "text": "The mechanic you paid fairly flags you down. \"Bring the bus, I go check am free.\"",
+   "icon": "friend",
+   "weight": 25,
+   "requires_flags": [
+    "good_fix"
+   ],
+   "choices": [
+    {
+     "label": "Let him check it",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": 6,
+        "goodwill": -2
+       },
+       "result": "Free check, small fixes, short wait."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": 10,
+        "goodwill": -2
+       },
+       "result": "He replaces a part for free."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": 2,
+        "goodwill": -4
+       },
+       "result": "He talks more than he works."
+      }
+     ]
+    },
+    {
+     "label": "No time today",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -1
+       },
+       "result": "Maybe tomorrow."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": -2
+       },
+       "result": "A rattle starts that he would have fixed."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -4
+       },
+       "result": "Something he warned about breaks."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "overload_fine",
+   "title": "Sardine fine",
+   "text": "An officer stops you. \"Your bus was full like sardine yesterday.\"",
+   "icon": "officer",
+   "weight": 25,
+   "requires_flags": [
+    "overloaded"
+   ],
+   "choices": [
+    {
+     "label": "Pay the fine ₦1000",
+     "cost": 1000,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": 2
+       },
+       "result": "Paid, with a receipt. Rare."
+      },
+      {
+       "weight": 3,
+       "effects": {},
+       "result": "He takes it and lets you go."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -2
+       },
+       "result": "No receipt. You wonder where it went."
+      }
+     ]
+    },
+    {
+     "label": "Beg",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "Long begging. Passengers wait."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "He laughs and lets you go."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": -1500,
+        "goodwill": -3
+       },
+       "result": "Begging fails. Bigger fine."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fair_reputation",
+   "title": "Honest conductor",
+   "text": "Word is out: you are an honest conductor.",
+   "icon": "friend",
+   "weight": 25,
+   "requires_flags": [
+    "fair_dealer"
+   ],
+   "choices": [
+    {
+     "label": "Enjoy the queue",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 600,
+        "bus": -2
+       },
+       "result": "People wait for your bus on purpose."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 900,
+        "bus": -3
+       },
+       "result": "Full bus at every stop."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 400,
+        "goodwill": -2
+       },
+       "result": "Another conductor spreads a rumour about you."
+      }
+     ]
+    },
+    {
+     "label": "Raise your fare a little",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 800,
+        "goodwill": -4
+       },
+       "result": "They pay, but they notice."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 900,
+        "goodwill": -2
+       },
+       "result": "Honest and pricey. Fine."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 500,
+        "goodwill": -7
+       },
+       "result": "You were honest. Now you are greedy."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "viral_post",
+   "title": "You are online",
+   "text": "A passenger posted about your bus online. People are talking.",
+   "icon": "phone",
+   "weight": 25,
+   "requires_flags": [
+    "hard_dealer"
+   ],
+   "choices": [
+    {
+     "label": "Post an apology",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 3,
+        "park": -1
+       },
+       "result": "Some forgive you. The park thinks you are soft."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 5,
+        "park": -1
+       },
+       "result": "The apology goes viral too. Good this time."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "Nobody believes it."
+      }
+     ]
+    },
+    {
+     "label": "Ignore it",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -6
+       },
+       "result": "Fewer people wave you down."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "Tomorrow there is a new story."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -10
+       },
+       "result": "Even your mother saw it."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rival_revenge",
+   "title": "Rival's revenge",
+   "text": "The rival is back with his boys, blocking your stop.",
+   "icon": "rival",
+   "weight": 25,
+   "requires_flags": [
+    "rival_war"
+   ],
+   "choices": [
+    {
+     "label": "Pay them off ₦700",
+     "cost": 700,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "They clear the stop."
+      },
+      {
+       "weight": 3,
+       "effects": {},
+       "result": "They clear the stop and shake your hand."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -3
+       },
+       "result": "The park sees you paying another gang."
+      }
+     ]
+    },
+    {
+     "label": "Stand your ground",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -6,
+        "goodwill": 2
+       },
+       "result": "Pushing and shouting. Your passengers back you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 4,
+        "bus": -2
+       },
+       "result": "They back off."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -10,
+        "goodwill": -4
+       },
+       "result": "A smashed window."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rival_truce",
+   "title": "A truce",
+   "text": "A rival conductor offers to share the stop. \"Make we no fight.\"",
+   "icon": "rival",
+   "weight": 25,
+   "requires_flags": [
+    "peacemaker"
+   ],
+   "choices": [
+    {
+     "label": "Shake on it",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 400,
+        "park": 2,
+        "goodwill": -1
+       },
+       "result": "Steady passengers for both of you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 600,
+        "park": 3,
+        "goodwill": -1
+       },
+       "result": "He sends extra passengers your way."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 200,
+        "goodwill": -2
+       },
+       "result": "He breaks the deal the next day."
+      }
+     ]
+    },
+    {
+     "label": "No deal",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "Back to shouting."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "He respects it."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -5,
+        "bus": -3
+       },
+       "result": "His boys scratch your bus."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "reckless_report",
+   "title": "Driving complaint",
+   "text": "A passenger reported your driving to the park.",
+   "icon": "park",
+   "weight": 25,
+   "requires_flags": [
+    "reckless"
+   ],
+   "choices": [
+    {
+     "label": "Apologise to the Chairman",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": -2
+       },
+       "result": "He lets it slide, this time."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": -1
+       },
+       "result": "He laughs. \"Danfo must move.\""
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -6
+       },
+       "result": "Fined and warned."
+      }
+     ]
+    },
+    {
+     "label": "Deny it",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": -5,
+        "goodwill": -2
+       },
+       "result": "Nobody believes you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": -2
+       },
+       "result": "No proof. Case closed."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -9
+       },
+       "result": "There is a video."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "careful_praise",
+   "title": "Good name",
+   "text": "An old woman tells the bus stop: \"This one drives with sense!\"",
+   "icon": "friend",
+   "weight": 25,
+   "requires_flags": [
+    "careful"
+   ],
+   "choices": [
+    {
+     "label": "Give her a free ride",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 5,
+        "cash": -200
+       },
+       "result": "She tells everyone on the way."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 7,
+        "cash": -200
+       },
+       "result": "She becomes a regular and brings her church group."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": 2,
+        "cash": -200
+       },
+       "result": "She talks the whole way."
+      }
+     ]
+    },
+    {
+     "label": "Wave and drive on",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "She feels ignored."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "She waves back. Small thing."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "She tells them you are proud now."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "party_followers",
+   "title": "Party bus",
+   "text": "Young people at the stop shout: \"Na the party bus!\"",
+   "icon": "radio",
+   "weight": 25,
+   "requires_flags": [
+    "party_bus"
+   ],
+   "choices": [
+    {
+     "label": "Play it loud",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 700,
+        "bus": -2
+       },
+       "result": "Full bus, loud bus."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 900,
+        "bus": -2,
+        "goodwill": 2
+       },
+       "result": "Best mood in Lagos."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 500,
+        "park": -3
+       },
+       "result": "Noise complaint to the park."
+      }
+     ]
+    },
+    {
+     "label": "Keep it calm today",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "They wanted a party."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "Calm is nice too."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -5
+       },
+       "result": "They take another bus."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "council_men",
+   "title": "Council men",
+   "text": "Council men stop you. \"You dey trade inside bus without permit?\"",
+   "icon": "officer",
+   "weight": 25,
+   "requires_flags": [
+    "hustler"
+   ],
+   "choices": [
+    {
+     "label": "Buy a permit ₦600",
+     "cost": 600,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {},
+       "result": "A paper you cannot read. Fine."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": 2
+       },
+       "result": "Official at last."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "It takes forever."
+      }
+     ]
+    },
+    {
+     "label": "Deny everything",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "They search the bus. Passengers are late."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "They find nothing."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": -1000,
+        "goodwill": -2
+       },
+       "result": "They find your stock. Seized."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sick_family",
+   "title": "A son's thanks",
+   "text": "The fainting woman's son finds you. \"You helped my mama!\"",
+   "icon": "friend",
+   "weight": 25,
+   "requires_flags": [
+    "helped_sick"
+   ],
+   "choices": [
+    {
+     "label": "Accept his gift",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 1000,
+        "goodwill": -1
+       },
+       "result": "₦1000 and a big hug. You feel shy."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": 8,
+        "goodwill": -1
+       },
+       "result": "He is a mechanic. Free service!"
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 300,
+        "goodwill": -1
+       },
+       "result": "A bag of oranges and ₦300."
+      }
+     ]
+    },
+    {
+     "label": "Ask him to pray for you",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 6,
+        "park": -1
+       },
+       "result": "A loud prayer at the park. The touts complain."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 8,
+        "park": -1
+       },
+       "result": "Half the park joins in."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": 2,
+        "park": -2
+       },
+       "result": "Very long prayer. Very loud."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sick_news",
+   "title": "Bad news travels",
+   "text": "People heard you kept driving while a woman fainted.",
+   "icon": "crowd",
+   "weight": 25,
+   "requires_flags": [
+    "ignored_sick"
+   ],
+   "choices": [
+    {
+     "label": "Apologise, free rides today",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": -800,
+        "goodwill": 5
+       },
+       "result": "Slowly, they forgive."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": -600,
+        "goodwill": 7
+       },
+       "result": "Her family accepts your apology."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": -800,
+        "goodwill": 1
+       },
+       "result": "Still angry."
+      }
+     ]
+    },
+    {
+     "label": "Say she was fine",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -7
+       },
+       "result": "Nobody believes you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "It fades."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -10,
+        "park": -4
+       },
+       "result": "The park suspends you for an afternoon."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "owner_gift",
+   "title": "Happy owner",
+   "text": "The bus owner is happy with you. \"Take the bus for servicing on me.\"",
+   "icon": "bus",
+   "weight": 25,
+   "requires_flags": [
+    "owner_trust"
+   ],
+   "choices": [
+    {
+     "label": "Service it now",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": 12,
+        "goodwill": -3
+       },
+       "result": "Full service. Passengers wait a bit."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": 15,
+        "goodwill": -2
+       },
+       "result": "New brake pads too!"
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": 6,
+        "goodwill": -5
+       },
+       "result": "The mechanic is slow. Long wait."
+      }
+     ]
+    },
+    {
+     "label": "Ask for cash instead",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 1000,
+        "bus": -2
+       },
+       "result": "He sends ₦1000. The bus stays tired."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 1500,
+        "bus": -2
+       },
+       "result": "He sends ₦1500. Generous!"
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 300,
+        "bus": -3
+       },
+       "result": "He sends ₦300 and a lecture."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "owner_angry",
+   "title": "Angry owner",
+   "text": "The bus owner turns up at the park. He is not smiling.",
+   "icon": "phone",
+   "weight": 25,
+   "requires_flags": [
+    "owner_dodge"
+   ],
+   "choices": [
+    {
+     "label": "Pay what you owe ₦1500",
+     "cost": 1500,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": 2
+       },
+       "result": "He takes it and leaves."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "park": 4
+       },
+       "result": "He calms down and buys you lunch."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -1
+       },
+       "result": "He takes it and warns you."
+      }
+     ]
+    },
+    {
+     "label": "Beg for time",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -5
+       },
+       "result": "He takes the keys for an hour."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "He gives you one more day."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -6,
+        "goodwill": -4
+       },
+       "result": "He shouts at you in front of the whole park."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "student_class",
+   "title": "The whole class",
+   "text": "The exam students are back with their whole class. \"Our conductor!\"",
+   "icon": "crowd",
+   "weight": 25,
+   "requires_flags": [
+    "student_friend"
+   ],
+   "choices": [
+    {
+     "label": "Carry the whole class",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 900,
+        "bus": -4
+       },
+       "result": "Full bus, full noise, full pocket."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 1200,
+        "bus": -4,
+        "goodwill": 2
+       },
+       "result": "They passed! A celebration ride."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 700,
+        "bus": -8
+       },
+       "result": "Too many. Something cracks."
+      }
+     ]
+    },
+    {
+     "label": "Only the ones who can pay",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 600,
+        "goodwill": -3
+       },
+       "result": "Some feel cheated."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 800,
+        "goodwill": -1
+       },
+       "result": "Most can pay today."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 300,
+        "goodwill": -6
+       },
+       "result": "They call you a fake friend."
+      }
+     ]
+    }
+   ]
+  }
+ ]
 }

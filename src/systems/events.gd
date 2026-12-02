@@ -1,36 +1,32 @@
-# Event cards: picks a card when DayLoop asks for one, applies the chosen effects,
-# sets flags for follow-up cards. No nodes, no UI. Cards live in data/events.json.
+# Event cards: picks a card when DayLoop asks for one, rolls one of the chosen option's
+# outcomes, applies it, and sets karma flags that unlock follow-up cards later in the run.
+# No nodes, no UI. Cards live in data/events.json.
 class_name Events
 extends RefCounted
 
-var current: Dictionary = {}  # the card on screen; empty when none
-var absorbed: bool = false    # the last choice's Bus hit was taken by an upgrade (Spare tyre)
-var _seen_today: Array[String] = []
-var _seen_run: Array[String] = []
+var current: Dictionary = {}   # the card on screen; empty when none
+var last_result: String = ""   # the rolled outcome's line, for the result screen
+var absorbed: bool = false     # the last choice's Bus hit was taken by an upgrade (Spare tyre)
+var _history: Array[String] = []  # card ids in the order they were shown this run
 
 
 # Methods, not lambdas: a lambda that uses a member keeps this object alive forever.
 func _init() -> void:
 	EventBus.run_started.connect(_on_run_started)
-	EventBus.day_started.connect(_on_day_started)
 	EventBus.event_card_requested.connect(_on_requested)
 
 
 func _on_run_started(_seed: int, _is_daily: bool) -> void:
-	_seen_run = []
+	_history = []
 
 
-func _on_day_started(_day: int, _route_id: String) -> void:
-	_seen_today = []
-
-
-# A choice that costs cash needs that much cash in hand.
+# A choice's cost is cash paid up front: it needs that much cash in hand.
 func can_afford(choice_index: int) -> bool:
 	var choices: Array = current.get("choices", []) as Array
 	if choice_index < 0 or choice_index >= choices.size():
 		return false
-	var cash: int = int(((choices[choice_index] as Dictionary)["effects"] as Dictionary).get("cash", 0))
-	return cash >= 0 or GameState.cash >= -cash
+	var cost: int = int((choices[choice_index] as Dictionary).get("cost", 0))
+	return cost <= 0 or GameState.cash >= cost
 
 
 func choose(choice_index: int) -> void:
@@ -39,11 +35,20 @@ func choose(choice_index: int) -> void:
 	var card: Dictionary = current
 	current = {}
 	var choice: Dictionary = (card["choices"] as Array)[choice_index] as Dictionary
-	var effects: Dictionary = (choice["effects"] as Dictionary).duplicate()
+	var outcomes: Array = choice["outcomes"] as Array
+	var weights: Array[int] = []
+	for oc: Dictionary in outcomes:
+		weights.append(int(oc.get("weight", 1)))
+	var outcome: Dictionary = outcomes[maxi(Rng.pick_weighted(weights), 0)] as Dictionary
+	last_result = str(outcome["result"])
+	var effects: Dictionary = (outcome.get("effects", {}) as Dictionary).duplicate()
+	var cost: int = int(choice.get("cost", 0))
+	if cost > 0:
+		effects["cash"] = int(effects.get("cash", 0)) - cost
 	absorbed = int(effects.get("bus", 0)) < 0 and _use_upgrade("absorb_bus_hit")
 	if absorbed:
 		effects.erase("bus")
-	for f: Variant in choice.get("set_flags", []):
+	for f: Variant in (choice.get("set_flags", []) as Array) + (outcome.get("set_flags", []) as Array):
 		if not str(f) in GameState.flags:
 			GameState.flags.append(str(f))
 	GameState.apply(effects)
@@ -51,10 +56,15 @@ func choose(choice_index: int) -> void:
 
 
 func _on_requested() -> void:
+	var cards: Array = Data.load_file("events").get("cards", []) as Array
+	var base_count: int = 0
+	for c: Dictionary in cards:
+		if (c.get("requires_flags", []) as Array).is_empty():
+			base_count += 1
 	var pool: Array = []
 	var weights: Array[int] = []
-	for c: Dictionary in Data.load_file("events").get("cards", []):
-		if _eligible(c):
+	for c: Dictionary in cards:
+		if _eligible(c, base_count):
 			pool.append(c)
 			weights.append(_weight(c))
 	var i: int = Rng.pick_weighted(weights)
@@ -64,21 +74,39 @@ func _on_requested() -> void:
 		return
 	current = pool[i] as Dictionary
 	var id: String = str(current["id"])
-	_seen_today.append(id)
-	_seen_run.append(id)
+	_history.append(id)
 	EventBus.event_card_shown.emit(id)
 
 
-# Not twice in a day. Follow-ups need their flags and come once a run.
-func _eligible(card: Dictionary) -> bool:
+# Follow-ups need their karma flag and come once a run. A base card comes back only after
+# card_repeat_after (70%) of the other base cards have shown since it last did.
+func _eligible(card: Dictionary, base_count: int) -> bool:
 	var id: String = str(card["id"])
 	var needs: Array = card.get("requires_flags", []) as Array
-	if id in _seen_today or (not needs.is_empty() and id in _seen_run):
-		return false
-	for f: Variant in needs:
-		if not str(f) in GameState.flags:
+	if not needs.is_empty():
+		if id in _history:
 			return false
-	return true
+		for f: Variant in needs:
+			if not str(f) in GameState.flags:
+				return false
+		return true
+	var last: int = _history.rfind(id)
+	if last < 0:
+		return true
+	var others: Array[String] = []
+	for j: int in range(last + 1, _history.size()):
+		if _history[j] != id and not _history[j] in others:
+			others.append(_history[j])
+	var needed: int = ceili(float(Data.game()["card_repeat_after"]) * float(base_count - 1))
+	return _base_seen(others) >= needed
+
+
+func _base_seen(ids: Array[String]) -> int:
+	var n: int = 0
+	for id: String in ids:
+		if (Data.find("events", "cards", id).get("requires_flags", []) as Array).is_empty():
+			n += 1
+	return n
 
 
 @warning_ignore("integer_division")
