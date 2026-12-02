@@ -10,6 +10,7 @@ var _checks: int = 0
 var _days_ended: int = 0
 var _left: int = 0
 var _result: String = ""
+var _ledger: Dictionary = {}
 
 # docs/RULES.md section 3: [paid, fare, fake, taps, result, cash].
 # Taps: +n gives a note, -n takes one back, "R" rejects, "W" walks off.
@@ -48,12 +49,17 @@ func _run() -> void:
 	EventBus.passenger_served.connect(func(r: String) -> void: _result = r)
 	check_change()
 	check_rules_examples()
-	EventBus.day_ended.connect(func(_l: Dictionary) -> void: _days_ended += 1)
+	EventBus.day_ended.connect(func(l: Dictionary) -> void:
+		_days_ended += 1
+		_ledger = l)
 	EventBus.passenger_left.connect(func(_id: String) -> void: _left += 1)
 	check_fake_and_meters()
 	check_walk_off()
 	check_full_day()
 	check_bot_week()
+	check_events_data()
+	check_event_choices()
+	check_shop()
 
 
 # Placeholder change.gd examples; Karris replaces these with docs/RULES.md examples.
@@ -113,22 +119,31 @@ func check_walk_off() -> void:
 	meters = null
 
 
-# A perfect bot finishes a Yaba day: earns money, bus wears, day_ended fires.
+# A perfect bot finishes a Yaba day: earns fares, bus wears, cards show, the ledger adds up.
 func check_full_day() -> void:
 	var loop: DayLoop = DayLoop.new()
 	var meters: Meters = Meters.new()
 	var pax: Passengers = Passengers.new()
 	var c: Change = Change.new()
+	var ev: Events = Events.new()
+	var cards: Array[int] = [0]
+	EventBus.event_card_shown.connect(func(_id: String) -> void: cards[0] += 1)
 	loop.start_run(false)
 	Rng.seed_with(11)
 	var cash: int = GameState.cash
 	var bus: int = GameState.bus
 	var days: int = _days_ended
 	loop.choose_route("yaba")
-	_play_until_day_end(pax, c, days)
+	_play_until_day_end(pax, c, ev, days)
 	expect_equal(_days_ended, days + 1, "day ends after the last stop")
-	expect_equal(GameState.cash > cash, true, "perfect change earns more than fuel")
 	expect_equal(GameState.bus < bus, true, "bus wears per stop")
+	expect_equal(cards[0] >= 2, true, "at least 2 event cards in a day")
+	expect_equal(int(_ledger["earned"]) - int(_ledger["spent"]), GameState.cash - cash, "ledger adds up to the cash change")
+	var fares: int = 0
+	for line: Dictionary in _ledger["lines"]:
+		if line["id"] == "fares":
+			fares = int(line["amount"])
+	expect_equal(fares > int(Data.find("routes", "routes", "yaba")["fuel"]), true, "perfect change earns more than fuel")
 	meters = null
 
 
@@ -138,26 +153,33 @@ func check_bot_week() -> void:
 	var meters: Meters = Meters.new()
 	var pax: Passengers = Passengers.new()
 	var c: Change = Change.new()
-	for route: String in ["yaba", "oshodi", "ikorodu"]:
+	var ev: Events = Events.new()
+	for route: String in ["yaba", "oshodi", "ikorodu", "ojuelegba", "obalende", "mile12", "ojota"]:
 		loop.start_run(false)
 		Rng.seed_with(route.hash())
 		for d: int in 10:
 			if GameState.ended_reason != "":
 				break
 			loop.choose_route(route)
-			_play_until_day_end(pax, c, _days_ended)
+			_play_until_day_end(pax, c, ev, _days_ended)
 			loop.next_day()
 		expect_equal(GameState.ended_reason != "", true, "run on %s ends (day %d)" % [route, GameState.day])
 	meters = null
 
 
-# Greedy perfect bot: rejects fakes, refuses discounts, largest note that fits.
-func _play_until_day_end(pax: Passengers, c: Change, days: int) -> void:
+# Greedy perfect bot: rejects fakes, refuses discounts, largest note that fits,
+# first affordable card choice.
+func _play_until_day_end(pax: Passengers, c: Change, ev: Events, days: int) -> void:
 	var notes: Array = Data.game()["notes"] as Array
 	for i: int in 5000:
 		if _days_ended > days or GameState.ended_reason != "":
 			return
-		if not pax.current.is_empty() and not c.done:
+		if not ev.current.is_empty():
+			var pick: int = 0
+			while not ev.can_afford(pick):
+				pick += 1
+			ev.choose(pick)
+		elif not pax.current.is_empty() and not c.done:
 			if bool(pax.current["fake"]):
 				c.reject_note()
 			elif int(pax.current["discount"]) > 0 and not bool(pax.current["decided"]):
@@ -169,6 +191,92 @@ func _play_until_day_end(pax: Passengers, c: Change, days: int) -> void:
 						break
 		pax.tick(0.1)
 	expect_equal(true, false, "soft-lock: day never ended")
+
+
+# Card data rules: a no-cash choice on every card, every choice costs something,
+# follow-up flags are set somewhere, every icon can be drawn.
+func check_events_data() -> void:
+	var cards: Array = Data.load_file("events")["cards"] as Array
+	var set_flags: Array = []
+	var base: int = 0
+	for card: Dictionary in cards:
+		for ch: Dictionary in card["choices"]:
+			set_flags.append_array(ch.get("set_flags", []) as Array)
+	for card: Dictionary in cards:
+		var id: String = str(card["id"])
+		var free: bool = false
+		for ch: Dictionary in card["choices"]:
+			var effects: Dictionary = ch["effects"] as Dictionary
+			free = free or int(effects.get("cash", 0)) >= 0
+			var costs: bool = false
+			for v: Variant in effects.values():
+				costs = costs or int(v) < 0
+			expect_equal(costs, true, "%s: choice '%s' costs something" % [id, ch["label"]])
+		expect_equal(free, true, "%s: has a choice with no cash cost" % id)
+		expect_equal(str(card["icon"]) in IconArt.ICONS, true, "%s: icon can be drawn" % id)
+		for f: Variant in card["requires_flags"]:
+			expect_equal(f in set_flags, true, "%s: flag %s is set by some choice" % [id, f])
+		if (card["requires_flags"] as Array).is_empty():
+			base += 1
+	expect_equal(base >= 12, true, "at least 12 base cards")
+
+
+func check_event_choices() -> void:
+	var ev: Events = Events.new()
+	GameState.reset()
+	ev.current = Data.find("events", "cards", "park_dues")
+	expect_equal(ev.can_afford(0), false, "no cash: cannot pay 500")
+	ev.choose(0)
+	expect_equal(ev.current.is_empty(), false, "unaffordable choice does nothing")
+	GameState.cash = 1000
+	ev.choose(1)
+	expect_equal(GameState.cash, 800, "negotiate costs 200")
+	expect_equal(GameState.park, 47, "negotiate costs 3 park")
+	expect_equal("haggled_tout" in GameState.flags, true, "negotiate sets the follow-up flag")
+	# The follow-up can now come up, once a run; one without its flag never does.
+	var shown: Array[String] = []
+	EventBus.event_card_shown.connect(func(id: String) -> void: shown.append(id))
+	EventBus.run_started.emit(0, false)
+	Rng.seed_with(3)
+	for i: int in 40:
+		EventBus.day_started.emit(1, "yaba")
+		EventBus.event_card_requested.emit()
+		ev.current = {}
+	expect_equal(shown.count("tout_returns"), 1, "follow-up card comes once a run")
+	expect_equal(shown.count("officer_returns"), 0, "follow-up without its flag never comes")
+	# Spare tyre takes one Bus hit, then is used up.
+	GameState.reset()
+	GameState.upgrades.append("spare_tyre")
+	ev.current = Data.find("events", "cards", "small_breakdown")
+	ev.choose(2)
+	expect_equal(GameState.bus, 100, "spare tyre absorbs the bus hit")
+	expect_equal(GameState.upgrades.has("spare_tyre"), false, "spare tyre is used up")
+	expect_equal("used_spare_tyre" in GameState.flags, true, "used spare tyre is flagged")
+	ev.current = Data.find("events", "cards", "small_breakdown")
+	ev.choose(2)
+	expect_equal(GameState.bus, 86, "second hit lands")
+
+
+func check_shop() -> void:
+	var shop: Shop = Shop.new()
+	GameState.reset()
+	GameState.cash = 1000
+	expect_equal(shop.buy("seat_covers"), false, "cannot buy without the cash")
+	GameState.cash = 5000
+	expect_equal(shop.buy("seat_covers"), true, "buy seat covers")
+	expect_equal(GameState.cash, 2500, "price paid")
+	expect_equal(shop.buy("seat_covers"), false, "cannot buy twice")
+	GameState.apply({"goodwill": 2})
+	expect_equal(GameState.goodwill, 53, "seat covers add 1 to goodwill gains")
+	GameState.apply({"goodwill": -2})
+	expect_equal(GameState.goodwill, 51, "seat covers do not change losses")
+	# Cash box halves the overpaid loss: paid 200, fare 150, gave 100 = 50 over, lose 25.
+	GameState.reset()
+	GameState.upgrades.append("cash_box")
+	var c: Change = Change.new()
+	EventBus.passenger_arrived.emit({"id": "cb", "paid": 200, "fare": 150, "fake": false})
+	c.add_note(100)
+	expect_equal(GameState.cash, 125, "cash box halves wrong-change loss")
 
 
 func check_rules_examples() -> void:

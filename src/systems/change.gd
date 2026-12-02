@@ -9,6 +9,7 @@ var fare: int = 0
 var due: int = 0
 var given: Array[int] = []
 var done: bool = true
+var lost: int = 0  # naira lost on the last passenger: overpaid change or a fake note
 
 
 func _init() -> void:
@@ -21,6 +22,7 @@ func begin(paid: int, fare_value: int) -> void:
 	due = paid - fare_value
 	given = []
 	done = false
+	lost = 0
 	EventBus.change_updated.emit(given, due)
 	if due == 0:
 		_finish("exact", fare)
@@ -65,6 +67,7 @@ func _on_passenger_left(_passenger_id: String) -> void:
 	done = true
 
 
+@warning_ignore("integer_division")
 func _update() -> void:
 	EventBus.change_updated.emit(given, due)
 	var t: int = total()
@@ -72,11 +75,14 @@ func _update() -> void:
 		return
 	if bool(passenger.get("fake", false)):
 		# The paid note is worthless: every naira of change is lost.
+		lost = t
 		_finish("accepted_fake", -t)
 	elif t == due:
 		_finish("exact", fare)
 	else:
-		_finish("overpaid", fare - (t - due))
+		lost = t - due
+		lost -= lost * GameState.upgrade_mod("change_loss_cut") / 100  # Cash box
+		_finish("overpaid", fare - lost)
 
 
 func _finish(result: String, gain: int) -> void:

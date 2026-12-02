@@ -35,6 +35,8 @@ signal passenger_left(passenger_id: String)
 
 # event cards
 @warning_ignore("unused_signal")
+signal event_card_requested()               # DayLoop: a card is due between two stops
+@warning_ignore("unused_signal")
 signal event_card_shown(card_id: String)
 @warning_ignore("unused_signal")
 signal event_choice_made(card_id: String, choice_index: int, effects: Dictionary)

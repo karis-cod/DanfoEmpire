@@ -10,6 +10,7 @@ var goodwill: int = 50
 var bus: int = 100
 var park: int = 50
 var route_id: String = ""
+var routes_today: Array[String] = []  # the routes the Morning screen offers today
 var flags: Array[String] = []
 var upgrades: Array[String] = []
 var is_daily: bool = false
@@ -23,6 +24,7 @@ func reset() -> void:
 	bus = 100
 	park = 50
 	route_id = ""
+	routes_today = []
 	flags = []
 	upgrades = []
 	is_daily = false
@@ -39,16 +41,27 @@ func apply(effects: Dictionary) -> void:
 			cash += amount
 			EventBus.cash_changed.emit(old_cash, cash)
 		elif key in ["goodwill", "bus", "park"]:
+			if key == "goodwill" and amount > 0:
+				amount += upgrade_mod("goodwill_bonus")
 			var old: int = int(get(key))
 			var value: int = clampi(old + amount, METER_MIN, METER_MAX)
 			set(key, value)
 			EventBus.meter_changed.emit(key, old, value)
 
 
+# One modifier summed over owned upgrades, e.g. upgrade_mod("extra_riders"). See data/upgrades.json.
+func upgrade_mod(key: String) -> int:
+	var total: int = 0
+	for u: Dictionary in Data.load_file("upgrades").get("upgrades", []):
+		if str(u["id"]) in upgrades:
+			total += int((u["mods"] as Dictionary).get(key, 0))
+	return total
+
+
 func to_dict() -> Dictionary:
 	return {
 		"day": day, "cash": cash, "goodwill": goodwill, "bus": bus, "park": park,
-		"route_id": route_id, "flags": flags, "upgrades": upgrades, "is_daily": is_daily,
+		"route_id": route_id, "routes_today": routes_today, "flags": flags, "upgrades": upgrades, "is_daily": is_daily,
 	}
 
 
@@ -61,6 +74,8 @@ func from_dict(d: Dictionary) -> void:
 	park = clampi(int(d.get("park", park)), METER_MIN, METER_MAX)
 	route_id = str(d.get("route_id", route_id))
 	is_daily = bool(d.get("is_daily", is_daily))
+	for r: Variant in d.get("routes_today", []):
+		routes_today.append(str(r))
 	for f: Variant in d.get("flags", []):
 		flags.append(str(f))
 	for u: Variant in d.get("upgrades", []):

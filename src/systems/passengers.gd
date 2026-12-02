@@ -75,9 +75,10 @@ func _on_run_started(_seed: int, _is_daily: bool) -> void:
 
 func _on_stop_started(stop_index: int, _stop_count: int) -> void:
 	var riders: Array = _route()["riders"] as Array
-	_waiting = Rng.int_range(int(riders[0]), int(riders[1]))
+	_waiting = Rng.int_range(int(riders[0]), int(riders[1])) + GameState.upgrade_mod("extra_riders")
 	_stop_index = stop_index
-	_next()
+	current = {}
+	_gap = float(Data.game()["travel_seconds"])  # the drive to the stop; first rider comes after
 
 
 func _on_served(result: String) -> void:
@@ -128,7 +129,9 @@ func _make() -> Dictionary:
 	p["fare"] = fare
 	p["paid"] = paid
 	p["stop"] = stop
-	p["line"] = str(Rng.pick(type["lines"] as Array)).format({"stop": stop})
+	var lines: Array = type["lines"] as Array
+	p["line_index"] = Rng.int_range(0, lines.size() - 1)  # also picks the voice clip
+	p["line"] = str(lines[int(p["line_index"])]).format({"stop": stop})
 	p["decided"] = false
 	_next_id += 1
 	return p
@@ -136,15 +139,10 @@ func _make() -> Dictionary:
 
 func _pick_type() -> Dictionary:
 	var types: Array = Data.load_file("passengers")["types"] as Array
-	var total: int = 0
+	var weights: Array[int] = []
 	for t: Dictionary in types:
-		total += int(t["weight"])
-	var roll: int = Rng.int_range(1, total)
-	for t: Dictionary in types:
-		roll -= int(t["weight"])
-		if roll <= 0:
-			return t
-	return types.back() as Dictionary
+		weights.append(int(t["weight"]))
+	return types[maxi(Rng.pick_weighted(weights), 0)] as Dictionary
 
 
 func _route() -> Dictionary:

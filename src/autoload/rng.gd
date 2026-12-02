@@ -33,6 +33,21 @@ func chance(percent: int) -> bool:
 	return _rng.randi_range(1, 100) <= percent
 
 
+# Index chosen with chance proportional to its weight; -1 when no weight is above 0.
+func pick_weighted(weights: Array[int]) -> int:
+	var total: int = 0
+	for w: int in weights:
+		total += maxi(w, 0)
+	if total <= 0:
+		return -1
+	var roll: int = _rng.randi_range(1, total)
+	for i: int in weights.size():
+		roll -= maxi(weights[i], 0)
+		if roll <= 0:
+			return i
+	return weights.size() - 1
+
+
 func pick(items: Array) -> Variant:
 	if items.is_empty():
 		return null
