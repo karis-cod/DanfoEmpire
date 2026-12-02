@@ -5,9 +5,20 @@
       "id": "yaba",
       "name": "Yaba",
       "hint": "Short and easy",
-      "stops": ["Sabo", "Akoka", "Unilag Gate", "Tejuosho"],
-      "fare": [150, 300],
-      "riders": [2, 3],
+      "stops": [
+        "Sabo",
+        "Akoka",
+        "Unilag Gate",
+        "Tejuosho"
+      ],
+      "fare": [
+        150,
+        300
+      ],
+      "riders": [
+        2,
+        3
+      ],
       "fuel": 800,
       "wear": 2,
       "unlock_cost": 0
@@ -16,9 +27,21 @@
       "id": "oshodi",
       "name": "Oshodi",
       "hint": "Busy: more money, more trouble",
-      "stops": ["Bolade", "Ladipo", "Mafoluku", "Ikeja Along", "Cele"],
-      "fare": [200, 450],
-      "riders": [3, 4],
+      "stops": [
+        "Bolade",
+        "Ladipo",
+        "Mafoluku",
+        "Ikeja Along",
+        "Cele"
+      ],
+      "fare": [
+        200,
+        450
+      ],
+      "riders": [
+        3,
+        4
+      ],
       "fuel": 1200,
       "wear": 3,
       "unlock_cost": 0
@@ -27,10 +50,115 @@
       "id": "ikorodu",
       "name": "Ikorodu",
       "hint": "Long road, more fuel",
-      "stops": ["Mile 12", "Owode Onirin", "Majidun", "Ogolonto", "Agric", "Ikorodu Garage"],
-      "fare": [300, 600],
-      "riders": [2, 3],
+      "stops": [
+        "Mile 12",
+        "Owode Onirin",
+        "Majidun",
+        "Ogolonto",
+        "Agric",
+        "Ikorodu Garage"
+      ],
+      "fare": [
+        300,
+        600
+      ],
+      "riders": [
+        2,
+        3
+      ],
       "fuel": 2000,
+      "wear": 3,
+      "unlock_cost": 0
+    },
+    {
+      "id": "ojuelegba",
+      "name": "Ojuelegba",
+      "hint": "Crowded junction, quick fares",
+      "stops": [
+        "Stadium",
+        "Barracks",
+        "Tejuosho",
+        "Ojuelegba Bridge"
+      ],
+      "fare": [
+        150,
+        300
+      ],
+      "riders": [
+        3,
+        4
+      ],
+      "fuel": 900,
+      "wear": 3,
+      "unlock_cost": 0
+    },
+    {
+      "id": "obalende",
+      "name": "Obalende",
+      "hint": "Island run: rich fares, strict officers",
+      "stops": [
+        "Ikoyi",
+        "Dolphin",
+        "CMS",
+        "Tafawa Balewa Square",
+        "Obalende Park"
+      ],
+      "fare": [
+        250,
+        500
+      ],
+      "riders": [
+        2,
+        3
+      ],
+      "fuel": 1300,
+      "wear": 2,
+      "unlock_cost": 0
+    },
+    {
+      "id": "mile12",
+      "name": "Mile 12",
+      "hint": "Market traffic: full bus, hard on the bus",
+      "stops": [
+        "Ketu",
+        "Mile 12 Market",
+        "Owode",
+        "Agboyi",
+        "Ajelogo"
+      ],
+      "fare": [
+        200,
+        400
+      ],
+      "riders": [
+        3,
+        4
+      ],
+      "fuel": 1100,
+      "wear": 4,
+      "unlock_cost": 0
+    },
+    {
+      "id": "ojota",
+      "name": "Ojota",
+      "hint": "Long highway, steady riders",
+      "stops": [
+        "Ojota Park",
+        "Maryland",
+        "Anthony",
+        "Ikeja Along",
+        "Ogba",
+        "Berger"
+      ],
+      "fare": [
+        200,
+        450
+      ],
+      "riders": [
+        2,
+        4
+      ],
+      "fuel": 1400,
       "wear": 3,
       "unlock_cost": 0
     }

@@ -1,0 +1,10 @@
+{
+  "_note": "Shop upgrades, bought from Day 2 (game.json shop_from_day). mods are summed over owned upgrades with GameState.upgrade_mod(key). Prices are placeholders until the balance sim. Lines are in docs/COPY.md.",
+  "upgrades": [
+    { "id": "seat_covers", "name": "Seat covers", "desc": "+1 on every Goodwill gain", "price": 2500, "mods": { "goodwill_bonus": 1 } },
+    { "id": "engine_tune", "name": "Engine tune", "desc": "Breakdowns are much rarer", "price": 3000, "mods": { "breakdown_weight": -75 } },
+    { "id": "loud_horn", "name": "Loud horn", "desc": "+1 passenger a stop, −2 Goodwill a day", "price": 2000, "mods": { "extra_riders": 1, "daily_goodwill": -2 } },
+    { "id": "spare_tyre", "name": "Spare tyre", "desc": "Takes the next Bus hit from a card", "price": 1500, "mods": { "absorb_bus_hit": 1 } },
+    { "id": "cash_box", "name": "Cash box", "desc": "Halves wrong-change losses", "price": 1800, "mods": { "change_loss_cut": 50 } }
+  ]
+}
