@@ -116,7 +116,7 @@ Flow between stops: on `stop_cleared`, `DayLoop` either starts the next stop or 
 
 Content only. Adding a card or upgrade must never need code. `tools/validate_data.gd` checks every file on each smoke test.
 
-Example entry, `data/events.json` (shape only, numbers are placeholders):
+Example entry, `data/events.json` (shape only, numbers are placeholders). Each choice has a `cost` (cash paid up front, the only thing checked for "Not enough cash"), karma `set_flags`, and 3 weighted `outcomes`; `Events.choose` rolls one. Cards with `requires_flags` are karma follow-ups (once a run). A base card repeats only after `card_repeat_after` (70%) of the other base cards have shown.
 
 ```json
 {
@@ -124,11 +124,14 @@ Example entry, `data/events.json` (shape only, numbers are placeholders):
   "title": "Park dues",
   "text": "A tout blocks your door. \"Oga, settle the park first.\"",
   "icon": "tout",
+  "weight": 10,
   "requires_flags": [],
   "choices": [
-    { "label": "Pay ₦500", "effects": { "cash": -500, "park": 5 } },
-    { "label": "Negotiate", "effects": { "cash": -200, "park": -3 }, "set_flags": ["haggled_tout"] },
-    { "label": "Refuse", "effects": { "park": -12, "goodwill": 2 } }
+    { "label": "Negotiate ₦200", "cost": 200, "set_flags": ["haggled_tout"], "outcomes": [
+      { "weight": 6, "effects": { "park": -3 }, "result": "He takes ₦200 and gives you a long look." },
+      { "weight": 3, "effects": { "park": 1 }, "result": "He laughs. Fine." },
+      { "weight": 1, "effects": { "park": -6, "bus": -2 }, "result": "His friends kick your door." }
+    ] }
   ]
 }
 ```

@@ -3,12 +3,13 @@
 Everything we have agreed to do but not built yet, with enough detail to pick any item up cold.
 Written 2 Dec 2026 (build Day 3). Tick items off here as they land, and move decisions to `docs/DECISIONS.md`.
 
-Order of work agreed so far: **feel first (done) → event cards → passengers as people → the rest.**
+Order of work agreed so far: **feel first (done) → event cards (done) → passengers as people → the rest.**
 Priority list for cutting is still PRD section 12: Must, then Should, then Stretch.
 
 ---
 
-## 1. Event cards, round 2 (next up)
+## 1. Event cards, round 2 (DONE 2 Dec, except route-only cards)
+Built: 24 base cards, 26 karma follow-ups, 3 random outcomes per option, 70% repeat rule, 7 new card icons. Data rules are unit-tested. Still open: route-only cards ("routes" field, see 1.1) and karma from the change game itself (1.3). Details kept below for reference.
 
 ### 1.1 Twelve more base cards (24 in total)
 Each card needs a no-cash choice (so a player in debt is never stuck) and every choice must cost something; the unit tests enforce both. Ideas to draw from (all fictional people, PG, satire of the system not of poor people):
@@ -147,4 +148,3 @@ Agreed to do together later, not now.
 - USB debugging on that phone drops after 3 seconds (cable/port). Wireless debugging would let Claude install and read errors directly.
 - Desktop screenshots of tall (20:9) screens are cropped by the recorder; layout checks at 20:9 were done by measuring, not by eye.
 - Quitting the desktop game while music plays logs "resources still in use"; harmless. Headless runs (tests) are silent on purpose.
-- Lots of Day 3 and Day 4 work is not committed yet.

@@ -6,6 +6,7 @@ extends Control
 const ICONS: Array[String] = [
 	"goodwill", "bus", "park", "rain", "fuel", "tout", "officer", "breakdown", "crowd",
 	"dispute", "bag", "rival", "roadblock", "friend", "radio",
+	"preacher", "hawker", "sick", "flood", "pothole", "tyre", "phone",
 ]
 const INK: Color = Color("#16130F")
 const SAND: Color = Color("#E6D3B3")
@@ -41,7 +42,7 @@ func _draw() -> void:
 		"bus":
 			_bus(Vector2(50, 50), 1.0)
 		"park":
-			_rect(Rect2(18, 10, 8, 82), SAND, 2)
+			_rect(Rect2(18, 10, 8, 82), MUTED, 2)  # pole: visible on Ink and on Paper
 			draw_colored_polygon(PackedVector2Array([Vector2(26, 12), Vector2(88, 28), Vector2(26, 48)]), YELLOW)
 		"rain":
 			for x: int in [32, 50, 68]:
@@ -98,6 +99,41 @@ func _draw() -> void:
 			draw_circle(Vector2(34, 59), 15, YELLOW)
 			_rect(Rect2(56, 46, 24, 8), SAND, 2)
 			_rect(Rect2(56, 62, 24, 8), SAND, 2)
+		"preacher":
+			_person(Vector2(46, 62), PAPER.darkened(0.15))
+			_rect(Rect2(62, 40, 24, 30), INK, 3)  # the book
+			_rect(Rect2(72, 44, 4, 22), YELLOW, 0)
+			draw_line(Vector2(30, 46), Vector2(18, 24), SKIN, 8)  # raised hand
+		"hawker":
+			_person(Vector2(50, 70), GOOD, 0.85)
+			_rect(Rect2(24, 18, 52, 12), MUTED, 4)  # tray on the head
+			for x: int in [30, 44, 58]:
+				_rect(Rect2(x, 10, 10, 9), BLUE, 3)  # pure water sachets
+		"sick":
+			_person(Vector2(40, 66), PURPLE, 0.85)
+			_rect(Rect2(64, 22, 28, 10), BAD, 2)  # red cross
+			_rect(Rect2(73, 13, 10, 28), BAD, 2)
+		"flood":
+			_bus(Vector2(50, 42), 0.7)
+			_rect(Rect2(4, 52, 92, 40), BLUE, 6)
+			for x: int in [14, 40, 66]:
+				draw_arc(Vector2(x + 8, 56), 8, PI, TAU, 8, PAPER, 3)
+		"pothole":
+			_rect(Rect2(4, 40, 92, 44), MUTED, 6)  # road
+			draw_circle(Vector2(50, 62), 18, INK)
+			draw_circle(Vector2(36, 60), 10, INK)
+			draw_circle(Vector2(64, 64), 11, INK)
+		"tyre":
+			draw_circle(Vector2(50, 54), 34, INK)
+			draw_circle(Vector2(50, 54), 14, SAND)
+			draw_line(Vector2(66, 20), Vector2(78, 6), MUTED, 5)  # the nail
+			_rect(Rect2(14, 82, 72, 8), INK, 3)  # flat bottom
+		"phone":
+			_rect(Rect2(30, 8, 40, 84), INK, 8)
+			_rect(Rect2(35, 16, 30, 60), BLUE, 3)
+			draw_circle(Vector2(50, 84), 4, SAND)
+			for r: int in [10, 18]:
+				draw_arc(Vector2(76, 30), r, -PI / 3, PI / 3, 8, BAD, 3)  # ringing
 
 
 func _person(foot: Vector2, shirt: Color, k: float = 1.0) -> void:

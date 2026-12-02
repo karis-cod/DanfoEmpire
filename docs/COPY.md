@@ -71,92 +71,276 @@ Every line of in-game text. Owner: Karris. Rules: `.claude/rules/content-tone.md
 
 Card screen: "Not enough cash" (under a choice the player cannot pay for), "Continue", "Spare tyre took the Bus hit!", effect lines "{meter}  ▲ +{n}" / "{meter}  ▼ −{n}" (Cash shows ₦).
 
+Each choice rolls one of 3 results. Follow-ups (karma) come once a run after a choice set their flag.
+
 ### Rain starts
 - Rain is pouring. People are running for any bus with a roof.
-- Choice "Charge rain price": They pay, but they grumble all the way.
-- Choice "Same fare, drive slow": Slow trip, more fuel. The passengers thank you.
+- Choice "Charge rain price": They pay, but they grumble all the way. / Everyone pays double. Nobody says thank you. / A passenger films you. The park is not happy.
+- Choice "Same fare, drive slow": Slow trip, more fuel. The passengers thank you. / A pothole hides under the water. The bus hurts, but they love you. / An old woman blesses you loudly the whole way.
 
 ### Fuel queue
 - Fuel light is on. The only station with fuel has a long queue.
-- Choice "Join the queue": Twenty minutes in the line. Two passengers get down and take another bus.
-- Choice "Buy from a roadside jerrycan": Fast, but the fuel is dirty. The engine coughs.
-- Choice "Pay the attendant ₦600 to skip": You jump the line. The queue curses your name.
+- Choice "Join the queue": Twenty minutes in the line. Two passengers get down and take another bus. / The line moves fast today. Only small grumbling. / Fuel finishes just before you. The next station is dearer.
+- Choice "Roadside jerrycan ₦800": Fast, but the fuel is dirty. The engine coughs. / Clean enough. You are back on the road. / Half water. The engine knocks badly.
+- Choice "Pay the attendant ₦600 to skip": You jump the line. The queue curses your name. / "Na ₦600? Add something." He takes more. / A queue marshal sees it and reports you to the park.
 
 ### Park dues
 - A tout blocks your door. "Oga, settle the park first."
-- Choice "Pay ₦500": He moves aside. The park is happy with you.
-- Choice "Negotiate": He takes ₦200 and gives you a long look.
-- Choice "Refuse": Your passengers cheer. The park will remember.
+- Choice "Pay ₦500": He moves aside. The park is happy with you. / He takes it and asks for "something for the boys". You ignore him. / The Chairman of the Park hears you paid on time.
+- Choice "Negotiate ₦200": He takes ₦200 and gives you a long look. / He laughs. "You sabi talk." Fine. / His friends kick your door as you leave.
+- Choice "Refuse": Your passengers cheer. The park will remember. / He backs down. The whole bus claps. / They smash your side mirror.
 
 ### Roadside check
 - Officer Bello flags you down. "Particulars!"
-- Choice "Show your papers": He reads every page slowly. Passengers hiss and check their watches.
-- Choice "Settle him ₦500": He waves you on. He will remember your face.
-- Choice "Argue your rights": He fines you anyway. Your passengers clap for you.
+- Choice "Show your papers": He reads every page slowly. Passengers hiss. / All correct. He waves you on, disappointed. / He finds an old sticker and fines you anyway.
+- Choice "Settle him ₦500": He waves you on. He will remember your face. / "Na ₦500? My oga go vex." He takes more. / His boss sees it. Now the park knows.
+- Choice "Argue your rights": He fines you anyway. Your passengers clap for you. / A crowd gathers. He lets you go to avoid a scene. / He removes your plate number. Expensive day.
 
 ### Engine trouble
 - Smoke from the engine. The bus coughs to a stop.
-- Choice "Call a mechanic ₦900": A roadside mechanic fixes it fast. Some passengers walk away.
-- Choice "Tie it with wire": It holds. For now.
-- Choice "Push and pray": The passengers push. Everyone laughs. The engine does not.
+- Choice "Call a mechanic ₦900": A roadside mechanic fixes it fast. Some passengers walk away. / He fixes another fault too. The bus feels new. / He finds "another problem". More money.
+- Choice "Tie it with wire ₦200": It holds. For now. / Surprisingly strong. You are moving. / It snaps after two streets.
+- Choice "Push and pray": The passengers push. Everyone laughs. The engine does not. / It starts! The bus cheers. / Nobody wants to push. You push alone.
 
 ### Full bus
 - A crowd begs to squeeze in. "Abeg, we go manage!"
-- Choice "Let them all in": Full to the door. The springs groan.
-- Choice "Seats only": The crowd shouts at you as you leave.
+- Choice "Let them all in": Full to the door. The springs groan. / Two people on the step. Big money, sad springs. / An officer sees the people hanging out.
+- Choice "Seats only": The crowd shouts at you as you leave. / They understand. One even says thank you. / Someone slaps the side of your bus.
 
 ### Change wahala
 - A passenger swears he paid ₦1000, not ₦500.
-- Choice "Give him ₦500": He smiles. You are not sure he was right.
-- Choice "Stand your ground": The whole bus takes his side.
-- Choice "Split it: ₦250": Nobody is happy. Nobody is angry.
+- Choice "Give him ₦500": He smiles. You are not sure he was right. / A woman confirms he gave ₦1000. You did right. / He winks at his friend. You have been played.
+- Choice "Stand your ground": The whole bus takes his side. / He backs down, then sulks. / He finds the note in his own pocket and says sorry.
+- Choice "Split it: ₦250": Nobody is happy. Nobody is angry. / He shakes your hand. Fair is fair. / He wanted all of it. He tells everyone you cheated.
 
 ### Forgotten bag
 - Someone left a bag under the back seat.
-- Choice "Hand it in at the park": The park office is impressed. A passenger says you are too honest for this job.
-- Choice "Keep it": There is ₦800 inside. Your passengers saw you.
+- Choice "Hand it in at the park": The park office is impressed. A passenger says you are too honest. / The owner is already at the park, crying with joy. / The park officer opens it and keeps the snacks.
+- Choice "Keep it": There is ₦800 inside. Your passengers saw you. / Only ₦300 and an old phone charger. / Empty, and the whole bus saw you take it.
 
 ### Rival conductor
 - A rival conductor is shouting your stop and stealing your passengers.
-- Choice "Shout louder": You win them back. Your voice is gone.
-- Choice "Drop your fare": Cheaper ride, happier passengers.
-- Choice "Report him to the park ₦300": The Chairman of the Park sorts it out. For a small fee.
+- Choice "Shout louder": You win them back. Your voice is gone. / Your shout is legendary. Full bus. / Shouting match. The park warns both of you.
+- Choice "Drop your fare ₦500": Cheaper ride, happier passengers. / Your bus fills first. / Other conductors say you are spoiling the market.
+- Choice "Report him to the park ₦300": The Chairman of the Park sorts it out. For a small fee. / He is moved to another stop. / The Chairman is his uncle. Nothing happens.
 
 ### Road blocked
 - A trailer has fallen across the junction. The road is blocked.
-- Choice "Take the long way": More fuel, but you keep moving.
-- Choice "Wait it out": Stuck in go-slow. Passengers start to complain.
-- Choice "Drive over the median": The passengers love it. The bus does not.
+- Choice "Take the long way ₦600": More fuel, but you keep moving. / The long way is clear. Smooth ride. / The long way is blocked too.
+- Choice "Wait it out": Stuck in go-slow. Passengers start to complain. / Cleared quickly. Not bad. / It drags on. Some passengers walk.
+- Choice "Drive over the median": The passengers love it. The bus does not. / Smooth jump. Everyone screams with joy. / An officer sees you. Fine and a scolding.
 
 ### Friend of the park
 - The Chairman of the Park's cousin wants a free ride.
-- Choice "Free ride": He pats your shoulder. "You be correct guy."
-- Choice "Charge him": He pays. The Chairman hears about it.
+- Choice "Free ride": He pats your shoulder. "You be correct guy." / He talks you up to the Chairman. / He brings two friends. Also free.
+- Choice "Charge him": He pays. The Chairman hears about it. / He pays and laughs it off. / He refuses to pay and reports you anyway.
 
 ### Hit song
 - The radio plays a hit song. The whole bus starts singing.
-- Choice "Turn it up": The speaker crackles, but the bus is dancing.
-- Choice "Sell mixtape CDs": Some buy. Some just want the song back.
+- Choice "Turn it up": The speaker crackles, but the bus is dancing. / Everyone sings the chorus. Best trip this week. / The speaker blows. Silence.
+- Choice "Sell mixtape CDs": Some buy. Some just want the song back. / Sold out! / One buyer says the CD is empty.
 
-### The tout is back (follow-up: needs haggled_tout)
-- The tout is back with two friends. "You owe us from last time."
-- Choice "Pay ₦600": They count it twice and let you go.
-- Choice "Refuse again": They bang on your bus as you drive off.
+### New stop, new levy
+- At a new stop, a different union wants a levy. "This na our stop."
+- Choice "Pay ₦400": They let you load. Peace for today. / They give you a sticker. No more wahala here. / Your own park hears you paid a rival union.
+- Choice "Show your park tag": They read it, grumble, and let you pass. / They argue for ten minutes. Passengers hiss. / They do not care about tags. A mirror is gone.
+- Choice "Drive past": You skip the stop. Waiting passengers watch you go. / Nobody chases you. / They throw a stone at your back window.
 
-### Officer Bello again (follow-up: needs bribed_officer)
+### Road inspector
+- A road inspector points at your bus. "Your indicator no dey work."
+- Choice "Fix it on the spot ₦600": A roadside electrician fixes it in minutes. / Fixed, and your headlight too. / He takes long. Passengers complain.
+- Choice "Settle him ₦400": He waves you on. / "Add for my partner." / A camera crew is filming him. Awkward.
+- Choice "Argue": You pay the fine. Passengers admire your nerve. / He gives up. You were right. / He calls a tow truck. You pay big to stop it.
+
+### Okada scratch
+- An okada rider cuts in and scratches your bus.
+- Choice "Demand he pays": His friends gather. He pays ₦300 to end it. / He pays for the scratch. / Ten okadas surround you. You leave fast.
+- Choice "Let it go": Just a scratch. Life goes on. / Passengers praise your calm. / The scratch is a dent.
+- Choice "Chase him": You lose him in traffic and scare your passengers. / You catch him at the junction. He pays. / You hit a kerb. An officer sees it all.
+
+### Bus preacher
+- A preacher stands up: "Let us pray for this bus!" He wants an offering.
+- Choice "Let him preach": You drop ₦100 too. The bus feels blessed. / Half the bus says amen. Good vibes. / Some passengers are not here for church. They complain.
+- Choice "Ask him to stop": He sits down, offended. / Passengers clap. He prays against your engine. / He preaches louder, about you.
+- Choice "Join in ₦200": You sing along and give ₦200. Loud bus, happy bus. / Full praise session. Everyone is smiling. / You miss a stop while singing.
+
+### Hawker on board
+- A hawker with pure water and snacks wants to ride and sell on your bus.
+- Choice "Let him sell, take a cut": He sells well. ₦300 for you. / Hot day. Everything sells. / He spills water on a passenger.
+- Choice "Charge him full fare": He pays and sells anyway. / "Fair is fair," he says. / He gets down and tells others you are wicked.
+- Choice "Buy water for all ₦500": Cold water on a hot day. They love you. / One passenger tips you back. / Half of them were not thirsty.
+
+### Passenger faints
+- An elderly passenger feels faint in the heat.
+- Choice "Detour to a clinic": She is fine. Her daughter thanks you over and over. / The clinic is close. Quick and kind. / Long detour on a bad road.
+- Choice "Water and a fan ₦100": She recovers. Everyone is relieved. / She buys you a drink later. / She still feels bad and gets down.
+- Choice "Keep going": The bus is quiet and angry with you. / She is fine, but nobody forgets. / She faints. The park hears about it.
+
+### Flooded road
+- Yesterday's rain has flooded the underpass.
+- Choice "Drive through": Water gets into the engine. It coughs but goes. / You make it! Passengers cheer. / Stuck in the water. Everyone pushes.
+- Choice "Take the long way ₦500": Dry, slow, safe. / Passengers thank you for keeping them dry. / The long way is flooded too.
+- Choice "Turn back, refund some": You refund part of the fare. / Most understand. / They want full refunds.
+
+### Pothole
+- A pothole as big as a canoe sits in the road.
+- Choice "Slow right down": Slow and steady. Some hissing. / Smooth. Nobody notices. / Even slow, it bites.
+- Choice "Swerve round it": Sharp turn. A passenger hits the window. / Neat move! / You cut off a truck. Big wahala.
+- Choice "Hit it fast": BANG. Something under the bus is loose. / Everyone flies, then laughs. / A hubcap and a passenger's phone are gone.
+
+### Loud phone call
+- A passenger is shouting on his phone. Others are complaining.
+- Choice "Ask him to lower it": He lowers it, but sulks loudly. / Peace returns. You buy him pure water to say thanks. / He shouts at you instead.
+- Choice "Turn up the radio": Music drowns him out. Problem solved. / He hangs up and starts dancing. / Now there are two noises.
+- Choice "Ignore it": The noise goes on. Everyone blames you. / He finishes quickly. / It is a long call. A very long call.
+
+### Late for exams
+- Students are late for an exam. "Abeg carry us, we no get full money!"
+- Choice "Half price for all": Half price, full bus, full blessings. / They make it in time and sing for you. / Too many on board. An officer notices.
+- Choice "Normal fare only": Some pay. Some run to another bus. / They find the money. / They call you wicked all the way.
+- Choice "Leave them": They stare as you drive off. / Another bus carries them. / One of them is your neighbour's son.
+
+### Owner calls
+- The bus owner calls. He wants today's money early.
+- Choice "Send it now ₦1000": He says thank you. Rare. / He promises to fix the brakes this week. / He asks for more tomorrow too.
+- Choice "Promise later": He calls the park to check on you. / He forgets. For now. / He tells the park you are dodging him.
+- Choice "Switch off your phone": Twenty missed calls. / Peace and quiet, for now. / He sends a mechanic to "inspect" the bus. Ouch.
+
+### Flat tyre
+- A nail in the back tyre. It is going flat.
+- Choice "Vulcaniser ₦500": Patched in ten minutes. / He is fast and friendly. / He finds two more nails. More money.
+- Choice "Drive on it": The rim scrapes. Bad for the bus. / You make it to the next stop. / The tyre shreds.
+- Choice "Pump it and pray ₦100": It holds for a while. / It holds all day! / Flat again in five minutes.
+
+### Officer Bello again (karma follow-up: needs bribed)
 - Officer Bello waves you down again. "My friend! Same arrangement?"
-- Choice "Pay ₦700": The price went up. It always goes up.
-- Choice "Not today": He searches every bag. Everyone is late.
+- Choice "Pay ₦700": The price went up. It always goes up. / He brings a colleague. Two people to settle. / It is a sting. Now the park has your name.
+- Choice "Not today": He searches every bag. Everyone is late. / He shrugs. "Next time." / He books you for an old offence.
 
-### The bag's owner (follow-up: needs kept_bag)
+### The tout is back (karma follow-up: needs haggled_tout)
+- The tout is back with two friends. "You owe us from last time."
+- Choice "Pay ₦600": They count it twice and let you go. / Debt settled. They respect you now. / They take it and still want more next week.
+- Choice "Refuse again": They bang on your bus as you drive off. / They let you go, for now. / They puncture a tyre.
+
+### The bag's owner (karma follow-up: needs kept_bag)
 - A woman stops your bus. "My bag! Someone saw you take it."
-- Choice "Return it with the ₦800": She takes it and leaves without a word.
-- Choice "Deny it": The whole street is talking about you now.
+- Choice "Return it with ₦800": She takes it and leaves without a word. / She forgives you. The bus is impressed. / She tells everyone anyway.
+- Choice "Deny it": The whole street is talking about you now. / Nobody can prove it. / Her brother works at the park.
 
-### A thank-you (follow-up: needs returned_bag)
+### A thank-you (karma follow-up: needs returned_bag)
 - The bag's owner finds you at the park. "God bless you! Take this."
-- Choice "Accept ₦700": She thanks you. A few people mutter.
-- Choice "Give her a free ride instead": She tells everyone at the park about you.
+- Choice "Accept the reward": ₦700. A few people mutter. / She insists you take ₦1000. / ₦300 and a long speech.
+- Choice "Free ride for her instead": She tells everyone at the park about you. / The Chairman hears too. / She falls asleep and misses her stop.
+
+### They remember (karma follow-up: needs gouged)
+- At the bus stop, people point at you: "Na this one dey cheat for rain!"
+- Choice "Half price today": They forgive you. Slowly. / They board and laugh about it. / They take the discount and still complain.
+- Choice "Ignore them": Nobody from that stop enters your bus. / They forget fast. / A crowd shouts at your bus.
+
+### Loyal riders (karma follow-up: needs kind)
+- Passengers remember your kindness. "Na our conductor be this!"
+- Choice "Pack them in": A full bus of friends. / They bring their friends too. / Too many friends. The springs cry.
+- Choice "Front seats, small discount": Front seats, happy faces. / They promise to ride with you every day. / Someone else wanted the front seat.
+
+### Bad fuel bites (karma follow-up: needs dirty_fuel)
+- The cheap fuel is back to haunt you. The engine is choking.
+- Choice "Flush the tank ₦1200": Clean fuel, clean engine. / It runs better than before. / It takes long. Passengers leave.
+- Choice "Keep driving": Choke, cough, choke. / It clears a bit by itself. / Dead in the middle of the road.
+
+### The Chairman's favour (karma follow-up: needs park_friend)
+- The Chairman of the Park sends for you. "You are a loyal man."
+- Choice "Take a good loading spot": Front of the queue all day. Other conductors are jealous. / The best spot and a handshake. / Jealous conductors complain to the Chairman.
+- Choice "Ask for a soft loan": He lends ₦2000. You owe the park now. / "Pay when you can." / He gives half and tells everyone.
+
+### Slow loading (karma follow-up: needs park_enemy)
+- The touts are slow to load your bus. "Wait your turn, big man."
+- Choice "Pay ₦800 to make peace": Peace, for now. / The Chairman calls it even. / They take it and still go slow.
+- Choice "Load it yourself": Slow loading. Few passengers. / Passengers like that you do it yourself. / A fight starts at your door.
+
+### A senior officer (karma follow-up: needs stood_rights)
+- A senior officer recognises you. "You na the one wey no gree pay."
+- Choice "Greet him politely": He talks for a while, then waves you through every checkpoint. / He tells his men to leave your bus alone. / He wants to "check" you anyway.
+- Choice "Nod and drive on": He nods back. Respect. / He remembers you kindly. / He takes it as an insult. Fine.
+
+### The quick fix fails (karma follow-up: needs cheap_fix)
+- Your quick fix from before gives way. The engine dies again.
+- Choice "Proper repair ₦1500": Fixed properly this time. / The mechanic finds the real fault. / It takes forever.
+- Choice "More wire": Wire on wire. / It holds again! / Smoke everywhere.
+
+### Mechanic friend (karma follow-up: needs good_fix)
+- The mechanic you paid fairly flags you down. "Bring the bus, I go check am free."
+- Choice "Let him check it": Free check, small fixes, short wait. / He replaces a part for free. / He talks more than he works.
+- Choice "No time today": Maybe tomorrow. / A rattle starts that he would have fixed. / Something he warned about breaks.
+
+### Sardine fine (karma follow-up: needs overloaded)
+- An officer stops you. "Your bus was full like sardine yesterday."
+- Choice "Pay the fine ₦1000": Paid, with a receipt. Rare. / He takes it and lets you go. / No receipt. You wonder where it went.
+- Choice "Beg": Long begging. Passengers wait. / He laughs and lets you go. / Begging fails. Bigger fine.
+
+### Honest conductor (karma follow-up: needs fair_dealer)
+- Word is out: you are an honest conductor.
+- Choice "Enjoy the queue": People wait for your bus on purpose. / Full bus at every stop. / Another conductor spreads a rumour about you.
+- Choice "Raise your fare a little": They pay, but they notice. / Honest and pricey. Fine. / You were honest. Now you are greedy.
+
+### You are online (karma follow-up: needs hard_dealer)
+- A passenger posted about your bus online. People are talking.
+- Choice "Post an apology": Some forgive you. The park thinks you are soft. / The apology goes viral too. Good this time. / Nobody believes it.
+- Choice "Ignore it": Fewer people wave you down. / Tomorrow there is a new story. / Even your mother saw it.
+
+### Rival's revenge (karma follow-up: needs rival_war)
+- The rival is back with his boys, blocking your stop.
+- Choice "Pay them off ₦700": They clear the stop. / They clear the stop and shake your hand. / The park sees you paying another gang.
+- Choice "Stand your ground": Pushing and shouting. Your passengers back you. / They back off. / A smashed window.
+
+### A truce (karma follow-up: needs peacemaker)
+- A rival conductor offers to share the stop. "Make we no fight."
+- Choice "Shake on it": Steady passengers for both of you. / He sends extra passengers your way. / He breaks the deal the next day.
+- Choice "No deal": Back to shouting. / He respects it. / His boys scratch your bus.
+
+### Driving complaint (karma follow-up: needs reckless)
+- A passenger reported your driving to the park.
+- Choice "Apologise to the Chairman": He lets it slide, this time. / He laughs. "Danfo must move." / Fined and warned.
+- Choice "Deny it": Nobody believes you. / No proof. Case closed. / There is a video.
+
+### Good name (karma follow-up: needs careful)
+- An old woman tells the bus stop: "This one drives with sense!"
+- Choice "Give her a free ride": She tells everyone on the way. / She becomes a regular and brings her church group. / She talks the whole way.
+- Choice "Wave and drive on": She feels ignored. / She waves back. Small thing. / She tells them you are proud now.
+
+### Party bus (karma follow-up: needs party_bus)
+- Young people at the stop shout: "Na the party bus!"
+- Choice "Play it loud": Full bus, loud bus. / Best mood in Lagos. / Noise complaint to the park.
+- Choice "Keep it calm today": They wanted a party. / Calm is nice too. / They take another bus.
+
+### Council men (karma follow-up: needs hustler)
+- Council men stop you. "You dey trade inside bus without permit?"
+- Choice "Buy a permit ₦600": A paper you cannot read. Fine. / Official at last. / It takes forever.
+- Choice "Deny everything": They search the bus. Passengers are late. / They find nothing. / They find your stock. Seized.
+
+### A son's thanks (karma follow-up: needs helped_sick)
+- The fainting woman's son finds you. "You helped my mama!"
+- Choice "Accept his gift": ₦1000 and a big hug. You feel shy. / He is a mechanic. Free service! / A bag of oranges and ₦300.
+- Choice "Ask him to pray for you": A loud prayer at the park. The touts complain. / Half the park joins in. / Very long prayer. Very loud.
+
+### Bad news travels (karma follow-up: needs ignored_sick)
+- People heard you kept driving while a woman fainted.
+- Choice "Apologise, free rides today": Slowly, they forgive. / Her family accepts your apology. / Still angry.
+- Choice "Say she was fine": Nobody believes you. / It fades. / The park suspends you for an afternoon.
+
+### Happy owner (karma follow-up: needs owner_trust)
+- The bus owner is happy with you. "Take the bus for servicing on me."
+- Choice "Service it now": Full service. Passengers wait a bit. / New brake pads too! / The mechanic is slow. Long wait.
+- Choice "Ask for cash instead": He sends ₦1000. The bus stays tired. / He sends ₦1500. Generous! / He sends ₦300 and a lecture.
+
+### Angry owner (karma follow-up: needs owner_dodge)
+- The bus owner turns up at the park. He is not smiling.
+- Choice "Pay what you owe ₦1500": He takes it and leaves. / He calms down and buys you lunch. / He takes it and warns you.
+- Choice "Beg for time": He takes the keys for an hour. / He gives you one more day. / He shouts at you in front of the whole park.
+
+### The whole class (karma follow-up: needs student_friend)
+- The exam students are back with their whole class. "Our conductor!"
+- Choice "Carry the whole class": Full bus, full noise, full pocket. / They passed! A celebration ride. / Too many. Something cracks.
+- Choice "Only the ones who can pay": Some feel cheated. / Most can pay today. / They call you a fake friend.
 
 ## Evening
 
