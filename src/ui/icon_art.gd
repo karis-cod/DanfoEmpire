@@ -7,6 +7,7 @@ const ICONS: Array[String] = [
 	"goodwill", "bus", "park", "rain", "fuel", "tout", "officer", "breakdown", "crowd",
 	"dispute", "bag", "rival", "roadblock", "friend", "radio",
 	"preacher", "hawker", "sick", "flood", "pothole", "tyre", "phone",
+	"seat", "engine", "horn", "cashbox", "driver",
 ]
 const INK: Color = Color("#16130F")
 const SAND: Color = Color("#E6D3B3")
@@ -22,6 +23,10 @@ const SKIN: Color = Color("#8D5A3B")
 var icon: String = "":
 	set(value):
 		icon = value
+		queue_redraw()
+var shirt: Color = GOOD:  # the "driver" icon's shirt (each driver in data/crew.json has one)
+	set(value):
+		shirt = value
 		queue_redraw()
 
 
@@ -128,6 +133,34 @@ func _draw() -> void:
 			draw_circle(Vector2(50, 54), 14, SAND)
 			draw_line(Vector2(66, 20), Vector2(78, 6), MUTED, 5)  # the nail
 			_rect(Rect2(14, 82, 72, 8), INK, 3)  # flat bottom
+		"seat":
+			_rect(Rect2(24, 10, 52, 50), BLUE, 12)  # backrest with a cover
+			_rect(Rect2(16, 56, 68, 22), BLUE.darkened(0.2), 8)
+			for x: int in [34, 50, 66]:
+				_rect(Rect2(x - 3, 18, 6, 34), PAPER, 2)  # stitching
+			_rect(Rect2(22, 78, 8, 16), INK, 0)
+			_rect(Rect2(70, 78, 8, 16), INK, 0)
+		"engine":
+			_rect(Rect2(14, 34, 72, 46), MUTED, 8)
+			_rect(Rect2(24, 20, 16, 16), INK, 3)
+			_rect(Rect2(60, 20, 16, 16), INK, 3)
+			draw_circle(Vector2(50, 57), 14, YELLOW)
+			draw_circle(Vector2(50, 57), 6, INK)
+			draw_line(Vector2(82, 30), Vector2(94, 16), GOOD, 5)  # tuned: a spark
+		"horn":
+			draw_colored_polygon(PackedVector2Array([Vector2(16, 40), Vector2(40, 40), Vector2(84, 16), Vector2(84, 84), Vector2(40, 60), Vector2(16, 60)]), YELLOW)
+			_rect(Rect2(10, 38, 12, 24), INK, 3)
+			for r: int in [8, 16]:
+				draw_arc(Vector2(88, 50), r, -PI / 3, PI / 3, 8, BAD, 3)
+		"cashbox":
+			_rect(Rect2(14, 30, 72, 56), GOOD, 8)
+			_rect(Rect2(14, 22, 72, 16), GOOD.darkened(0.3), 6)
+			_rect(Rect2(40, 46, 20, 16), YELLOW, 3)  # lock
+			draw_circle(Vector2(50, 54), 3, INK)
+		"driver":
+			_person(Vector2(50, 66), shirt)
+			_rect(Rect2(30, 22, 40, 10), INK, 4)  # cap
+			_rect(Rect2(50, 28, 26, 6), INK, 2)  # peak
 		"phone":
 			_rect(Rect2(30, 8, 40, 84), INK, 8)
 			_rect(Rect2(35, 16, 30, 60), BLUE, 3)

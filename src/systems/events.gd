@@ -6,7 +6,7 @@ extends RefCounted
 
 var current: Dictionary = {}   # the card on screen; empty when none
 var last_result: String = ""   # the rolled outcome's line, for the result screen
-var absorbed: bool = false     # the last choice's Bus hit was taken by an upgrade (Spare tyre)
+var last_upgrade: String = ""  # the upgrade whose special choice was just picked, or ""
 # Cards shown this run are in GameState.cards_seen, so the repeat rule survives a save.
 
 
@@ -22,11 +22,22 @@ func resume() -> void:
 		EventBus.event_card_shown.emit(GameState.card_id)
 
 
+# The choices the player sees: one that needs an upgrade shows only when it is owned.
+func visible_choices() -> Array[int]:
+	var out: Array[int] = []
+	var choices: Array = current.get("choices", []) as Array
+	for i: int in choices.size():
+		var needs: String = str((choices[i] as Dictionary).get("needs_upgrade", ""))
+		if needs == "" or GameState.upgrade_level(needs) > 0:
+			out.append(i)
+	return out
+
+
 # A choice's cost is cash paid up front: it needs that much cash in hand.
 func can_afford(choice_index: int) -> bool:
-	var choices: Array = current.get("choices", []) as Array
-	if choice_index < 0 or choice_index >= choices.size():
+	if not choice_index in visible_choices():
 		return false
+	var choices: Array = current.get("choices", []) as Array
 	var cost: int = int((choices[choice_index] as Dictionary).get("cost", 0))
 	return cost <= 0 or GameState.cash >= cost
 
@@ -41,15 +52,24 @@ func choose(choice_index: int) -> void:
 	var weights: Array[int] = []
 	for oc: Dictionary in outcomes:
 		weights.append(int(oc.get("weight", 1)))
+	# Luck: the best outcome gets more weight from the driver (outcome_luck) and, on an
+	# upgrade's own choice, from each level above 1.
+	var luck: int = GameState.mod("outcome_luck")
+	var needs: String = str(choice.get("needs_upgrade", ""))
+	last_upgrade = needs
+	if needs != "":
+		luck += (GameState.upgrade_level(needs) - 1) * int(Data.game()["option_luck_per_level"])
+	weights[_best(outcomes)] += maxi(luck, 0)
 	var outcome: Dictionary = outcomes[maxi(Rng.pick_weighted(weights), 0)] as Dictionary
 	last_result = str(outcome["result"])
 	var effects: Dictionary = (outcome.get("effects", {}) as Dictionary).duplicate()
 	var cost: int = int(choice.get("cost", 0))
 	if cost > 0:
 		effects["cash"] = int(effects.get("cash", 0)) - cost
-	absorbed = int(effects.get("bus", 0)) < 0 and _use_upgrade("absorb_bus_hit")
-	if absorbed:
-		effects.erase("bus")
+	if bool(choice.get("uses_upgrade", false)):  # Spare tyre: one tyre fewer
+		GameState.upgrades[needs] = GameState.upgrade_level(needs) - 1
+		if GameState.upgrade_level(needs) <= 0:
+			GameState.upgrades.erase(needs)
 	for f: Variant in (choice.get("set_flags", []) as Array) + (outcome.get("set_flags", []) as Array):
 		if not str(f) in GameState.flags:
 			GameState.flags.append(str(f))
@@ -127,17 +147,19 @@ func boosted_by(card: Dictionary) -> Array[Dictionary]:
 func _weight(card: Dictionary) -> int:
 	var w: int = int(card.get("weight", 1))
 	if bool(card.get("breakdown", false)):  # Engine tune and the Bus meter
-		w = GameState.pct(w, GameState.upgrade_mod("breakdown_weight") + GameState.meter_mod("breakdown_weight"))
-	return GameState.pct(w, GameState.meter_mod("card_weight_" + str(card.get("icon", ""))))
+		w = GameState.pct(w, GameState.mod("breakdown_weight"))
+	return GameState.pct(w, GameState.mod("card_weight_" + str(card.get("icon", ""))))
 
 
-# Uses up one owned upgrade that has this mod, and flags it "used_<id>" for the shop.
-func _use_upgrade(mod: String) -> bool:
-	for u: Dictionary in Data.load_file("upgrades").get("upgrades", []):
-		var id: String = str(u["id"])
-		if id in GameState.upgrades and int((u["mods"] as Dictionary).get(mod, 0)) > 0:
-			GameState.upgrades.erase(id)
-			if not "used_" + id in GameState.flags:
-				GameState.flags.append("used_" + id)
-			return true
-	return false
+# Index of the outcome that is best for the player: Goodwill + Bus + Park + cash/100.
+@warning_ignore("integer_division")
+func _best(outcomes: Array) -> int:
+	var best: int = 0
+	var best_score: int = -1000000
+	for i: int in outcomes.size():
+		var e: Dictionary = (outcomes[i] as Dictionary).get("effects", {}) as Dictionary
+		var score: int = int(e.get("goodwill", 0)) + int(e.get("bus", 0)) + int(e.get("park", 0)) + int(e.get("cash", 0)) / 100
+		if score > best_score:
+			best = i
+			best_score = score
+	return best

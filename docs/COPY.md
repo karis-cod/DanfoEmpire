@@ -343,6 +343,26 @@ Each choice rolls one of 3 results. Follow-ups (karma) come once a run after a c
 - Choice "Carry the whole class": Full bus, full noise, full pocket. / They passed! A celebration ride. / Too many. Something cracks.
 - Choice "Only the ones who can pay": Some feel cheated. / Most can pay today. / They call you a fake friend.
 
+## Your crew (before Day 1)
+- Title: "Your crew"; "Reputation: N  (earned at the end of each run)"; headings "Bus (all week)", "Driver (all week)"; button "Start the week"
+- Locked: "<name>  ·  Unlock for N reputation"
+- Buses and drivers (name / line): see `data/crew.json` — Classic Danfo "Balanced. Does the job."; Long Body "+1 rider every stop, but 20% more fuel and slower trips"; Tokunbo Express "Starts at Bus 100, faster trips, fewer breakdowns, but ₦1,000 less cash"; Rickety Rocket "₦1,500 extra cash, but starts at Bus 55 and wears fast"; Sola the Steady "Passengers 10% more patient, less bus wear"; Tunde Speed "30% faster trips, but more bus wear"; Chinedu Smooth Talk "Students and elders give more Goodwill; card outcomes roll better"; Aunty Bisi "Park friends: starts at Park +15, tout cards much rarer"
+
+## Shop levels and paint
+- Tile lines: "Now: <level effect>", "Next: <next level effect>", "Special choice on the <card> card"; price or "MAX"
+- Buying: "LEVEL 2!", "2 spare tyres", "Fresh paint!"
+- Paint heading: "Paint job (one at a time)"; tags "On your bus", "Free", price
+- Paints: Danfo yellow "Plain and proud"; Ese Oluwa "More elders, and they give more Goodwill"; Mafo "More students, +1 rider at every stop"; No Shaking "Passengers 10% more patient"
+- Level lines are in `data/upgrades.json` (`levels[].desc`)
+
+## Upgrade choices on cards
+- Button second line: "Spare tyres: N" or "<Upgrade> · level N"; result: "Your <upgrade> came through!", "Spare tyres left: N"
+- Flat tyre: "Put on your spare" / Ten minutes and you are rolling. Good thing you carried it. / Passengers clap. Fastest tyre change in Lagos. / The spare is a bit soft too, but it holds.
+- Engine breakdown: "Fix it yourself ₦100" / Your tuned engine only needed a clean. Purring again. / Fixed, but it took a while. Passengers sigh. / You fixed one thing and loosened another.
+- Rival conductor: "Out-horn him" / Your horn drowns him out. Passengers come to you. / Even his passengers switch to your bus. / The park chairman hates the noise.
+- Change dispute: "Check the cash box" / The box shows ₦500. The whole bus laughs at him. / He grumbles and sits down. / He still swears he paid. Some passengers believe him.
+- Passenger faints: "Lay her on the soft seats" / She rests on your new covers and feels better. / Her family thanks you at the park. / She feels better. The covers need a wash.
+
 ## Meter levels
 Shown on the travel screen at every stop, and in the Route sheet the moment a meter crosses into a level. Format: "Bus 25 · Worn out: slower trips, more breakdowns, more wear, restless riders". Source: `data/meter_effects.json`.
 - Goodwill 70+: "Well liked" / "more riders, more patience, fewer fake notes"

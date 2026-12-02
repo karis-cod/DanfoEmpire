@@ -14,7 +14,10 @@ var park: int = 50
 var route_id: String = ""
 var routes_today: Array[String] = []  # the routes the Morning screen offers today
 var flags: Array[String] = []
-var upgrades: Array[String] = []
+var upgrades: Dictionary = {}  # upgrade id -> level (1 to 3); Spare tyre: tyres carried
+var bus_type: String = "classic"  # data/crew.json, picked before Day 1
+var driver: String = "sola"
+var paint: String = "yellow"      # data/upgrades.json paints, bought in the shop
 var is_daily: bool = false
 var ended_reason: String = ""  # set once by Meters when the run ends
 # Where the day is, so Continue resumes at the exact stop (SaveStore saves all of this).
@@ -36,7 +39,10 @@ func reset() -> void:
 	route_id = ""
 	routes_today = []
 	flags = []
-	upgrades = []
+	upgrades = {}
+	bus_type = "classic"
+	driver = "sola"
+	paint = "yellow"
 	is_daily = false
 	ended_reason = ""
 	phase = "morning"
@@ -59,19 +65,40 @@ func apply(effects: Dictionary) -> void:
 			EventBus.cash_changed.emit(old_cash, cash)
 		elif key in ["goodwill", "bus", "park"]:
 			if key == "goodwill" and amount > 0:
-				amount += upgrade_mod("goodwill_bonus")
+				amount += mod("goodwill_bonus")
 			var old: int = int(get(key))
 			var value: int = clampi(old + amount, METER_MIN, METER_MAX)
 			set(key, value)
 			EventBus.meter_changed.emit(key, old, value)
 
 
-# One modifier summed over owned upgrades, e.g. upgrade_mod("extra_riders"). See data/upgrades.json.
+# Everything that changes a number in play, summed: upgrades, meter levels, bus, driver, paint.
+# Systems read effects only through here, e.g. mod("extra_riders").
+func mod(key: String) -> int:
+	return upgrade_mod(key) + meter_mod(key) + crew_mod(key)
+
+
+# One modifier summed over owned upgrades at their level. See data/upgrades.json.
 func upgrade_mod(key: String) -> int:
 	var total: int = 0
 	for u: Dictionary in Data.load_file("upgrades").get("upgrades", []):
-		if str(u["id"]) in upgrades:
-			total += int((u["mods"] as Dictionary).get(key, 0))
+		var level: int = upgrade_level(str(u["id"]))
+		if level > 0:
+			var levels: Array = u["levels"] as Array
+			total += int(((levels[mini(level, levels.size()) - 1] as Dictionary)["mods"] as Dictionary).get(key, 0))
+	return total
+
+
+func upgrade_level(id: String) -> int:
+	return int(upgrades.get(id, 0))
+
+
+# The bus and driver picked for the week and the paint job: data/crew.json and upgrades.json.
+func crew_mod(key: String) -> int:
+	var total: int = 0
+	for entry: Dictionary in [Data.find("crew", "buses", bus_type), Data.find("crew", "drivers", driver),
+			Data.find("upgrades", "paints", paint)]:
+		total += int((entry.get("mods", {}) as Dictionary).get(key, 0))
 	return total
 
 
@@ -112,6 +139,7 @@ func to_dict() -> Dictionary:
 	return {
 		"day": day, "cash": cash, "goodwill": goodwill, "bus": bus, "park": park,
 		"route_id": route_id, "routes_today": routes_today, "flags": flags, "upgrades": upgrades, "is_daily": is_daily,
+		"bus_type": bus_type, "driver": driver, "paint": paint,
 		"phase": phase, "stop": stop, "card_after": card_after, "card_id": card_id, "cards_seen": cards_seen,
 		"ledger": ledger, "day_start": day_start,
 	}
@@ -136,8 +164,17 @@ func from_dict(d: Dictionary) -> void:
 		routes_today.append(str(r))
 	for f: Variant in _list(d.get("flags")):
 		flags.append(str(f))
-	for u: Variant in _list(d.get("upgrades")):
-		upgrades.append(str(u))
+	var saved_upgrades: Variant = d.get("upgrades")
+	if typeof(saved_upgrades) == TYPE_DICTIONARY:
+		for id: Variant in saved_upgrades as Dictionary:
+			var level: int = clampi(_num((saved_upgrades as Dictionary)[id], 0), 0, 3)
+			if level > 0 and Data.has("upgrades", "upgrades", str(id)):
+				upgrades[str(id)] = level
+	for key: String in ["bus_type", "driver", "paint"]:
+		var file: String = "upgrades" if key == "paint" else "crew"
+		var list: String = str({"bus_type": "buses", "driver": "drivers", "paint": "paints"}[key])
+		if Data.has(file, list, str(d.get(key, ""))):
+			set(key, str(d.get(key)))
 	for c: Variant in _list(d.get("card_after")):
 		card_after.append(_num(c, -1))
 	for c: Variant in _list(d.get("cards_seen")):

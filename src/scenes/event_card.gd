@@ -55,9 +55,21 @@ func _on_shown(_card_id: String) -> void:
 			int(GameState.get(m)), str(l["name"]).to_lower()], 40, BAD))
 	_spacer()
 	var choices: Array = _card["choices"] as Array
-	for i: int in choices.size():
+	for i: int in events.visible_choices():
 		var b: Button = Button.new()
 		b.text = str((choices[i] as Dictionary)["label"])
+		var needs: String = str((choices[i] as Dictionary).get("needs_upgrade", ""))
+		if needs != "":  # an upgrade's own choice: green, and says which upgrade
+			var level: int = GameState.upgrade_level(needs)
+			b.text += ("\nSpare tyres: %d" % level) if needs == "spare_tyre" else \
+				"\n%s · level %d" % [Data.find("upgrades", "upgrades", needs)["name"], level]
+			var sb: StyleBoxFlat = StyleBoxFlat.new()
+			sb.bg_color = GOOD
+			sb.set_corner_radius_all(16)
+			for state: String in ["normal", "hover", "pressed", "focus"]:
+				b.add_theme_stylebox_override(state, sb)
+			for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+				b.add_theme_color_override(state, PAPER)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.custom_minimum_size = Vector2(0, 160)
 		b.add_theme_font_size_override("font_size", 48)
@@ -87,8 +99,11 @@ func _on_choice_made(card_id: String, _choice_index: int, effects: Dictionary) -
 			var amount: String = ("₦%d" if key == "cash" else "%d") % absi(v)
 			_box.add_child(_label("%s  %s" % [EFFECT_NAMES[key], ("▲ +" if v > 0 else "▼ −") + amount],
 				52, GOOD if v > 0 else BAD))
-	if events.absorbed:
-		_box.add_child(_label("Spare tyre took the Bus hit!", 48, GOOD))
+	if events.last_upgrade != "":
+		var u: Dictionary = Data.find("upgrades", "upgrades", events.last_upgrade)
+		_box.add_child(_label("Your %s came through!" % str(u["name"]).to_lower(), 48, GOOD))
+		if events.last_upgrade == "spare_tyre":
+			_box.add_child(_label("Spare tyres left: %d" % GameState.upgrade_level("spare_tyre"), 40, MUTED))
 	_spacer()
 	var next: Button = Button.new()
 	next.text = "Continue"

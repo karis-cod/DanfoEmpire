@@ -67,6 +67,7 @@ func _run() -> void:
 	check_shop()
 	check_save()
 	check_meter_levels()
+	check_crew()
 
 
 # Placeholder change.gd examples; Karris replaces these with docs/RULES.md examples.
@@ -135,7 +136,7 @@ func check_full_day() -> void:
 	var ev: Events = Events.new()
 	var cards: Array[int] = [0]
 	EventBus.event_card_shown.connect(func(_id: String) -> void: cards[0] += 1)
-	loop.start_run(false)
+	loop.start_run(false, "classic", "tunde")  # Tunde wears the bus: wear always shows
 	Rng.seed_with(11)
 	var cash: int = GameState.cash
 	var bus: int = GameState.bus
@@ -251,7 +252,8 @@ func check_meter_levels() -> void:
 	expect_equal(waiting >= int(riders[0]) + 1 and waiting <= int(riders[1]) + 1, true, "well liked: one more rider")
 	pax.tick(10.0)
 	var base: float = float(Data.find("passengers", "types", str(pax.current["type"]))["patience"])
-	expect_equal(float(pax.current["patience"]), float(GameState.pct(int(base * 10), 15)) / 10.0, "well liked: more patience")
+	expect_equal(float(pax.current["patience"]), float(GameState.pct(int(base * 10), GameState.mod("patience_pct"))) / 10.0, "well liked: more patience")
+	expect_equal(GameState.mod("patience_pct"), 15 + 10, "Goodwill 80 and Sola both add patience")
 	GameState.goodwill = 50
 	EventBus.stop_started.emit(0, 4)
 	expect_equal(pax.waiting() >= maxi(int(riders[0]) - 1, 1) and pax.waiting() <= int(riders[1]) - 1, true,
@@ -379,7 +381,10 @@ func check_events_data() -> void:
 		var free: bool = false
 		for ch: Dictionary in card["choices"]:
 			var cost: int = int(ch["cost"])
-			free = free or cost == 0
+			var upgrade: String = str(ch.get("needs_upgrade", ""))
+			if upgrade != "":
+				expect_equal(Data.has("upgrades", "upgrades", upgrade), true, "%s: needs a real upgrade" % id)
+			free = free or (cost == 0 and upgrade == "")
 			set_flags.append_array(ch.get("set_flags", []) as Array)
 			if not follow_up:
 				expect_equal((ch.get("set_flags", []) as Array).is_empty(), false, "%s: '%s' sets a karma flag" % [id, ch["label"]])
@@ -387,7 +392,7 @@ func check_events_data() -> void:
 				expect_equal(str(ch["label"]).contains("₦"), true, "%s: '%s' shows its price" % [id, ch["label"]])
 			expect_equal((ch["outcomes"] as Array).size(), 3, "%s: '%s' has 3 outcomes" % [id, ch["label"]])
 			for oc: Dictionary in ch["outcomes"]:
-				var costs: bool = cost > 0
+				var costs: bool = cost > 0 or upgrade != ""  # the upgrade is what it cost
 				for v: Variant in (oc["effects"] as Dictionary).values():
 					costs = costs or int(v) < 0
 				expect_equal(costs, true, "%s: '%s' outcome costs something" % [id, ch["label"]])
@@ -425,17 +430,24 @@ func check_event_choices() -> void:
 	expect_equal(shown.count("tout_returns"), 1, "follow-up card comes once a run")
 	expect_equal(shown.count("officer_returns"), 0, "follow-up without its flag never comes")
 	_check_repeat_rule(shown)
-	# Spare tyre takes one Bus hit, then is used up (Push and pray always hits the bus).
+	# Spare tyre: its own choice on the flat-tyre card shows only while you carry one,
+	# and each use takes one tyre away.
 	GameState.reset()
-	GameState.upgrades.append("spare_tyre")
-	ev.current = Data.find("events", "cards", "small_breakdown")
-	ev.choose(2)
-	expect_equal(GameState.bus, 100, "spare tyre absorbs the bus hit")
-	expect_equal(GameState.upgrades.has("spare_tyre"), false, "spare tyre is used up")
-	expect_equal("used_spare_tyre" in GameState.flags, true, "used spare tyre is flagged")
-	ev.current = Data.find("events", "cards", "small_breakdown")
-	ev.choose(2)
-	expect_equal(GameState.bus < 100, true, "second hit lands")
+	ev.current = Data.find("events", "cards", "tyre_puncture")
+	var spare: int = (ev.current["choices"] as Array).size() - 1
+	expect_equal(spare in ev.visible_choices(), false, "spare choice hidden without a spare")
+	expect_equal(ev.can_afford(spare), false, "hidden choice cannot be picked")
+	GameState.upgrades["spare_tyre"] = 2
+	expect_equal(spare in ev.visible_choices(), true, "spare choice shows with a spare")
+	ev.choose(spare)
+	expect_equal(GameState.upgrade_level("spare_tyre"), 1, "one spare used")
+	expect_equal(ev.last_upgrade, "spare_tyre", "result screen knows the upgrade paid off")
+	ev.current = Data.find("events", "cards", "tyre_puncture")
+	ev.choose(spare)
+	expect_equal(GameState.upgrades.has("spare_tyre"), false, "last spare used")
+	ev.current = Data.find("events", "cards", "tyre_puncture")
+	expect_equal(spare in ev.visible_choices(), false, "no spares: choice gone again")
+	ev.current = {}
 
 
 # No base card shows again before 70% of the other base cards have shown since.
@@ -467,18 +479,64 @@ func check_shop() -> void:
 	GameState.cash = 5000
 	expect_equal(shop.buy("seat_covers"), true, "buy seat covers")
 	expect_equal(GameState.cash, 2500, "price paid")
-	expect_equal(shop.buy("seat_covers"), false, "cannot buy twice")
+	expect_equal(GameState.upgrade_level("seat_covers"), 1, "level 1")
+	expect_equal(shop.can_buy("seat_covers"), false, "level 2 costs more than the cash left")
 	GameState.apply({"goodwill": 2})
 	expect_equal(GameState.goodwill, 53, "seat covers add 1 to goodwill gains")
 	GameState.apply({"goodwill": -2})
 	expect_equal(GameState.goodwill, 51, "seat covers do not change losses")
-	# Cash box halves the overpaid loss: paid 200, fare 150, gave 100 = 50 over, lose 25.
+	GameState.cash = 20000
+	expect_equal(shop.buy("seat_covers") and shop.buy("seat_covers"), true, "buy levels 2 and 3")
+	expect_equal(GameState.cash, 10000, "level prices paid")
+	expect_equal(shop.buy("seat_covers"), false, "no level 4")
+	GameState.goodwill = 50
+	GameState.apply({"goodwill": 2})
+	expect_equal(GameState.goodwill, 55, "level 3 adds 3 to goodwill gains")
+	# Paint: one at a time, its mods count.
+	expect_equal(shop.paint("mafo"), true, "paint the bus")
+	expect_equal(GameState.mod("extra_riders"), 1, "Mafo paint adds a rider")
+	expect_equal(shop.paint("mafo"), false, "same paint twice does nothing")
+	shop.paint("no_shaking")
+	expect_equal(GameState.mod("extra_riders"), 0, "repaint replaces the old paint")
+	# Cash box level 1 cuts the overpaid loss by 40%: paid 200, fare 150, gave 100 = 50 over, lose 30.
 	GameState.reset()
-	GameState.upgrades.append("cash_box")
+	GameState.upgrades["cash_box"] = 1
 	var c: Change = Change.new()
 	EventBus.passenger_arrived.emit({"id": "cb", "paid": 200, "fare": 150, "fake": false})
 	c.add_note(100)
-	expect_equal(GameState.cash, 125, "cash box halves wrong-change loss")
+	expect_equal(GameState.cash, 120, "cash box cuts wrong-change loss")
+
+
+# Crew: the bus and driver change the start and the whole week; reputation unlocks more.
+func check_crew() -> void:
+	var loop: DayLoop = DayLoop.new()
+	var start: Dictionary = Data.game()["start"] as Dictionary
+	loop.start_run(false, "rickety", "bisi")
+	expect_equal(GameState.bus, int(start["bus"]) - 25, "Rickety Rocket starts worn")
+	expect_equal(GameState.cash, int(start["cash"]) + 1500, "Rickety Rocket extra cash")
+	expect_equal(GameState.park, int(start["park"]) + 15, "Aunty Bisi park friends")
+	expect_equal(GameState.mod("wear"), 1, "Rickety Rocket wears fast")
+	expect_equal(GameState.mod("card_weight_tout") <= -60, true, "Aunty Bisi: fewer touts")
+	loop.start_run(false, "nope", "nope")
+	expect_equal(GameState.bus_type + "/" + GameState.driver, "classic/sola", "unknown crew falls back")
+	for b: Dictionary in Data.load_file("crew")["buses"] + Data.load_file("crew")["drivers"]:
+		loop.start_run(false, str(b["id"]), str(b["id"]))
+		expect_equal(GameState.bus > 0 and GameState.park > 0 and GameState.park < 100, true, "%s: safe start" % b["id"])
+	# Reputation: day x per_day at run end, spent to unlock.
+	var rep: int = SaveStore.reputation()
+	GameState.day = 4
+	GameState.ended_reason = "broke"
+	EventBus.run_ended.emit("broke")
+	var per_day: int = int((Data.game()["reputation"] as Dictionary)["per_day"])
+	expect_equal(SaveStore.rep_earned, 4 * per_day, "reputation earned per day survived")
+	expect_equal(SaveStore.reputation(), rep + 4 * per_day, "reputation kept")
+	var cost: int = SaveStore.reputation() + 1
+	expect_equal(SaveStore.unlock("test_bus", cost), false, "cannot unlock without the reputation")
+	expect_equal(SaveStore.unlock("test_bus", SaveStore.reputation()), true, "unlock")
+	expect_equal(SaveStore.is_unlocked("test_bus", 99), true, "stays unlocked")
+	expect_equal(SaveStore.reputation(), 0, "reputation spent")
+	expect_equal(SaveStore.is_unlocked("classic", 0), true, "open from the start")
+	GameState.reset()
 
 
 func check_rules_examples() -> void:

@@ -20,7 +20,9 @@ func _init() -> void:
 	EventBus.passenger_served.connect(_on_passenger_served)
 
 
-func start_run(is_daily: bool) -> void:
+# bus_type and driver come from the "Your crew" screen (data/crew.json); their "start"
+# values are added to the starting cash and meters.
+func start_run(is_daily: bool, bus_type: String = "classic", driver: String = "sola") -> void:
 	GameState.reset()
 	var run_seed: int = Rng.daily_seed() if is_daily else Rng.fresh_seed()
 	Rng.seed_with(run_seed)
@@ -30,6 +32,15 @@ func start_run(is_daily: bool) -> void:
 	GameState.bus = int(start["bus"])
 	GameState.park = int(start["park"])
 	GameState.is_daily = is_daily
+	if Data.has("crew", "buses", bus_type):
+		GameState.bus_type = bus_type
+	if Data.has("crew", "drivers", driver):
+		GameState.driver = driver
+	for entry: Dictionary in [Data.find("crew", "buses", GameState.bus_type), Data.find("crew", "drivers", GameState.driver)]:
+		var extra: Dictionary = entry.get("start", {}) as Dictionary
+		GameState.cash += int(extra.get("cash", 0))
+		for m: String in GameState.METERS:
+			GameState.set(m, clampi(int(GameState.get(m)) + int(extra.get(m, 0)), GameState.METER_MIN + 1, GameState.METER_MAX - 1))
 	_offer_routes()
 	EventBus.run_started.emit(run_seed, is_daily)
 
@@ -45,9 +56,10 @@ func choose_route(route_id: String) -> void:
 		"bus": GameState.bus, "park": GameState.park}
 	_plan_cards()
 	EventBus.day_started.emit(GameState.day, route_id)
-	GameState.apply({"cash": -int(route["fuel"])})
-	_add("fuel", -int(route["fuel"]))
-	var horn: int = GameState.upgrade_mod("daily_goodwill")  # Loud horn
+	var fuel: int = GameState.pct(int(route["fuel"]), GameState.mod("fuel_pct"))  # Long Body
+	GameState.apply({"cash": -fuel})
+	_add("fuel", -fuel)
+	var horn: int = GameState.mod("daily_goodwill")  # Loud horn
 	if horn != 0:
 		GameState.apply({"goodwill": horn})
 	if GameState.ended_reason == "":
@@ -109,7 +121,7 @@ func _plan_cards() -> void:
 
 func _on_stop_cleared(stop_index: int) -> void:
 	var route: Dictionary = Data.find("routes", "routes", GameState.route_id)
-	GameState.apply({"bus": -int(route["wear"]) - GameState.meter_mod("wear")})
+	GameState.apply({"bus": -maxi(int(route["wear"]) + GameState.mod("wear"), 0)})
 	if GameState.ended_reason != "":
 		return
 	if stop_index + 1 >= _stop_count:

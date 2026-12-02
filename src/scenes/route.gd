@@ -55,6 +55,7 @@ var _morning: Morning
 var _evening: Evening
 var _card: EventCard
 var _shop_screen: ShopScreen
+var _crew: CrewScreen
 var _overlay: ColorRect
 var _travel: Control
 var _travel_text: Label
@@ -90,14 +91,20 @@ func _process(delta: float) -> void:
 		_patience.value = _pax.patience_left / float(_pax.current["patience"]) * _patience.max_value
 
 
+# A new run starts on the "Your crew" screen; its Start button starts the week.
 func _new_run() -> void:
 	_overlay.visible = false
-	_loop.start_run(false)
-	# Desktop screenshots skip the Morning tap: godot ... route.tscn -- --route=yaba
+	# Desktop screenshots skip the crew and Morning taps: godot ... route.tscn -- --route=yaba
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--route="):
+			_loop.start_run(false)
 			_loop.choose_route(arg.trim_prefix("--route="))
 			return
+	_crew.open()
+
+
+func _on_crew_chosen(bus_type: String, driver: String) -> void:
+	_loop.start_run(false, bus_type, driver)
 	_morning.show_day()
 
 
@@ -304,6 +311,9 @@ func _build_ui() -> void:
 	_card = EventCard.new()
 	_card.events = _events
 	add_child(_card)
+	_crew = CrewScreen.new()
+	_crew.start_pressed.connect(_on_crew_chosen)
+	add_child(_crew)
 	_build_overlay()
 
 

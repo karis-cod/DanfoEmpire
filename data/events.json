@@ -1,5 +1,5 @@
 {
- "_note": "Event cards. Lines are in docs/COPY.md. Each choice: label, cost (cash up front, the only thing checked for \"Not enough cash\"), set_flags (karma), and 3 weighted outcomes rolled at random. Every card has a cost-0 choice; a cost-0 choice has a downside in every outcome. Cards with requires_flags are karma follow-ups: once a run. breakdown: true cards get rarer with the Engine tune. Generated from a table; keep the same shape when editing by hand.",
+ "_note": "Event cards. Lines are in docs/COPY.md. Each choice: label, cost (cash up front, the only thing checked for \"Not enough cash\"), set_flags (karma), and 3 weighted outcomes rolled at random. Every card has a cost-0 choice; a cost-0 choice has a downside in every outcome. Cards with requires_flags are karma follow-ups: once a run. breakdown: true cards get rarer with the Engine tune. A choice with needs_upgrade only shows when that upgrade is owned (marked with the upgrade's name on the card); uses_upgrade takes one level away (Spare tyre). Generated from a table; keep the same shape when editing by hand.",
  "cards": [
   {
    "id": "rain_starts",
@@ -493,6 +493,38 @@
      "set_flags": [
       "cheap_fix"
      ]
+    },
+    {
+     "label": "Fix it yourself ₦100",
+     "cost": 100,
+     "needs_upgrade": "engine_tune",
+     "set_flags": [
+      "good_fix"
+     ],
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": 3
+       },
+       "result": "Your tuned engine only needed a clean. Purring again."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": 1,
+        "goodwill": -1
+       },
+       "result": "Fixed, but it took a while. Passengers sigh."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -2
+       },
+       "result": "You fixed one thing and loosened another."
+      }
+     ]
     }
    ],
    "breakdown": true
@@ -669,6 +701,37 @@
      ],
      "set_flags": [
       "fair_dealer"
+     ]
+    },
+    {
+     "label": "Check the cash box",
+     "cost": 0,
+     "needs_upgrade": "cash_box",
+     "set_flags": [
+      "fair_dealer"
+     ],
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 3
+       },
+       "result": "The box shows ₦500. The whole bus laughs at him."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 1
+       },
+       "result": "He grumbles and sits down."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "He still swears he paid. Some passengers believe him."
+      }
      ]
     }
    ]
@@ -848,6 +911,39 @@
      ],
      "set_flags": [
       "peacemaker"
+     ]
+    },
+    {
+     "label": "Out-horn him",
+     "cost": 0,
+     "needs_upgrade": "loud_horn",
+     "set_flags": [
+      "rival_war"
+     ],
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 2,
+        "park": -1
+       },
+       "result": "Your horn drowns him out. Passengers come to you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 3
+       },
+       "result": "Even his passengers switch to your bus."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": 1,
+        "park": -4
+       },
+       "result": "The park chairman hates the noise."
+      }
      ]
     }
    ]
@@ -1726,6 +1822,39 @@
      "set_flags": [
       "ignored_sick"
      ]
+    },
+    {
+     "label": "Lay her on the soft seats",
+     "cost": 0,
+     "needs_upgrade": "seat_covers",
+     "set_flags": [
+      "helped_sick"
+     ],
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 4
+       },
+       "result": "She rests on your new covers and feels better."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 2,
+        "park": 1
+       },
+       "result": "Her family thanks you at the park."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": 1,
+        "bus": -1
+       },
+       "result": "She feels better. The covers need a wash."
+      }
+     ]
     }
    ]
   },
@@ -2342,6 +2471,36 @@
      ],
      "set_flags": [
       "cheap_fix"
+     ]
+    },
+    {
+     "label": "Put on your spare",
+     "cost": 0,
+     "needs_upgrade": "spare_tyre",
+     "uses_upgrade": true,
+     "set_flags": [
+      "careful"
+     ],
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {},
+       "result": "Ten minutes and you are rolling. Good thing you carried it."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 1
+       },
+       "result": "Passengers clap. Fastest tyre change in Lagos."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -1
+       },
+       "result": "The spare is a bit soft too, but it holds."
+      }
      ]
     }
    ],

@@ -4,10 +4,14 @@
 # best day reached and the settings. Empty, missing or corrupted file = fresh state.
 extends Node
 
-var path: String = "user://save.json"  # tests point this elsewhere
+var path: String = "user://save.json":  # tests point this elsewhere
+	set(value):
+		path = value
+		_meta = _section("meta")
 var _meta: Dictionary = {}
 var _loaded: bool = false  # Continue was pressed: the Route scene resumes instead of starting
 var new_best: bool = false  # the run that just ended beat the best day (for the run end screen)
+var rep_earned: int = 0     # reputation the run that just ended earned (for the run end screen)
 
 
 func _ready() -> void:
@@ -69,10 +73,37 @@ func get_setting(key: String, fallback: Variant) -> Variant:
 	return (settings as Dictionary).get(key, fallback)
 
 
-# Connected before any scene, so new_best and best_day() are ready when a screen hears run_ended.
-func _on_run_ended(_reason: String) -> void:
+# Reputation: earned at the end of each run, spent on the "Your crew" screen to unlock
+# buses and drivers (data/crew.json "unlock").
+func reputation() -> int:
+	var rep: Variant = _meta.get("reputation", 0)
+	return int(rep) if typeof(rep) in [TYPE_INT, TYPE_FLOAT] else 0
+
+
+func is_unlocked(id: String, cost: int) -> bool:
+	var unlocked: Variant = _meta.get("unlocked", [])
+	return cost <= 0 or (typeof(unlocked) == TYPE_ARRAY and id in (unlocked as Array))
+
+
+func unlock(id: String, cost: int) -> bool:
+	if is_unlocked(id, cost) or reputation() < cost:
+		return false
+	var unlocked: Array = (_meta.get("unlocked") as Array) if typeof(_meta.get("unlocked")) == TYPE_ARRAY else []
+	unlocked.append(id)
+	_meta["unlocked"] = unlocked
+	_meta["reputation"] = reputation() - cost
+	_write(_section("run"))
+	return true
+
+
+# Connected before any scene, so new_best, rep_earned and best_day() are ready when a
+# screen hears run_ended.
+func _on_run_ended(reason: String) -> void:
 	new_best = GameState.day > best_day()
 	_meta["best_day"] = maxi(best_day(), GameState.day)
+	var rep: Dictionary = Data.game()["reputation"] as Dictionary
+	rep_earned = GameState.day * int(rep["per_day"]) + (int(rep["week_bonus"]) if reason == "week_complete" else 0)
+	_meta["reputation"] = reputation() + rep_earned
 	clear_run()
 
 

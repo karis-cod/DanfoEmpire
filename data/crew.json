@@ -1,0 +1,15 @@
+{
+  "_note": "Picked once on the 'Your crew' screen before Day 1. 'start' is added to the starting cash and meters (game.json start). 'mods' work like upgrade mods, summed by GameState.mod(key), all week. 'unlock' is the reputation it costs to unlock (0 = open from the start); reputation is earned at the end of each run (game.json reputation). Numbers are placeholders until the balance sim. Lines are in docs/COPY.md.",
+  "buses": [
+    { "id": "classic", "name": "Classic Danfo", "desc": "Balanced. Does the job.", "unlock": 0, "length": 1.0, "start": {}, "mods": {} },
+    { "id": "long_body", "name": "Long Body", "desc": "+1 rider every stop, but 20% more fuel and slower trips", "unlock": 0, "length": 1.2, "start": {}, "mods": { "extra_riders": 1, "fuel_pct": 20, "travel_pct": 20 } },
+    { "id": "tokunbo", "name": "Tokunbo Express", "desc": "Starts at Bus 100, faster trips, fewer breakdowns, but ₦1,000 less cash", "unlock": 60, "length": 1.0, "start": { "bus": 20, "cash": -1000 }, "mods": { "travel_pct": -15, "breakdown_weight": -40 } },
+    { "id": "rickety", "name": "Rickety Rocket", "desc": "₦1,500 extra cash, but starts at Bus 55 and wears fast", "unlock": 120, "length": 0.9, "start": { "bus": -25, "cash": 1500 }, "mods": { "wear": 1 } }
+  ],
+  "drivers": [
+    { "id": "sola", "name": "Sola the Steady", "desc": "Passengers 10% more patient, less bus wear", "unlock": 0, "shirt": "#1F7A45", "start": {}, "mods": { "patience_pct": 10, "wear": -1 } },
+    { "id": "tunde", "name": "Tunde Speed", "desc": "30% faster trips, but more bus wear", "unlock": 0, "shirt": "#B3261E", "start": {}, "mods": { "travel_pct": -30, "wear": 1 } },
+    { "id": "chinedu", "name": "Chinedu Smooth Talk", "desc": "Students and elders give more Goodwill; card outcomes roll better", "unlock": 60, "shirt": "#6D28D9", "start": {}, "mods": { "type_goodwill_student": 1, "type_goodwill_elder": 1, "outcome_luck": 2 } },
+    { "id": "bisi", "name": "Aunty Bisi", "desc": "Park friends: starts at Park +15, tout cards much rarer", "unlock": 120, "shirt": "#F7C600", "start": { "park": 15 }, "mods": { "card_weight_tout": -60 } }
+  ]
+}

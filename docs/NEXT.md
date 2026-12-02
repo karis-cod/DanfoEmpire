@@ -161,7 +161,9 @@ Agreed to do together later, not now.
 - **Pause menu and Android Back** (screen 10): Resume, Settings, Quit run with "Quit run?" confirm. Right now Back may close the app.
 - **Run end screen** (screen 7): replace the placeholder overlay; reasons, score, new best, Play again.
 - **Settings** (screen 8): sound on/off (`AudioBus.muted` already exists), music on/off, high-contrast.
-- **Unlocks and reputation** (screen 9, Should): reputation at run end buys routes, slogans, perks. With 7 routes we could lock 4 behind reputation.
+- ~~**Unlocks and reputation**~~ (DONE 2 Dec as the "Your crew" screen: buses and drivers unlock with reputation). Could also lock routes later.
+- **Gameplay overhaul** (next, agreed 2 Dec): the core loop feels like "fare minus change" subtraction, not managing a bus. Design questions first, then build.
+- **Tutorial** (after the overhaul): a full how-to-play covering every mechanic and meter.
 - **Daily route with share text** (Should): seeded run, same for everyone on a date (`Rng.daily_seed` exists).
 - **Balance simulator** (Day 5): `tools/balance_sim.gd`, 1,000 runs per bot. Every price and card number is a placeholder until then.
 - **Before the final APK**: remove the `MCPGameBridge` autoload; release keystore via `GODOT_ANDROID_KEYSTORE_RELEASE_*`; README, demo video, licence file.

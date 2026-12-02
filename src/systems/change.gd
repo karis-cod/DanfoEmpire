@@ -81,7 +81,7 @@ func _update() -> void:
 		_finish("exact", fare)
 	else:
 		lost = t - due
-		lost -= lost * GameState.upgrade_mod("change_loss_cut") / 100  # Cash box
+		lost -= lost * GameState.mod("change_loss_cut") / 100  # Cash box
 		_finish("overpaid", fare - lost)
 
 

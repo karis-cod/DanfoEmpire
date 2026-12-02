@@ -45,7 +45,7 @@ func grant_discount() -> void:
 		return
 	current["decided"] = true
 	current["fare"] = int(current["fare"]) - int(current["discount"])
-	_decide(int(current.get("goodwill_grant", 0)))
+	_decide(int(current.get("goodwill_grant", 0)) + _type_bonus())
 
 
 func refuse_discount() -> void:
@@ -53,6 +53,11 @@ func refuse_discount() -> void:
 		return
 	current["decided"] = true
 	_decide(int(current.get("goodwill_refuse", 0)))
+
+
+# Extra Goodwill from this passenger type (driver, paint): type_goodwill_<id>.
+func _type_bonus() -> int:
+	return GameState.mod("type_goodwill_" + str(current.get("type", "")))
 
 
 func _can_decide() -> bool:
@@ -75,10 +80,9 @@ func _on_run_started(_seed: int, _is_daily: bool) -> void:
 
 func _on_stop_started(stop_index: int, _stop_count: int) -> void:
 	var riders: Array = _route()["riders"] as Array
-	_waiting = Rng.int_range(int(riders[0]), int(riders[1])) + GameState.upgrade_mod("extra_riders") \
-		+ GameState.meter_mod("extra_riders")
+	_waiting = Rng.int_range(int(riders[0]), int(riders[1])) + GameState.mod("extra_riders")
 	if stop_index == 0:
-		_waiting += GameState.meter_mod("first_stop_riders")  # Park standing: loaded first, or last
+		_waiting += GameState.mod("first_stop_riders")  # Park standing: loaded first, or last
 	_waiting = maxi(_waiting, 1)
 	_stop_index = stop_index
 	current = {}
@@ -87,13 +91,15 @@ func _on_stop_started(stop_index: int, _stop_count: int) -> void:
 
 # The drive between stops: slower when the Bus meter is low, faster when it is high.
 static func travel_time() -> float:
-	return float(Data.game()["travel_seconds"]) * (100 + GameState.meter_mod("travel_pct")) / 100.0
+	return float(Data.game()["travel_seconds"]) * maxi(100 + GameState.mod("travel_pct"), 20) / 100.0
 
 
 func _on_served(result: String) -> void:
 	if current.is_empty():
 		return
 	var goodwill: int = int(current.get("goodwill_" + result, 0))
+	if goodwill > 0:
+		goodwill += _type_bonus()  # Chinedu, Ese Oluwa paint
 	_clear_front()
 	if goodwill != 0:
 		GameState.apply({"goodwill": goodwill})
@@ -141,7 +147,7 @@ func _make() -> Dictionary:
 	var lines: Array = type["lines"] as Array
 	p["line_index"] = Rng.int_range(0, lines.size() - 1)  # also picks the voice clip
 	p["line"] = str(lines[int(p["line_index"])]).format({"stop": stop})
-	p["patience"] = float(GameState.pct(int(float(type["patience"]) * 10), GameState.meter_mod("patience_pct"))) / 10.0
+	p["patience"] = float(GameState.pct(int(float(type["patience"]) * 10), GameState.mod("patience_pct"))) / 10.0
 	p["decided"] = false
 	_next_id += 1
 	return p
@@ -151,7 +157,7 @@ func _pick_type() -> Dictionary:
 	var types: Array = Data.load_file("passengers")["types"] as Array
 	var weights: Array[int] = []
 	for t: Dictionary in types:
-		weights.append(GameState.pct(int(t["weight"]), GameState.meter_mod("type_weight_" + str(t["id"]))))
+		weights.append(GameState.pct(int(t["weight"]), GameState.mod("type_weight_" + str(t["id"]))))
 	return types[maxi(Rng.pick_weighted(weights), 0)] as Dictionary
 
 
