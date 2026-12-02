@@ -168,7 +168,7 @@ Agreed to do together later, not now.
 
 ## 7. Known issues and notes
 - Screenshots on the test phone show "not allowed": that is a phone setting, not the game. Use another phone's camera for bug photos.
-- The test phone (Redmi, Android 12 Go) is 32-bit and low on storage: it needs about 800 MB free to install. APK is 54 MB (32-bit + 64-bit).
+- The test phone (Redmi, Android 12 Go) is 32-bit and low on storage: it needs about 800 MB free to install. The 32-bit APK is 29 MB; the 64-bit one (for judges) is 27 MB. The engine is ~25 MB of each; only a custom-built engine template would make it smaller.
 - USB debugging on that phone drops after 3 seconds (cable/port). Wireless debugging would let Claude install and read errors directly.
 - Desktop screenshots of tall (20:9) screens are cropped by the recorder; layout checks at 20:9 were done by measuring, not by eye.
 - Quitting the desktop game while music plays logs "resources still in use"; harmless. Headless runs (tests) are silent on purpose.

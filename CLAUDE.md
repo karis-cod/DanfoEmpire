@@ -23,7 +23,7 @@ Team: Hero (systems, gameplay scenes, builds) and Karris (UI, content, art, test
 - Validate data: `godot --headless --path . -s tools/validate_data.gd`
 - Balance sim: `godot --headless --path . -s tools/balance_sim.gd`
 - Unit tests: add `check_*` functions to `tests/run_tests.gd`; `smoke.sh` runs it.
-- Debug APK: `bash scripts/build_apk.sh`, then copy `build/danfo-empire-debug.apk` to the phone and open it. The phones cannot use USB debugging, so never rely on `adb`.
+- APKs: `bash scripts/build_apk.sh` makes `build/danfo-empire-64bit.apk` (most phones, 27 MB), `-32bit.apk` (Android Go and old phones) and `-universal.apk` (both, twice the size). Copy one to the phone and open it. The phones cannot use USB debugging, so never rely on `adb`.
 - Desktop screenshot: `"$GODOT" --path . --resolution 540x960 --write-movie build/shots/x.png --fixed-fps 30 --quit-after 90 res://<scene>.tscn` (real window, never `--headless`).
 - Godot is not on PATH: set `GODOT` to the console executable in `.claude/settings.local.json` under `env`.
 

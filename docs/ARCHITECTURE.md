@@ -162,7 +162,7 @@ Similar shapes: `passengers.json` (type, patience, fare range, note rules), `rou
 | `scripts/smoke.sh` | Boots headless, validates data, runs 20 simulated days with a bot, fails on any error or soft-lock |
 | `godot --headless -s tools/validate_data.gd` | Data file format |
 | `godot --headless -s tools/balance_sim.gd` | 1,000 runs per bot style (greedy, cautious, random) against the targets in PRD section 15 |
-| `scripts/build_apk.sh` | Debug APK |
+| `scripts/build_apk.sh` | 32-bit, 64-bit and universal APKs (one CPU type each halves the size) |
 
 ## 13. Performance budget
 
