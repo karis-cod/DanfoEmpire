@@ -8,6 +8,7 @@ const SAND: Color = Color("#E6D3B3")
 const YELLOW: Color = Color("#F7C600")
 const BAD: Color = Color("#B3261E")
 const BAD_TEXT: Color = Color("#FF8A80")  # Bad lightened: readable on Ink
+const GOOD_TEXT: Color = Color("#7BD99B")  # Good lightened: readable on Ink
 const METERS: Array[String] = ["goodwill", "bus", "park"]
 const METER_NAMES: Dictionary = {"goodwill": "Goodwill", "bus": "Bus", "park": "Park"}
 
@@ -15,15 +16,41 @@ var _day: Label
 var _cash: Label
 var _bars: Dictionary = {}
 var _values: Dictionary = {}
+var _rows: Dictionary = {}
+var _pulses: Dictionary = {}  # meter -> Tween blinking its bar while in danger
 
 
 func _ready() -> void:
 	_build()
 	EventBus.run_started.connect(func(_s: int, _d: bool) -> void: refresh())
 	EventBus.day_started.connect(func(_d: int, _r: String) -> void: refresh())
-	EventBus.cash_changed.connect(func(_o: int, _n: int) -> void: refresh())
-	EventBus.meter_changed.connect(func(_m: String, _o: int, _n: int) -> void: refresh())
+	EventBus.cash_changed.connect(_on_cash_changed)
+	EventBus.meter_changed.connect(_on_meter_changed)
 	refresh()
+
+
+# Cash: the number punches and a +₦ / −₦ pops up under it.
+func _on_cash_changed(old_value: int, new_value: int) -> void:
+	refresh()
+	var d: int = new_value - old_value
+	Juice.punch(_cash)
+	Juice.pop(self, "%s₦%d" % ["+" if d > 0 else "−", absi(d)], GOOD_TEXT if d > 0 else BAD_TEXT,
+		_cash.global_position + Vector2(0, _cash.size.y))
+
+
+# Meters: the row flashes, a loss also shakes it, and the change pops beside the number.
+func _on_meter_changed(meter: String, old_value: int, new_value: int) -> void:
+	refresh()
+	var d: int = new_value - old_value
+	if d == 0:
+		return
+	var row: Control = _rows[meter] as Control
+	Juice.flash(row, GOOD_TEXT if d > 0 else BAD_TEXT)
+	if d < 0:
+		Juice.shake(row)
+	var value: Label = _values[meter] as Label
+	Juice.pop(self, "%s%d" % ["▲ +" if d > 0 else "▼ −", absi(d)], GOOD_TEXT if d > 0 else BAD_TEXT,
+		value.global_position + Vector2(-value.size.x * 2, 0), 40)
 
 
 func refresh() -> void:
@@ -34,9 +61,19 @@ func refresh() -> void:
 	for m: String in METERS:
 		var v: int = int(GameState.get(m))
 		var bar: ProgressBar = _bars[m] as ProgressBar
-		bar.value = v
+		bar.create_tween().tween_property(bar, "value", float(v), 0.3).set_ease(Tween.EASE_OUT)
 		bar.add_theme_stylebox_override("fill", _fill(BAD if v <= danger else YELLOW))
 		(_values[m] as Label).text = str(v)
+		_set_pulse(m, bar, v <= danger)
+
+
+func _set_pulse(meter: String, bar: ProgressBar, on: bool) -> void:
+	if on and not _pulses.has(meter):
+		_pulses[meter] = Juice.pulse(bar)
+	elif not on and _pulses.has(meter):
+		(_pulses[meter] as Tween).kill()
+		_pulses.erase(meter)
+		bar.modulate.a = 1.0
 
 
 func _build() -> void:
@@ -58,9 +95,11 @@ func _build() -> void:
 		var row: HBoxContainer = HBoxContainer.new()
 		row.add_theme_constant_override("separation", 16)
 		col.add_child(row)
+		_rows[m] = row
+		row.add_child(IconArt.new(m, 48))
 		var name_label: Label = _label(36)
 		name_label.text = str(METER_NAMES[m])
-		name_label.custom_minimum_size = Vector2(200, 0)
+		name_label.custom_minimum_size = Vector2(180, 0)
 		row.add_child(name_label)
 		var bar: ProgressBar = ProgressBar.new()
 		bar.show_percentage = false
