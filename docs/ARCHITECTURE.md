@@ -10,7 +10,7 @@ Nothing here is gameplay code. Function and signal names are the agreed contract
 | Engine | Godot 4.7.2 stable, standard build (not .NET). Both teammates use the same version. |
 | Language | GDScript, typed |
 | Renderer | Mobile |
-| Target | Android APK, arm64-v8a |
+| Target | Android APK, arm64-v8a and armeabi-v7a (Android Go phones are 32-bit) |
 | Screen | Portrait, 1080×1920 base, stretch mode `canvas_items`, aspect `expand`; test 16:9 and 20:9 |
 | Saves | Local JSON on the phone |
 | Network | None. No ads, no analytics, no accounts. |
@@ -54,7 +54,7 @@ signal run_started(seed: int, is_daily: bool)
 signal day_started(day: int, route_id: String)
 signal stop_started(stop_index: int, stop_count: int)
 signal stop_cleared(stop_index: int)        # added 1 Dec by Hero, Karris to confirm
-signal day_ended(ledger: Dictionary)        # {"earned": int, "spent": int, "lines": Array}
+signal day_ended(ledger: Dictionary)        # {"earned": int, "spent": int, "lines": [{"id": "fares", "amount": int}, ...]}
 signal run_ended(reason: String)            # see section 8
 
 # meters
@@ -69,6 +69,7 @@ signal passenger_served(result: String)     # "exact" | "overpaid" | "rejected_f
 signal passenger_left(passenger_id: String) # patience ran out
 
 # event cards
+signal event_card_requested()               # added 2 Dec: DayLoop asks Events for a card between two stops
 signal event_card_shown(card_id: String)
 signal event_choice_made(card_id: String, choice_index: int, effects: Dictionary)
 
@@ -88,11 +89,13 @@ UI rule: screens listen to signals to update, and call one system function per t
 | `change.gd` | `add_note(value: int)`, `remove_note(value: int)`, `reject_note()` | Route scene |
 | `passengers.gd` | `grant_discount()`, `refuse_discount()` | Route scene (Student) |
 | `passengers.gd` | `tick(delta: float)`: patience and the gap between passengers (added 1 Dec, Karris to confirm) | Route scene `_process`, tests, balance sim |
-| `events.gd` | `choose(choice_index: int)` | Event card scene |
-| `shop.gd` | `buy(upgrade_id: String) -> bool` | Shop |
+| `events.gd` | `choose(choice_index: int)`, `can_afford(choice_index: int) -> bool` | Event card scene |
+| `shop.gd` | `buy(upgrade_id: String) -> bool`, `can_buy(upgrade_id: String) -> bool` | Shop |
 | `SaveStore` | `save_run()`, `load_run() -> bool`, `has_run() -> bool` | Pause, Main menu |
 
-Systems change cash and meters only through `GameState.apply(effects: Dictionary)` (same shape as event card `effects`). It clamps meters and emits `cash_changed` / `meter_changed`. `Meters` listens and ends the run. `Data.load_file(name)` / `Data.find(file, list_key, id)` read `data/*.json`.
+Systems change cash and meters only through `GameState.apply(effects: Dictionary)` (same shape as event card `effects`). It clamps meters and emits `cash_changed` / `meter_changed`. `Meters` listens and ends the run. Upgrade effects are read where they apply with `GameState.upgrade_mod(key)`, the sum of that key over owned upgrades' `mods` in `upgrades.json`.
+
+Flow between stops: on `stop_cleared`, `DayLoop` either starts the next stop or (2 to 3 times a day, `cards_per_day` in `game.json`) emits `event_card_requested`. `Events` picks a card and emits `event_card_shown`; after `choose()` it emits `event_choice_made` and `DayLoop` starts the next stop. The Route scene pauses `Passengers.tick` while the card is on screen. Ledger line ids: `fares`, `change_lost`, `fuel`, `cards`; `earned − spent` is exactly the day's cash change. `Data.load_file(name)` / `Data.find(file, list_key, id)` read `data/*.json`.
 
 ## 7. Money and change rules
 

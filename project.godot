@@ -13,6 +13,8 @@ config_version=5
 config/name="Danfo Empire"
 run/main_scene="res://src/ui/main_menu.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
+boot_splash/bg_color=Color(0.0862745, 0.0745098, 0.0588235, 1)
+boot_splash/show_image=false
 config/icon="res://icon.svg"
 
 [autoload]
@@ -63,3 +65,4 @@ theme/custom="res://src/ui/theme.tres"
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
