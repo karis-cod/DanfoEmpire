@@ -7,17 +7,19 @@ extends RefCounted
 var current: Dictionary = {}   # the card on screen; empty when none
 var last_result: String = ""   # the rolled outcome's line, for the result screen
 var absorbed: bool = false     # the last choice's Bus hit was taken by an upgrade (Spare tyre)
-var _history: Array[String] = []  # card ids in the order they were shown this run
+# Cards shown this run are in GameState.cards_seen, so the repeat rule survives a save.
 
 
 # Methods, not lambdas: a lambda that uses a member keeps this object alive forever.
 func _init() -> void:
-	EventBus.run_started.connect(_on_run_started)
 	EventBus.event_card_requested.connect(_on_requested)
 
 
-func _on_run_started(_seed: int, _is_daily: bool) -> void:
-	_history = []
+# Continue: shows the card that was on screen when the game closed. Same card, no reroll.
+func resume() -> void:
+	current = Data.find("events", "cards", GameState.card_id)
+	if not current.is_empty():
+		EventBus.event_card_shown.emit(GameState.card_id)
 
 
 # A choice's cost is cash paid up front: it needs that much cash in hand.
@@ -74,7 +76,8 @@ func _on_requested() -> void:
 		return
 	current = pool[i] as Dictionary
 	var id: String = str(current["id"])
-	_history.append(id)
+	GameState.cards_seen.append(id)
+	GameState.card_id = id
 	EventBus.event_card_shown.emit(id)
 
 
@@ -84,19 +87,20 @@ func _eligible(card: Dictionary, base_count: int) -> bool:
 	var id: String = str(card["id"])
 	var needs: Array = card.get("requires_flags", []) as Array
 	if not needs.is_empty():
-		if id in _history:
+		if id in GameState.cards_seen:
 			return false
 		for f: Variant in needs:
 			if not str(f) in GameState.flags:
 				return false
 		return true
-	var last: int = _history.rfind(id)
+	var history: Array[String] = GameState.cards_seen
+	var last: int = history.rfind(id)
 	if last < 0:
 		return true
 	var others: Array[String] = []
-	for j: int in range(last + 1, _history.size()):
-		if _history[j] != id and not _history[j] in others:
-			others.append(_history[j])
+	for j: int in range(last + 1, history.size()):
+		if history[j] != id and not history[j] in others:
+			others.append(history[j])
 	var needed: int = ceili(float(Data.game()["card_repeat_after"]) * float(base_count - 1))
 	return _base_seen(others) >= needed
 

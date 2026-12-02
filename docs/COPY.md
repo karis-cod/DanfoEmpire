@@ -9,6 +9,7 @@ Every line of in-game text. Owner: Karris. Rules: `.claude/rules/content-tone.md
 - Title: "Danfo Empire"
 - Tagline: "Run a Lagos danfo for one week."
 - Button: "Play"; while loading: "Loading…"
+- With a saved run: "Continue" (main button) and "New run"
 
 ## Morning
 

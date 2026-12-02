@@ -14,7 +14,6 @@ const METER_NAMES: Dictionary = {"goodwill": "Goodwill", "bus": "Bus", "park": "
 const LEDGER_NAMES: Dictionary = {"fares": "Fares", "change_lost": "Wrong change", "fuel": "Fuel", "cards": "Event cards"}
 
 var loop: DayLoop
-var _start: Dictionary = {}
 var _box: VBoxContainer
 
 
@@ -35,13 +34,7 @@ func _ready() -> void:
 	_box.add_theme_constant_override("separation", 24)
 	margin.add_child(_box)
 	visible = false
-	EventBus.day_started.connect(_on_day_started)
 	EventBus.day_ended.connect(_on_day_ended)
-
-
-func _on_day_started(_day: int, _route_id: String) -> void:
-	for m: String in METERS:
-		_start[m] = int(GameState.get(m))
 
 
 func _on_day_ended(ledger: Dictionary) -> void:
@@ -59,7 +52,7 @@ func _on_day_ended(ledger: Dictionary) -> void:
 	wait.tween_callback(func() -> void: Juice.punch(headline, 1.3))
 	_add_ledger(ledger)
 	for m: String in METERS:
-		var change: int = int(GameState.get(m)) - int(_start.get(m, GameState.get(m)))
+		var change: int = int(GameState.get(m)) - int(GameState.day_start.get(m, GameState.get(m)))
 		var text: String = "%s  %s" % [METER_NAMES[m], _signed(change)]
 		_box.add_child(_label(text, 48, GOOD if change > 0 else BAD if change < 0 else SAND))
 	for warning: String in _warnings():

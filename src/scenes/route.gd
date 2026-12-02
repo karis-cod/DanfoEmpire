@@ -74,7 +74,10 @@ func _ready() -> void:
 	EventBus.passenger_served.connect(_on_served)
 	EventBus.passenger_left.connect(_on_left)
 	EventBus.run_ended.connect(_on_run_ended)
-	_new_run()
+	if SaveStore.take_loaded():
+		_resume()
+	else:
+		_new_run()
 
 
 func _process(delta: float) -> void:
@@ -94,6 +97,16 @@ func _new_run() -> void:
 			_loop.choose_route(arg.trim_prefix("--route="))
 			return
 	_morning.show_day()
+
+
+# Continue from the main menu. DayLoop restarts the saved stop or the evening itself;
+# the Morning and a saved event card need this scene.
+func _resume() -> void:
+	match _loop.resume():
+		"morning":
+			_morning.show_day()
+		"card":
+			_events.resume()
 
 
 func _on_cash_changed(old_value: int, new_value: int) -> void:

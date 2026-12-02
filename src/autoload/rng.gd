@@ -3,6 +3,13 @@ extends Node
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
+# Where the generator is, so a resumed run rolls the same as before (SaveStore keeps it).
+var state: int:
+	get:
+		return _rng.state
+	set(value):
+		_rng.state = value
+
 
 func _init() -> void:
 	_rng.randomize()

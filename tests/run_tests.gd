@@ -38,8 +38,13 @@ const RULES_EXAMPLES: Array = [
 ]
 
 
+const TEST_SAVE: String = "user://test_save.json"
+
+
 func _ready() -> void:
+	SaveStore.path = TEST_SAVE  # never touch the real save
 	_run()
+	DirAccess.remove_absolute(TEST_SAVE)
 	print("tests: ", _checks, " checks, ", _failures, " failed")
 	get_tree().quit(1 if _failures > 0 else 0)
 
@@ -60,6 +65,7 @@ func _run() -> void:
 	check_events_data()
 	check_event_choices()
 	check_shop()
+	check_save()
 
 
 # Placeholder change.gd examples; Karris replaces these with docs/RULES.md examples.
@@ -170,27 +176,139 @@ func check_bot_week() -> void:
 # Greedy perfect bot: rejects fakes, refuses discounts, largest note that fits,
 # first affordable card choice.
 func _play_until_day_end(pax: Passengers, c: Change, ev: Events, days: int) -> void:
-	var notes: Array = Data.game()["notes"] as Array
 	for i: int in 5000:
 		if _days_ended > days or GameState.ended_reason != "":
 			return
-		if not ev.current.is_empty():
-			var pick: int = 0
-			while not ev.can_afford(pick):
-				pick += 1
-			ev.choose(pick)
-		elif not pax.current.is_empty() and not c.done:
-			if bool(pax.current["fake"]):
-				c.reject_note()
-			elif int(pax.current["discount"]) > 0 and not bool(pax.current["decided"]):
-				pax.refuse_discount()
-			else:
-				for j: int in range(notes.size() - 1, -1, -1):
-					if int(notes[j]) <= c.due - c.total():
-						c.add_note(int(notes[j]))
-						break
-		pax.tick(0.1)
+		_bot_step(pax, c, ev)
 	expect_equal(true, false, "soft-lock: day never ended")
+
+
+func _bot_step(pax: Passengers, c: Change, ev: Events) -> void:
+	var notes: Array = Data.game()["notes"] as Array
+	if not ev.current.is_empty():
+		var pick: int = 0
+		while not ev.can_afford(pick):
+			pick += 1
+		ev.choose(pick)
+	elif not pax.current.is_empty() and not c.done:
+		if bool(pax.current["fake"]):
+			c.reject_note()
+		elif int(pax.current["discount"]) > 0 and not bool(pax.current["decided"]):
+			pax.refuse_discount()
+		else:
+			for j: int in range(notes.size() - 1, -1, -1):
+				if int(notes[j]) <= c.due - c.total():
+					c.add_note(int(notes[j]))
+					break
+	pax.tick(0.1)
+
+
+# Save and load: a damaged file never crashes; Continue resumes the exact card, evening or
+# stop with the same state and dice, and the ledger still adds up; settings and the best
+# day outlive the run; the run is deleted when it ends.
+func check_save() -> void:
+	for bad: String in ["", "garbage{", "[1, 2]", "{\"run\": 5}",
+			"{\"run\": {\"cash\": [1], \"flags\": 7, \"ledger\": \"x\", \"stop\": {}, \"phase\": 3}}"]:
+		var f: FileAccess = FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+		f.store_string(bad)
+		f.close()
+		SaveStore.load_run()
+		SaveStore.take_loaded()
+	expect_equal(GameState.cash, 0, "damaged save: wrong types keep fresh values")
+	expect_equal(GameState.phase, "morning", "damaged save: unknown phase falls back to Morning")
+	expect_equal(DayLoop.new().resume(), "morning", "damaged save resumes at the Morning")
+
+	# Mid-day, a card on screen.
+	var loop: DayLoop = DayLoop.new()
+	var meters: Meters = Meters.new()
+	var pax: Passengers = Passengers.new()
+	var c: Change = Change.new()
+	var ev: Events = Events.new()
+	loop.start_run(false)
+	Rng.seed_with(5)
+	loop.choose_route("oshodi")
+	for i: int in 5000:
+		if not ev.current.is_empty() or GameState.ended_reason != "":
+			break
+		_bot_step(pax, c, ev)
+	expect_equal(GameState.phase, "card", "a card is on screen")
+	var saved: Dictionary = GameState.to_dict()
+	var rng_state: int = Rng.state
+	var card: String = GameState.card_id
+	# The app is killed: systems and state are gone.
+	loop = null
+	meters = null
+	pax = null
+	c = null
+	ev = null
+	GameState.reset()
+	Rng.seed_with(999)
+	expect_equal(SaveStore.has_run(), true, "main menu sees a saved run")
+	expect_equal(SaveStore.load_run(), true, "saved run loads")
+	expect_equal(SaveStore.take_loaded(), true, "Route scene is told to resume")
+	expect_equal(SaveStore.take_loaded(), false, "only once")
+	expect_equal(GameState.to_dict(), saved, "loaded run matches the run at the card")
+	expect_equal(Rng.state, rng_state, "random rolls carry on where they were")
+	loop = DayLoop.new()
+	meters = Meters.new()
+	pax = Passengers.new()
+	c = Change.new()
+	ev = Events.new()
+	expect_equal(loop.resume(), "card", "resumes at the card")
+	ev.resume()
+	expect_equal(str(ev.current.get("id", "")), card, "the same card shows again")
+	var days: int = _days_ended
+	_play_until_day_end(pax, c, ev, days)
+	expect_equal(_days_ended, days + 1, "resumed day plays to the end")
+	expect_equal(int(_ledger["earned"]) - int(_ledger["spent"]), GameState.cash - int(GameState.day_start["cash"]),
+		"ledger still adds up after Continue")
+
+	# Evening: Continue shows the same evening again.
+	loop = null
+	meters = null
+	pax = null
+	ev = null
+	SaveStore.load_run()
+	SaveStore.take_loaded()
+	loop = DayLoop.new()
+	meters = Meters.new()
+	pax = Passengers.new()
+	ev = Events.new()
+	days = _days_ended
+	expect_equal(loop.resume(), "evening", "resumes at the evening")
+	expect_equal(_days_ended, days + 1, "the evening shows again")
+
+	# Next day, first stop: Continue restarts that stop.
+	loop.next_day()
+	loop.choose_route("yaba")
+	loop = null
+	meters = null
+	pax = null
+	ev = null
+	SaveStore.load_run()
+	SaveStore.take_loaded()
+	expect_equal(GameState.day, 2, "day 2 was saved")
+	loop = DayLoop.new()
+	meters = Meters.new()
+	pax = Passengers.new()
+	ev = Events.new()
+	expect_equal(loop.resume(), "route", "resumes at the stop")
+	days = _days_ended
+	_play_until_day_end(pax, c, ev, days)
+	expect_equal(_days_ended, days + 1, "resumed stop plays to the end of the day")
+
+	# Settings outlive the run; the run is deleted when it ends.
+	EventBus.settings_changed.emit("sound", false)
+	expect_equal(SaveStore.get_setting("sound", true), false, "setting saved")
+	expect_equal(SaveStore.has_run(), true, "saving a setting keeps the run")
+	GameState.ended_reason = "broke"
+	EventBus.run_ended.emit("broke")
+	expect_equal(SaveStore.has_run(), false, "ended run is deleted")
+	expect_equal(SaveStore.best_day() >= 2, true, "best day kept")
+	EventBus.run_ended.emit("broke")
+	expect_equal(SaveStore.new_best, false, "same day again is not a new best")
+	expect_equal(SaveStore.get_setting("sound", true), false, "settings survive the run end")
+	meters = null
 
 
 # Card data rules (data/events.json): every card has a cost-0 choice; a cost-0 choice has a

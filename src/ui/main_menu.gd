@@ -1,10 +1,13 @@
 # Main menu: logo, a placeholder danfo, and Play in the thumb zone.
-# Later states (Continue, daily played, unlock badge) come with saves and the daily route.
+# With a saved run, Continue is the main button and Play becomes "New run".
+# Later states (daily played, unlock badge) come with the daily route and unlocks.
 extends Control
 
 const ROUTE_SCENE: String = "res://src/scenes/route.tscn"
 const SKY: Color = Color("#F6ECD9")     # Cream
 const MUTED: Color = Color("#7A6A58")
+
+var _bus: BusArt
 
 
 func _ready() -> void:
@@ -32,28 +35,45 @@ func _ready() -> void:
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(tagline)
 
-	var bus: BusArt = BusArt.new()
-	bus.anchor_left = 0.5
-	bus.anchor_right = 0.5
-	bus.anchor_top = 0.48
-	bus.anchor_bottom = 0.48
-	bus.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	bus.grow_vertical = Control.GROW_DIRECTION_BOTH
-	add_child(bus)
+	_bus = BusArt.new()
+	_bus.anchor_left = 0.5
+	_bus.anchor_right = 0.5
+	_bus.anchor_top = 0.48
+	_bus.anchor_bottom = 0.48
+	_bus.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_bus.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(_bus)
 
-	var play: Button = Button.new()
-	play.text = "Play"
-	play.add_theme_font_size_override("font_size", 72)
-	play.anchor_left = 0.15
-	play.anchor_right = 0.85
-	play.anchor_top = 0.78
-	play.anchor_bottom = 0.78
-	play.custom_minimum_size = Vector2(0, 190)
-	play.pressed.connect(func() -> void:
-		# Loading state: the bus pulls out of the park, then the run starts.
-		play.disabled = true
-		play.text = "Loading…"
-		var t: Tween = bus.create_tween()
-		t.tween_property(bus, "position:x", size.x, 0.5).set_ease(Tween.EASE_IN)
-		t.tween_callback(get_tree().change_scene_to_file.bind(ROUTE_SCENE)))
-	add_child(play)
+	var saved: bool = SaveStore.has_run()
+	if saved:
+		var cont: Button = _button("Continue", 0.64, 72, 190)
+		cont.pressed.connect(_go.bind(cont, true))
+	var play: Button = _button("New run" if saved else "Play", 0.8 if saved else 0.78,
+		56 if saved else 72, 150 if saved else 190)
+	play.pressed.connect(_go.bind(play, false))
+
+
+func _button(text: String, top: float, font: int, height: int) -> Button:
+	var b: Button = Button.new()
+	b.text = text
+	b.add_theme_font_size_override("font_size", font)
+	b.anchor_left = 0.15
+	b.anchor_right = 0.85
+	b.anchor_top = top
+	b.anchor_bottom = top
+	b.custom_minimum_size = Vector2(0, height)
+	add_child(b)
+	return b
+
+
+# Loading state: the bus pulls out of the park, then the run starts (or resumes).
+func _go(pressed: Button, resume: bool) -> void:
+	pressed.text = "Loading…"
+	if resume:
+		SaveStore.load_run()  # if the save is unreadable, the Route scene starts a new run
+	for b: Node in get_children():
+		if b is Button:
+			(b as Button).disabled = true
+	var t: Tween = _bus.create_tween()
+	t.tween_property(_bus, "position:x", size.x, 0.5).set_ease(Tween.EASE_IN)
+	t.tween_callback(get_tree().change_scene_to_file.bind(ROUTE_SCENE))

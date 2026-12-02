@@ -91,7 +91,10 @@ UI rule: screens listen to signals to update, and call one system function per t
 | `passengers.gd` | `tick(delta: float)`: patience and the gap between passengers (added 1 Dec, Karris to confirm) | Route scene `_process`, tests, balance sim |
 | `events.gd` | `choose(choice_index: int)`, `can_afford(choice_index: int) -> bool` | Event card scene |
 | `shop.gd` | `buy(upgrade_id: String) -> bool`, `can_buy(upgrade_id: String) -> bool` | Shop |
-| `SaveStore` | `save_run()`, `load_run() -> bool`, `has_run() -> bool` | Pause, Main menu |
+| `SaveStore` | `has_run() -> bool`, `load_run() -> bool` (Continue) | Main menu |
+| `SaveStore` | `take_loaded() -> bool`: true once after Continue, so the scene resumes | Route scene |
+| `day_loop.gd` / `events.gd` | `resume() -> String` (the phase) / `resume()` (re-shows the saved card) | Route scene, after `take_loaded()` |
+| `SaveStore` | `clear_run()` (Quit run), `best_day() -> int` and `new_best` (run end), `get_setting(key, default)` | Pause, Run end, Settings |
 
 Systems change cash and meters only through `GameState.apply(effects: Dictionary)` (same shape as event card `effects`). It clamps meters and emits `cash_changed` / `meter_changed`. `Meters` listens and ends the run. Upgrade effects are read where they apply with `GameState.upgrade_mod(key)`, the sum of that key over owned upgrades' `mods` in `upgrades.json`.
 
@@ -146,8 +149,9 @@ Similar shapes: `passengers.json` (type, patience, fare range, note rules), `rou
 
 ## 11. Saves
 
-- One file: `user://save.json`. Holds the current run and meta progress (reputation, unlocks, best scores, settings).
-- Save at the start of each stop, after each event choice, and at the end of each day.
+- One file: `user://save.json` = `{"run": {...}, "meta": {...}}`. `run` is `GameState.to_dict()` plus the `Rng` state (as a string: JSON numbers lose bits). `meta` outlives runs: `best_day`, `settings` (later: reputation, unlocks).
+- `SaveStore` saves itself on signals: `run_started`, `stop_started`, `event_card_shown`, `day_ended`, `upgrade_bought`; `settings_changed` saves `meta`. On `run_ended` it records the best day and deletes the run. Nobody else writes the file.
+- Continue resumes exactly: `GameState.phase` is `morning`, `route` (restart `GameState.stop`), `card` (same `card_id`, no reroll) or `evening`. The day's progress (`stop`, `card_after`, `ledger`, `day_start`, `cards_seen`) lives in `GameState` for this.
 - An empty, missing or corrupted file must not crash: fall back to a fresh state.
 - Write to a temp file, then rename, so a killed app cannot leave half a file.
 

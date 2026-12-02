@@ -25,5 +25,13 @@ static func find(file: String, list_key: String, id: String) -> Dictionary:
 	return {}
 
 
+# Like find, but quiet: for checking ids that may come from a damaged save.
+static func has(file: String, list_key: String, id: String) -> bool:
+	for entry: Dictionary in load_file(file).get(list_key, []):
+		if str(entry.get("id", "")) == id:
+			return true
+	return false
+
+
 static func game() -> Dictionary:
 	return load_file("game")

@@ -15,6 +15,14 @@ var flags: Array[String] = []
 var upgrades: Array[String] = []
 var is_daily: bool = false
 var ended_reason: String = ""  # set once by Meters when the run ends
+# Where the day is, so Continue resumes at the exact stop (SaveStore saves all of this).
+var phase: String = "morning"       # "morning" | "route" | "card" | "evening"
+var stop: int = 0                   # stop being played; in "card", the stop after the card
+var card_after: Array[int] = []     # stop indexes followed by an event card today
+var card_id: String = ""            # the card on screen in "card"
+var cards_seen: Array[String] = []  # card ids in the order shown this run (repeat rule)
+var ledger: Dictionary = {}         # today's ledger so far: line id -> naira
+var day_start: Dictionary = {}      # cash and meters when today's route began
 
 
 func reset() -> void:
@@ -29,6 +37,13 @@ func reset() -> void:
 	upgrades = []
 	is_daily = false
 	ended_reason = ""
+	phase = "morning"
+	stop = 0
+	card_after = []
+	card_id = ""
+	cards_seen = []
+	ledger = {}
+	day_start = {}
 
 
 # Systems change cash and meters only through here: clamps meters to 0..100 and
@@ -62,21 +77,54 @@ func to_dict() -> Dictionary:
 	return {
 		"day": day, "cash": cash, "goodwill": goodwill, "bus": bus, "park": park,
 		"route_id": route_id, "routes_today": routes_today, "flags": flags, "upgrades": upgrades, "is_daily": is_daily,
+		"phase": phase, "stop": stop, "card_after": card_after, "card_id": card_id, "cards_seen": cards_seen,
+		"ledger": ledger, "day_start": day_start,
 	}
 
 
+# Reads a save. Anything missing or of the wrong type keeps its fresh value: never crashes.
 func from_dict(d: Dictionary) -> void:
 	reset()
-	day = int(d.get("day", day))
-	cash = int(d.get("cash", cash))
-	goodwill = clampi(int(d.get("goodwill", goodwill)), METER_MIN, METER_MAX)
-	bus = clampi(int(d.get("bus", bus)), METER_MIN, METER_MAX)
-	park = clampi(int(d.get("park", park)), METER_MIN, METER_MAX)
+	day = maxi(_num(d.get("day"), day), 1)
+	cash = _num(d.get("cash"), cash)
+	goodwill = clampi(_num(d.get("goodwill"), goodwill), METER_MIN, METER_MAX)
+	bus = clampi(_num(d.get("bus"), bus), METER_MIN, METER_MAX)
+	park = clampi(_num(d.get("park"), park), METER_MIN, METER_MAX)
 	route_id = str(d.get("route_id", route_id))
-	is_daily = bool(d.get("is_daily", is_daily))
-	for r: Variant in d.get("routes_today", []):
+	is_daily = typeof(d.get("is_daily")) == TYPE_BOOL and bool(d.get("is_daily"))
+	phase = str(d.get("phase", phase))
+	if not phase in ["morning", "route", "card", "evening"]:
+		phase = "morning"
+	stop = _num(d.get("stop"), stop)
+	card_id = str(d.get("card_id", card_id))
+	for r: Variant in _list(d.get("routes_today")):
 		routes_today.append(str(r))
-	for f: Variant in d.get("flags", []):
+	for f: Variant in _list(d.get("flags")):
 		flags.append(str(f))
-	for u: Variant in d.get("upgrades", []):
+	for u: Variant in _list(d.get("upgrades")):
 		upgrades.append(str(u))
+	for c: Variant in _list(d.get("card_after")):
+		card_after.append(_num(c, -1))
+	for c: Variant in _list(d.get("cards_seen")):
+		cards_seen.append(str(c))
+	ledger = _numbers(d.get("ledger"))
+	day_start = _numbers(d.get("day_start"))
+
+
+static func _num(v: Variant, fallback: int) -> int:
+	return int(v) if typeof(v) in [TYPE_INT, TYPE_FLOAT] else fallback
+
+
+static func _list(v: Variant) -> Array:
+	return v as Array if typeof(v) == TYPE_ARRAY else []
+
+
+# A {key: number} dictionary, dropping anything that is not a number.
+static func _numbers(v: Variant) -> Dictionary:
+	var out: Dictionary = {}
+	if typeof(v) == TYPE_DICTIONARY:
+		for k: Variant in v as Dictionary:
+			var n: Variant = (v as Dictionary)[k]
+			if typeof(n) in [TYPE_INT, TYPE_FLOAT]:
+				out[str(k)] = int(n)
+	return out

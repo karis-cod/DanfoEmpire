@@ -1,37 +1,109 @@
-# One file: user://save.json. Empty, missing or corrupted file falls back to fresh state.
+# One file: user://save.json = {"run": {...}, "meta": {...}}.
+# Saves the run by itself at the start of each stop, when a card shows, at the end of each
+# day and after each purchase; deletes the run when it ends. "meta" outlives runs: the
+# best day reached and the settings. Empty, missing or corrupted file = fresh state.
 extends Node
 
-const PATH: String = "user://save.json"
-const TMP_PATH: String = "user://save.json.tmp"
+var path: String = "user://save.json"  # tests point this elsewhere
+var _meta: Dictionary = {}
+var _loaded: bool = false  # Continue was pressed: the Route scene resumes instead of starting
+var new_best: bool = false  # the run that just ended beat the best day (for the run end screen)
+
+
+func _ready() -> void:
+	_meta = _section("meta")
+	EventBus.run_started.connect(func(_seed: int, _daily: bool) -> void: save_run())
+	EventBus.stop_started.connect(func(_i: int, _n: int) -> void: save_run())
+	EventBus.event_card_shown.connect(func(_id: String) -> void: save_run())
+	EventBus.day_ended.connect(func(_ledger: Dictionary) -> void: save_run())
+	EventBus.upgrade_bought.connect(func(_id: String) -> void: save_run())
+	EventBus.run_ended.connect(_on_run_ended)
+	EventBus.settings_changed.connect(_on_settings_changed)
 
 
 func has_run() -> bool:
-	return not _read().is_empty()
+	return not _section("run").is_empty()
 
 
 func save_run() -> void:
-	var f: FileAccess = FileAccess.open(TMP_PATH, FileAccess.WRITE)
-	if f == null:
+	if GameState.ended_reason != "":
 		return
-	f.store_string(JSON.stringify({"run": GameState.to_dict()}))
-	f.close()
-	# Write to temp, then rename, so a killed app never leaves half a file.
-	DirAccess.rename_absolute(TMP_PATH, PATH)
+	var run: Dictionary = GameState.to_dict()
+	run["rng"] = str(Rng.state)  # a string: JSON numbers lose the low bits of a 64-bit int
+	_write(run)
 
 
 func load_run() -> bool:
-	var data: Dictionary = _read()
-	if data.is_empty():
+	var run: Dictionary = _section("run")
+	if run.is_empty():
 		return false
-	GameState.from_dict(data)
+	GameState.from_dict(run)
+	var rng: String = str(run.get("rng", ""))
+	if rng.is_valid_int():
+		Rng.state = rng.to_int()
+	_loaded = true
 	return true
 
 
-func _read() -> Dictionary:
-	if not FileAccess.file_exists(PATH):
+# The Route scene asks once: true means resume the loaded run.
+func take_loaded() -> bool:
+	var loaded: bool = _loaded
+	_loaded = false
+	return loaded
+
+
+# Quit run (Pause menu): the run is gone, meta stays.
+func clear_run() -> void:
+	_write({})
+
+
+func best_day() -> int:
+	var best: Variant = _meta.get("best_day", 0)
+	return int(best) if typeof(best) in [TYPE_INT, TYPE_FLOAT] else 0
+
+
+func get_setting(key: String, fallback: Variant) -> Variant:
+	var settings: Variant = _meta.get("settings")
+	if typeof(settings) != TYPE_DICTIONARY:
+		return fallback
+	return (settings as Dictionary).get(key, fallback)
+
+
+# Connected before any scene, so new_best and best_day() are ready when a screen hears run_ended.
+func _on_run_ended(_reason: String) -> void:
+	new_best = GameState.day > best_day()
+	_meta["best_day"] = maxi(best_day(), GameState.day)
+	clear_run()
+
+
+func _on_settings_changed(key: String, value: Variant) -> void:
+	var settings: Variant = _meta.get("settings")
+	if typeof(settings) != TYPE_DICTIONARY:
+		settings = {}
+	(settings as Dictionary)[key] = value
+	_meta["settings"] = settings
+	_write(_section("run"))
+
+
+func _write(run: Dictionary) -> void:
+	var data: Dictionary = {"meta": _meta}
+	if not run.is_empty():
+		data["run"] = run
+	var tmp: String = path + ".tmp"
+	var f: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(data))
+	f.close()
+	# Write to temp, then rename, so a killed app never leaves half a file.
+	DirAccess.rename_absolute(tmp, path)
+
+
+func _section(key: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
 		return {}
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(PATH))
-	if typeof(parsed) != TYPE_DICTIONARY:
+	var json: JSON = JSON.new()  # not JSON.parse_string: that logs an ERROR on a broken file
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or typeof(json.data) != TYPE_DICTIONARY:
 		return {}
-	var run: Variant = (parsed as Dictionary).get("run")
-	return run as Dictionary if typeof(run) == TYPE_DICTIONARY else {}
+	var part: Variant = (json.data as Dictionary).get(key)
+	return part as Dictionary if typeof(part) == TYPE_DICTIONARY else {}

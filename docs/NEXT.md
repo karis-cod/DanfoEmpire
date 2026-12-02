@@ -156,7 +156,7 @@ Agreed to do together later, not now.
 ---
 
 ## 6. Still on the original plan (TASKS.md days 4 to 7)
-- **Save and load** (Day 4): save at each stop, after each card, end of day; Continue on the main menu; survive empty or corrupted save and a killed app.
+- ~~**Save and load**~~ (DONE 2 Dec): resumes at the exact stop, card or evening; Continue / New run on the main menu; damaged saves fall back safely (unit-tested). Still to check on the phone: kill the app mid-stop and mid-card, then Continue.
 - **Pause menu and Android Back** (screen 10): Resume, Settings, Quit run with "Quit run?" confirm. Right now Back may close the app.
 - **Run end screen** (screen 7): replace the placeholder overlay; reasons, score, new best, Play again.
 - **Settings** (screen 8): sound on/off (`AudioBus.muted` already exists), music on/off, high-contrast.

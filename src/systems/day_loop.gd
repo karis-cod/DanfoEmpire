@@ -7,10 +7,8 @@ extends RefCounted
 # Ledger line ids in the order the Evening screen lists them.
 const LEDGER_LINES: Array[String] = ["fares", "change_lost", "fuel", "cards"]
 
+# Day progress (stop, cards planned, ledger) lives in GameState so a save can resume it.
 var _stop_count: int = 0
-var _next_stop: int = 0
-var _card_after: Array[int] = []  # stop indexes followed by an event card today
-var _ledger: Dictionary = {}      # line id -> naira, + earned, − spent
 var _fare: int = 0
 var _cash_at_arrival: int = 0
 
@@ -42,7 +40,9 @@ func choose_route(route_id: String) -> void:
 	var route: Dictionary = Data.find("routes", "routes", route_id)
 	GameState.route_id = route_id
 	_stop_count = (route["stops"] as Array).size()
-	_ledger = {}
+	GameState.ledger = {}
+	GameState.day_start = {"cash": GameState.cash, "goodwill": GameState.goodwill,
+		"bus": GameState.bus, "park": GameState.park}
 	_plan_cards()
 	EventBus.day_started.emit(GameState.day, route_id)
 	GameState.apply({"cash": -int(route["fuel"])})
@@ -51,14 +51,41 @@ func choose_route(route_id: String) -> void:
 	if horn != 0:
 		GameState.apply({"goodwill": horn})
 	if GameState.ended_reason == "":
-		EventBus.stop_started.emit(0, _stop_count)
+		_start_stop(0)
 
 
 func next_day() -> void:
 	if GameState.ended_reason != "":
 		return
 	GameState.day += 1
+	GameState.phase = "morning"
 	_offer_routes()
+
+
+# Continue: picks the run up where the save left it (SaveStore loaded GameState first).
+# Restarts the saved stop or shows the evening again. Returns the phase, so the Route
+# scene can show the Morning or have Events show the saved card.
+func resume() -> String:
+	var mid_day: bool = GameState.phase in ["route", "card"]
+	if mid_day and Data.has("routes", "routes", GameState.route_id):
+		_stop_count = (Data.find("routes", "routes", GameState.route_id)["stops"] as Array).size()
+	if mid_day and (_stop_count == 0 or GameState.stop < 0 or GameState.stop >= _stop_count):
+		GameState.phase = "morning"  # damaged save: replay the day from the Morning
+	if GameState.phase == "card" and not Data.has("events", "cards", GameState.card_id):
+		GameState.phase = "route"
+	if GameState.phase in ["route", "card"]:
+		EventBus.day_started.emit(GameState.day, GameState.route_id)
+	if GameState.phase == "route":
+		_start_stop(GameState.stop)
+	elif GameState.phase == "evening":
+		EventBus.day_ended.emit(_make_ledger())
+	return GameState.phase
+
+
+func _start_stop(stop_index: int) -> void:
+	GameState.phase = "route"
+	GameState.stop = stop_index
+	EventBus.stop_started.emit(stop_index, _stop_count)
 
 
 # A different set of routes each morning (routes_per_day of them), so no two days match.
@@ -75,9 +102,9 @@ func _offer_routes() -> void:
 func _plan_cards() -> void:
 	var per_day: Array = Data.game()["cards_per_day"] as Array
 	var gaps: Array = range(_stop_count - 1)
-	_card_after = []
+	GameState.card_after = []
 	for i: int in mini(Rng.int_range(int(per_day[0]), int(per_day[1])), gaps.size()):
-		_card_after.append(int(gaps.pop_at(Rng.int_range(0, gaps.size() - 1))))
+		GameState.card_after.append(int(gaps.pop_at(Rng.int_range(0, gaps.size() - 1))))
 
 
 func _on_stop_cleared(stop_index: int) -> void:
@@ -86,18 +113,20 @@ func _on_stop_cleared(stop_index: int) -> void:
 	if GameState.ended_reason != "":
 		return
 	if stop_index + 1 >= _stop_count:
+		GameState.phase = "evening"
 		EventBus.day_ended.emit(_make_ledger())
-	elif stop_index in _card_after:
-		_next_stop = stop_index + 1
+	elif stop_index in GameState.card_after:
+		GameState.phase = "card"
+		GameState.stop = stop_index + 1
 		EventBus.event_card_requested.emit()
 	else:
-		EventBus.stop_started.emit(stop_index + 1, _stop_count)
+		_start_stop(stop_index + 1)
 
 
 func _on_event_choice_made(_card_id: String, _choice_index: int, effects: Dictionary) -> void:
 	_add("cards", int(effects.get("cash", 0)))
 	if GameState.ended_reason == "":
-		EventBus.stop_started.emit(_next_stop, _stop_count)
+		_start_stop(GameState.stop)
 
 
 func _on_passenger_arrived(p: Dictionary) -> void:
@@ -115,7 +144,7 @@ func _on_passenger_served(result: String) -> void:
 
 
 func _add(line: String, amount: int) -> void:
-	_ledger[line] = int(_ledger.get(line, 0)) + amount
+	GameState.ledger[line] = int(GameState.ledger.get(line, 0)) + amount
 
 
 # {"earned": int, "spent": int, "lines": [{"id": "fares", "amount": int}, ...]}
@@ -125,7 +154,7 @@ func _make_ledger() -> Dictionary:
 	var spent: int = 0
 	var lines: Array = []
 	for id: String in LEDGER_LINES:
-		var amount: int = int(_ledger.get(id, 0))
+		var amount: int = int(GameState.ledger.get(id, 0))
 		if amount == 0:
 			continue
 		lines.append({"id": id, "amount": amount})
