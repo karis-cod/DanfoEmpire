@@ -20,8 +20,16 @@ Every external asset, library and tool used in Danfo Empire, with its licence. A
 
 ## Audio
 
+All in `assets/audio/`, renamed to the name the game uses (original file name in brackets).
+
 | Asset | Author | Licence | Link |
 |---|---|---|---|
+| tap.ogg (click_002), error.ogg (error_006), choose.ogg (confirmation_002), arrive.ogg (drop_002), walkoff.ogg (minimize_003), danger.ogg (bong_001) from Interface Sounds 1.0 | Kenney | CC0 | https://opengameart.org/content/interface-sounds |
+| coin.ogg (chips-collide-1), cash.ogg (chips-handle-3), card.ogg (card-slide-1), swish.ogg (card-shove-1) from Casino Audio 1.1 | Kenney | CC0 | https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips |
+| day_end.ogg (jingles_STEEL00), run_end.ogg (jingles_SAX07) from 85 Short Music Jingles | Kenney | CC0 | https://opengameart.org/content/85-short-music-jingles |
+| music.ogg (island_0.ogg, "Feel Good Island") | HaelDB | CC0 (dual CC0 / OGA-BY 3.0; we use CC0) | https://opengameart.org/content/feel-good-island |
+| traffic.ogg (gatve Varniu_2.ogg, "High traffic road sounds") | IgnasD | CC0 | https://opengameart.org/content/high-traffic-road-sounds |
+| crowd.ogg (crowd_shouting.ogg, "Crowd Shouting/Speaking Ambience") | StarNinjas | CC0 | https://opengameart.org/content/crowd-shoutingspeaking-ambience |
 
 ## Fonts
 
