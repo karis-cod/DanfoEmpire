@@ -51,6 +51,13 @@ func _ready() -> void:
 	var play: Button = _button("New run" if saved else "Play", 0.8 if saved else 0.78,
 		56 if saved else 72, 150 if saved else 190)
 	play.pressed.connect(_go.bind(play, false))
+	# Secondary: the full guide to every mechanic, under the main button.
+	var guide: GuideScreen = GuideScreen.new()
+	var how: Button = _button("How to play", 0.905, 44, 126)
+	how.flat = true
+	how.add_theme_color_override("font_color", MUTED)
+	how.pressed.connect(guide.open)
+	add_child(guide)
 
 
 func _button(text: String, top: float, font: int, height: int) -> Button:

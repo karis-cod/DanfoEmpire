@@ -1,0 +1,36 @@
+{
+  "_note": "First-time tips (shown once each, the first time the thing happens; SaveStore remembers) and the How to play guide pages. {days}, {debt_limit}, {strikes}, {danger}, {shop_day}, {roadside} are filled from game.json. Lines are also in docs/COPY.md.",
+  "tips": [
+    { "id": "crew", "title": "Your crew", "text": "Pick a bus and a driver for the whole week. Each one changes how the week plays: read the line under it." },
+    { "id": "morning", "title": "Morning", "text": "Drag the fuel slider to fill your tank, then tap a route. Every stop burns fuel. Run dry and roadside fuel costs {roadside} times as much." },
+    { "id": "shop", "title": "The shop is open", "text": "Upgrades have 3 levels, and each adds a special green choice to one event card. Paint jobs change who rides with you." },
+    { "id": "fare_call", "title": "Call your fare", "text": "People are waiting. A high fare earns more per rider, but fewer board and they lose patience fast. Cheap fills the bus and people like you." },
+    { "id": "squeeze", "title": "More people than seats", "text": "Squeeze them in for extra cash. But the bus wears, and officers notice overloaded buses." },
+    { "id": "change", "title": "Give change", "text": "They paid more than the fare. Tap notes until you reach the amount shown. Tap a given note to take it back. Give too much and you lose it; too slow and they walk off." },
+    { "id": "exact", "title": "Exact fare", "text": "This one paid the exact fare. Tap Collect." },
+    { "id": "student", "title": "Student discount", "text": "Grant it and people like you more. Refuse it and you keep the cash." },
+    { "id": "fake", "title": "Fake note!", "text": "That note looks faded. Reject it, or take it and lose the change you give." },
+    { "id": "card", "title": "Something happened", "text": "Pick a choice. Every choice costs something, and some come back later in the week." },
+    { "id": "upgrade_option", "title": "Your upgrade helps", "text": "Green choices come from your upgrades. Higher levels make them go better." },
+    { "id": "evening", "title": "End of the day", "text": "The bus owner took his daily money. Below the profit: what you earned and spent, and how your meters moved. Tap Details for every line." },
+    { "id": "strike", "title": "The owner is angry", "text": "You could not pay the owner tonight. Miss {strikes} days and he takes his bus back. Earn more tomorrow, or spend less on fuel." },
+    { "id": "danger", "title": "A meter is in danger", "text": "A meter is at {danger} or below and turns red. At 0 the run ends. Park also ends the run at 100: the union takes your bus." },
+    { "id": "roadside", "title": "Out of fuel", "text": "Your tank ran dry, so you paid roadside prices. Fill up more in the morning." }
+  ],
+  "guide": [
+    { "title": "The goal", "text": "Run a Lagos danfo for {days} days without going broke, losing your passengers, losing your bus, or falling out with the park. Each day: Morning, Route, Evening." },
+    { "title": "The four meters", "text": "Cash: your money. It can go negative, but past −₦{debt_limit} at the end of a day the run is over.\nGoodwill: how much people like you. At 0 nobody enters your bus.\nBus: the condition of your bus. At 0 it breaks down for good.\nPark: your standing with the motor park. At 0 you are locked out; at 100 the union takes your bus." },
+    { "title": "Meter levels", "text": "Meters change how the game plays. Above 70 a meter helps you (more riders, faster trips, loaded first). Below 30 it hurts you (fewer riders, more breakdowns, more touts). The screen says which level is on and what it does. At {danger} or below a meter turns red." },
+    { "title": "Morning", "text": "See today's fuel price. Drag the slider to fill your tank: it starts at enough for the longest route today. Each route says how much fuel it needs. Tap a route to start. From Day {shop_day}, the Shop button opens the shop." },
+    { "title": "Calling the fare", "text": "At every stop a crowd is waiting. Call your fare: Cheap, Normal or High. Each button shows the fare and how many will board. High earns more per rider, but fewer board and they are impatient. Cheap fills the bus and raises Goodwill. Rain and busy stops change what people accept." },
+    { "title": "Seats", "text": "Your bus has a set number of seats. Riders get off at their stop and free a seat. When more people wait than you have seats, you can squeeze extra riders in: more cash, but the bus wears and officer cards come more often that day." },
+    { "title": "Giving change", "text": "Each rider pays. If they paid exact, tap Collect. If not, tap notes until you reach \"Give ₦X\". Tap a note you gave to take it back. Too much change is lost money. If their patience bar runs out they walk off and Goodwill drops." },
+    { "title": "Passengers", "text": "Regular: nothing special.\nStudent: asks for a discount. Grant (Goodwill up, less cash) or Refuse.\nElder: more patient, but Goodwill swings more.\nBig-note payer: pays with a big note, harder change.\nFake-note payer: the note looks faded. Reject it." },
+    { "title": "Fuel", "text": "Every drive between stops burns fuel from your 100-unit tank. If the tank is empty on the road you buy roadside fuel at {roadside} times the price. Fuel prices change every day." },
+    { "title": "The owner", "text": "You drive another man's bus. Every evening the owner takes his delivery: a fixed amount that depends on the bus. If you cannot pay, that is a strike. {strikes} strikes and he takes his bus back." },
+    { "title": "Event cards", "text": "Between stops, things happen: rain, touts, officers, breakdowns. Pick a choice. Every choice costs something. Some choices change what happens later in the week. Bribes never pay off for free." },
+    { "title": "Shop and paint", "text": "From Day {shop_day}, buy upgrades in the morning. Each has 3 levels and adds a special green choice to one event card. The spare tyre is carried and used on the flat-tyre card. Paint jobs change who rides with you." },
+    { "title": "Crew and reputation", "text": "Before Day 1, pick a bus and a driver for the week. Each one changes seats, speed, wear, patience or luck. Every run earns reputation: more for each day you last, and a bonus for finishing the week. Spend it to unlock new buses and drivers." },
+    { "title": "How a run ends", "text": "Week complete: you survived all {days} days.\nBroke: debt past ₦{debt_limit}.\nOwner took his bus: {strikes} missed deliveries.\nNobody enters your bus: Goodwill 0.\nBus breaks down for good: Bus 0.\nLocked out of the park: Park 0.\nThe union takes over: Park 100." }
+  ]
+}

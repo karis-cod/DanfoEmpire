@@ -63,6 +63,11 @@ Decision: 24 base cards and 26 karma follow-ups in `data/events.json`. Each opti
 Why: Playtest feedback: more cards, outcomes that are not fixed, decisions that come back ("karma"), no repeats, notes too low, hard to see what passengers ask for.
 Agreed by: Hero. Card numbers are placeholders until the balance sim.
 
+## 2026-12-02: Tutorial = first-time tips + How to play guide
+Decision: Two parts. (1) First-time tips: a short bubble the first time each thing happens (crew, morning, shop, fare call, squeeze, change, exact, student, fake, card, upgrade choice, evening, owner strike, meter danger, empty tank); the game waits until "Got it"; seen tips are saved in meta. (2) A "How to play" guide on the main menu with one section per mechanic and meter, and "Show first-time tips again". Text in `data/tips.json`, numbers filled from `game.json`.
+Why: The player asked for a full tutorial of every mechanic; the PRD says no tutorial wall, so the tips teach while playing and the guide is optional. Chosen by Hero ("Both").
+Agreed by: Hero. Karris: the pause menu can open the guide too (`GuideScreen.new()`, `open()`).
+
 ## 2026-12-02: Run the bus, not just give change
 Decision: Each stop the conductor calls the fare (Cheap −25% / Normal / High +40%, `game.json` `fare_calls`): higher fares mean fewer of the waiting crowd board and they are less patient; Cheap fills the bus and gives Goodwill. Seats are limited per bus (`crew.json` `seats`); riders get off at their stop, and extra riders can be squeezed in (Bus wear, officer cards likelier today). About 40% of riders pay exact: one tap on Collect. Fuel is a tank of 100 units, filled each morning to any level with a slider at a daily price; an empty tank on the road means roadside fuel at twice the price. Every evening the bus owner takes his delivery (`crew.json` `delivery`); three missed deliveries and he takes the bus back (new run end `owner_took_bus`).
 Why: Playtest: the game felt like "fare minus change" subtraction, not managing a bus. The player chose all four (fare call, loading, owner's delivery, fuel tank), kept change-giving but faster, the fare called at every stop, and 3 strikes for the owner.

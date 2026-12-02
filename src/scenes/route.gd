@@ -68,6 +68,7 @@ var _call: Control           # at a stop: crowd, seats and the Cheap / Normal / 
 var _call_box: VBoxContainer
 var _squeeze: bool = false
 var _collect: Button
+var _tips: Tips
 
 
 func _ready() -> void:
@@ -93,7 +94,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _card.visible:
+	if _card.visible or _tips.visible:
 		return  # the next passenger waits until the card is closed
 	_pax.tick(delta)
 	if not _pax.current.is_empty():
@@ -110,6 +111,7 @@ func _new_run() -> void:
 			_loop.choose_route(arg.trim_prefix("--route="))
 			return
 	_crew.open()
+	_tips.show_tip("crew")
 
 
 func _on_crew_chosen(bus_type: String, driver: String) -> void:
@@ -150,6 +152,9 @@ func _on_stop_arrived(crowd: int, seats_free: int) -> void:
 	_squeeze = false
 	_fill_call(crowd, seats_free)
 	_call.visible = true
+	_tips.show_tip("fare_call")
+	if int(_pax.preview("cheap")["extra"]) > 0:
+		_tips.show_tip("squeeze")
 
 
 func _fill_call(crowd: int, seats_free: int) -> void:
@@ -251,6 +256,8 @@ func _on_passenger_arrived(p: Dictionary) -> void:
 	_refuse.visible = asks
 	_reject.visible = fake  # the tell: a faded note, and only then a Reject button
 	_choice_row.visible = asks or fake or exact
+	if not bool(p["decided"]):
+		_tips.show_tip("exact" if exact else "fake" if fake else "student" if asks else "change")
 	_ask.text = "Wants ₦%d off" % int(p["discount"]) if asks else "Faded note!" if fake else "Exact fare!"
 	_grant.text = "Grant"
 	_msg.text = ("Tap Collect" if exact else "Tap notes to give change") if GameState.day == 1 else ""
@@ -392,6 +399,27 @@ func _build_ui() -> void:
 	_crew.start_pressed.connect(_on_crew_chosen)
 	add_child(_crew)
 	_build_overlay()
+	_tips = Tips.new()
+	# Desktop screenshots (--route=) skip the tips.
+	_tips.enabled = not " ".join(OS.get_cmdline_user_args()).contains("--route=")
+	add_child(_tips)
+	_morning.visibility_changed.connect(func() -> void:
+		if _morning.visible:
+			_tips.show_tip("morning")
+			if GameState.day >= int(Data.game()["shop_from_day"]):
+				_tips.show_tip("shop"))
+	EventBus.event_card_shown.connect(func(_id: String) -> void:
+		_tips.show_tip("card")
+		for i: int in _events.visible_choices():
+			if str(((_events.current["choices"] as Array)[i] as Dictionary).get("needs_upgrade", "")) != "":
+				_tips.show_tip("upgrade_option"))
+	EventBus.day_ended.connect(func(_ledger: Dictionary) -> void:
+		if GameState.ended_reason == "":
+			_tips.show_tip("evening")
+			if not GameState.delivery_paid:
+				_tips.show_tip("strike"))
+	EventBus.meter_in_danger.connect(func(_m: String) -> void: _tips.show_tip("danger"))
+	EventBus.fuel_ran_out.connect(func(_cost: int) -> void: _tips.show_tip("roadside"))
 
 
 func _build_passenger_area() -> void:

@@ -163,7 +163,7 @@ Agreed to do together later, not now.
 - **Settings** (screen 8): sound on/off (`AudioBus.muted` already exists), music on/off, high-contrast.
 - ~~**Unlocks and reputation**~~ (DONE 2 Dec as the "Your crew" screen: buses and drivers unlock with reputation). Could also lock routes later.
 - ~~**Gameplay overhaul**~~ (DONE 2 Dec): fare call each stop, seats and squeezing, exact payers, fuel tank, owner's delivery with 3 strikes. Needs the balance sim and a phone test.
-- **Tutorial** (after the overhaul): a full how-to-play covering every mechanic and meter.
+- ~~**Tutorial**~~ (DONE 2 Dec): first-time tips during play + How to play guide on the main menu.
 - **Daily route with share text** (Should): seeded run, same for everyone on a date (`Rng.daily_seed` exists).
 - **Balance simulator** (Day 5): `tools/balance_sim.gd`, 1,000 runs per bot. Every price and card number is a placeholder until then.
 - **Before the final APK**: remove the `MCPGameBridge` autoload; release keystore via `GODOT_ANDROID_KEYSTORE_RELEASE_*`; README, demo video, licence file.

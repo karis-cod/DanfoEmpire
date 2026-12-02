@@ -69,6 +69,7 @@ func _run() -> void:
 	check_meter_levels()
 	check_crew()
 	check_management()
+	check_tips()
 
 
 # Placeholder change.gd examples; Karris replaces these with docs/RULES.md examples.
@@ -607,6 +608,24 @@ func check_management() -> void:
 	expect_equal(GameState.ended_reason, "owner_took_bus", "third missed delivery: the owner takes his bus")
 	meters = null
 	GameState.reset()
+
+
+# Tips and the guide: every tip the game asks for exists, no {placeholder} is left
+# unfilled, and a seen tip stays seen until "Show tips again".
+func check_tips() -> void:
+	var ids: Array[String] = ["crew", "morning", "shop", "fare_call", "squeeze", "change", "exact", "student",
+		"fake", "card", "upgrade_option", "evening", "strike", "danger", "roadside"]
+	for id: String in ids:
+		expect_equal(Data.has("tips", "tips", id), true, "tip exists: " + id)
+	var all: Array = (Data.load_file("tips")["tips"] as Array) + (Data.load_file("tips")["guide"] as Array)
+	for t: Dictionary in all:
+		expect_equal(Tips.fill(str(t["text"])).contains("{"), false, "placeholders filled: " + str(t["title"]))
+		expect_equal(Tips.fill(str(t["text"])).contains(".0 "), false, "whole numbers, not 7.0: " + str(t["title"]))
+	SaveStore.reset_tips()
+	expect_equal(SaveStore.tip_seen("crew"), false, "tips reset")
+	SaveStore.mark_tip("crew")
+	expect_equal(SaveStore.tip_seen("crew"), true, "a seen tip stays seen")
+	SaveStore.reset_tips()
 
 
 func check_rules_examples() -> void:

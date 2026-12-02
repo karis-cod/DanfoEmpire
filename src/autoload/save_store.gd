@@ -96,6 +96,26 @@ func unlock(id: String, cost: int) -> bool:
 	return true
 
 
+# First-time tips (data/tips.json): seen ones are kept in meta and never shown again.
+func tip_seen(id: String) -> bool:
+	var seen: Variant = _meta.get("tips_seen", [])
+	return typeof(seen) == TYPE_ARRAY and id in (seen as Array)
+
+
+func mark_tip(id: String) -> void:
+	if tip_seen(id):
+		return
+	var seen: Array = (_meta.get("tips_seen") as Array) if typeof(_meta.get("tips_seen")) == TYPE_ARRAY else []
+	seen.append(id)
+	_meta["tips_seen"] = seen
+	_write(_section("run"))
+
+
+func reset_tips() -> void:
+	_meta["tips_seen"] = []
+	_write(_section("run"))
+
+
 # Connected before any scene, so new_best, rep_earned and best_day() are ready when a
 # screen hears run_ended.
 func _on_run_ended(reason: String) -> void:

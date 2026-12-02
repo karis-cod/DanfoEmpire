@@ -26,7 +26,7 @@ Each layer only talks to the one next to it. Systems never call each other direc
 ## 3. Folder layout
 
 ```
-data/            events.json, passengers.json, routes.json, upgrades.json, meter_effects.json, crew.json, game.json
+data/            events.json, passengers.json, routes.json, upgrades.json, meter_effects.json, crew.json, tips.json, game.json
 src/autoload/    game_state.gd, event_bus.gd, save_store.gd, rng.gd, audio_bus.gd
 src/systems/     change.gd, meters.gd, day_loop.gd, passengers.gd, events.gd, shop.gd
 src/ui/          Karris: main_menu, morning, shop, evening, run_end, settings, unlocks, pause, hud, theme
@@ -94,6 +94,7 @@ UI rule: screens listen to signals to update, and call one system function per t
 | `passengers.gd` | `tick(delta: float)`: patience and the gap between passengers (added 1 Dec, Karris to confirm) | Route scene `_process`, tests, balance sim |
 | `events.gd` | `choose(choice_index: int)`, `can_afford(choice_index: int) -> bool`, `visible_choices() -> Array[int]` (hides upgrade choices you do not own) | Event card scene |
 | `shop.gd` | `buy(upgrade_id: String) -> bool` (next level), `can_buy(...)`, `next_price(...) -> int`, `paint(paint_id) -> bool`, `can_paint(...)` | Shop |
+| `SaveStore` | `tip_seen(id) -> bool`, `mark_tip(id)`, `reset_tips()` (first-time tips, `data/tips.json`) | Tips, How to play |
 | `SaveStore` | `reputation() -> int`, `is_unlocked(id, cost) -> bool`, `unlock(id, cost) -> bool`, `rep_earned` | Crew screen, Run end |
 | `SaveStore` | `has_run() -> bool`, `load_run() -> bool` (Continue) | Main menu |
 | `SaveStore` | `take_loaded() -> bool`: true once after Continue, so the scene resumes | Route scene |

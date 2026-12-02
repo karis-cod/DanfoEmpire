@@ -343,6 +343,10 @@ Each choice rolls one of 3 results. Follow-ups (karma) come once a run after a c
 - Choice "Carry the whole class": Full bus, full noise, full pocket. / They passed! A celebration ride. / Too many. Something cracks.
 - Choice "Only the ones who can pay": Some feel cheated. / Most can pay today. / They call you a fake friend.
 
+## Tutorial: first-time tips and How to play
+- All tip and guide text is in `data/tips.json` (15 tips, 14 guide sections); edit it there.
+- Tip button: "Got it". Main menu: "How to play". Guide: title "How to play", "Show first-time tips again" / "Tips will show again", "Back".
+
 ## Running the bus (fare call, seats, fuel, owner)
 - Fare call: "Call your fare"; "N waiting · N seats free · Fuel N"; buttons "Cheap ₦200 · 7 board", "Normal ₦300 · 4 board", "High ₦450 · 2 board"
 - Day 1 and 2 hint: "High fare: more per rider, fewer board. Cheap: full bus, Goodwill up."
