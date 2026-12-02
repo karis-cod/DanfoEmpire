@@ -3,6 +3,8 @@
 class_name Morning
 extends Control
 
+signal shop_pressed
+
 const CREAM: Color = Color("#F6ECD9")
 const INK: Color = Color("#16130F")
 const MUTED: Color = Color("#7A6A58")
@@ -42,13 +44,33 @@ func show_day() -> void:
 	var note: String = _status()
 	if note != "":
 		_box.add_child(_label(note, 44, BAD))
+	if GameState.day >= int(Data.game()["shop_from_day"]):
+		# Secondary action: smaller and paper-coloured, above the route buttons.
+		var shop: Button = Button.new()
+		shop.text = "Shop"
+		shop.custom_minimum_size = Vector2(420, 130)
+		shop.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		shop.add_theme_font_size_override("font_size", 44)
+		var sb: StyleBoxFlat = StyleBoxFlat.new()
+		sb.bg_color = Color("#FFFAF0")
+		sb.border_color = INK
+		sb.set_border_width_all(4)
+		sb.set_corner_radius_all(24)
+		for state: String in ["normal", "hover"]:
+			shop.add_theme_stylebox_override(state, sb)
+		shop.pressed.connect(func() -> void:
+			visible = false
+			shop_pressed.emit())
+		_box.add_child(shop)
 	var spacer: Control = Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_box.add_child(spacer)
-	for r: Dictionary in Data.load_file("routes").get("routes", []):
+	for id: String in GameState.routes_today:
+		var r: Dictionary = Data.find("routes", "routes", id)
 		var b: Button = Button.new()
 		b.text = "%s\n%s" % [r["name"], r["hint"]]
 		b.add_theme_font_size_override("font_size", 48)
+		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.custom_minimum_size = Vector2(0, 190)
 		b.pressed.connect(_pick.bind(str(r["id"])))
 		_box.add_child(b)

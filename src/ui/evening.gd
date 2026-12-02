@@ -11,6 +11,7 @@ const GOOD: Color = Color("#7BD99B")  # Good #1F7A45 lightened for the dark back
 const BAD: Color = Color("#FF8A80")   # Bad #B3261E lightened for the dark background
 const METERS: Array[String] = ["goodwill", "bus", "park"]
 const METER_NAMES: Dictionary = {"goodwill": "Goodwill", "bus": "Bus", "park": "Park"}
+const LEDGER_NAMES: Dictionary = {"fares": "Fares", "change_lost": "Wrong change", "fuel": "Fuel", "cards": "Event cards"}
 
 var loop: DayLoop
 var _start: Dictionary = {}
@@ -50,9 +51,13 @@ func _on_day_ended(ledger: Dictionary) -> void:
 		c.queue_free()
 	var profit: int = int(ledger["earned"]) - int(ledger["spent"])
 	_box.add_child(_label("Day %d done" % GameState.day, 64, SAND))
-	_box.add_child(_label("%s₦%d %s today" % ["+" if profit >= 0 else "−", absi(profit),
-		"profit" if profit >= 0 else "loss"], 96, GOOD if profit >= 0 else BAD))
-	_box.add_child(_label("Earned ₦%d · Spent ₦%d" % [int(ledger["earned"]), int(ledger["spent"])], 44, SAND))
+	var headline: Label = _label("%s₦%d %s today" % ["+" if profit >= 0 else "−", absi(profit),
+		"profit" if profit >= 0 else "loss"], 96, GOOD if profit >= 0 else BAD)
+	_box.add_child(headline)
+	var wait: Tween = headline.create_tween()  # punch once it has a size
+	wait.tween_interval(0.05)
+	wait.tween_callback(func() -> void: Juice.punch(headline, 1.3))
+	_add_ledger(ledger)
 	for m: String in METERS:
 		var change: int = int(GameState.get(m)) - int(_start.get(m, GameState.get(m)))
 		var text: String = "%s  %s" % [METER_NAMES[m], _signed(change)]
@@ -68,6 +73,26 @@ func _on_day_ended(ledger: Dictionary) -> void:
 	next.pressed.connect(_on_next)
 	_box.add_child(next)
 	visible = true
+
+
+# "Earned · Spent" line; tapping it shows one line per source (fares, fuel, ...).
+func _add_ledger(ledger: Dictionary) -> void:
+	var toggle: Button = Button.new()
+	toggle.flat = true
+	toggle.text = "Earned ₦%d · Spent ₦%d · Details" % [int(ledger["earned"]), int(ledger["spent"])]
+	toggle.custom_minimum_size = Vector2(0, 126)
+	toggle.add_theme_font_size_override("font_size", 44)
+	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		toggle.add_theme_color_override(state, SAND)
+	_box.add_child(toggle)
+	var details: VBoxContainer = VBoxContainer.new()
+	details.visible = false
+	_box.add_child(details)
+	for line: Dictionary in ledger["lines"]:
+		var v: int = int(line["amount"])
+		details.add_child(_label("%s  %s₦%d" % [LEDGER_NAMES.get(line["id"], line["id"]),
+			"▲ +" if v > 0 else "▼ −", absi(v)], 40, GOOD if v > 0 else BAD))
+	toggle.pressed.connect(func() -> void: details.visible = not details.visible)
 
 
 func _warnings() -> Array[String]:
