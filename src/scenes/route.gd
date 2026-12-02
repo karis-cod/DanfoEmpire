@@ -30,6 +30,8 @@ var _loop: DayLoop = DayLoop.new()
 var _meters: Meters = Meters.new()
 var _pax: Passengers = Passengers.new()
 var _change: Change = Change.new()
+var _events: Events = Events.new()
+var _shop: Shop = Shop.new()
 var _notes: Array[int] = []
 var _last_cash_delta: int = 0
 
@@ -44,13 +46,20 @@ var _due: Label
 var _given: HBoxContainer
 var _msg: Label
 var _choice_row: HBoxContainer
+var _ask: Label
 var _grant: Button
 var _refuse: Button
 var _reject: Button
 var _note_buttons: Array[Button] = []
 var _morning: Morning
 var _evening: Evening
+var _card: EventCard
+var _shop_screen: ShopScreen
 var _overlay: ColorRect
+var _travel: Control
+var _travel_text: Label
+var _travel_bus: BusArt
+var _travel_tween: Tween
 var _overlay_box: VBoxContainer
 
 
@@ -69,6 +78,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _card.visible:
+		return  # the next passenger waits until the card is closed
 	_pax.tick(delta)
 	if not _pax.current.is_empty():
 		_patience.value = _pax.patience_left / float(_pax.current["patience"]) * _patience.max_value
@@ -92,25 +103,49 @@ func _on_cash_changed(old_value: int, new_value: int) -> void:
 func _on_stop_started(stop_index: int, stop_count: int) -> void:
 	var stops: Array = Data.find("routes", "routes", GameState.route_id)["stops"] as Array
 	_stop.text = "Stop %d of %d · %s" % [stop_index + 1, stop_count, stops[stop_index]]
+	_show_travel("On the way to %s…" % stops[stop_index])
 
+
+# Loading state between stops: the bus drives across while Passengers counts the trip.
+func _show_travel(text: String) -> void:
+	_travel_text.text = text
+	_travel.visible = true
+	# Loops until a passenger arrives: the trip can last longer than one pass when an
+	# event card pauses it, and the bus must never be gone while the text still shows.
+	if _travel_tween != null:
+		_travel_tween.kill()
+	var width: float = _travel_bus.get_combined_minimum_size().x
+	_travel_tween = _travel_bus.create_tween().set_loops()
+	_travel_tween.tween_property(_travel_bus, "position:x", size.x, float(Data.game()["travel_seconds"])) 		.from(-width)
 
 func _on_passenger_arrived(p: Dictionary) -> void:
+	_travel.visible = false
+	if _travel_tween != null:
+		_travel_tween.kill()
 	var fake: bool = bool(p["fake"])
 	_bubble.text = str(p["line"])
 	_figure.color = TYPE_COLOURS.get(str(p["type"]), MUTED) as Color
 	_type.text = str(p["name"])
 	_waiting.text = "+%d waiting" % _pax.waiting() if _pax.waiting() > 0 else ""
-	# The tell: a fake note is printed "faded" and the Reject button appears.
-	_paid.text = "Paid ₦%d%s · Fare ₦%d" % [int(p["paid"]), " (faded note)" if fake else "", int(p["fare"])]
+	_paid.text = "Paid ₦%d · Fare ₦%d" % [int(p["paid"]), int(p["fare"])]
+	# Their request sits right under the price, with its buttons on the same row.
 	var asks: bool = int(p["discount"]) > 0 and not bool(p["decided"])
 	_grant.visible = asks
 	_refuse.visible = asks
-	_reject.visible = fake
+	_reject.visible = fake  # the tell: a faded note, and only then a Reject button
 	_choice_row.visible = asks or fake
-	_grant.text = "Grant −₦%d" % int(p["discount"])
+	_ask.text = "Wants ₦%d off" % int(p["discount"]) if asks else "Faded note!"
+	_grant.text = "Grant"
 	_msg.text = "Tap notes to give change" if GameState.day == 1 else ""
 	_msg.add_theme_color_override("font_color", SAND)
 	_set_taps_enabled(true)
+	if not bool(p["decided"]):  # a new passenger, not the re-announce after a discount
+		_figure.pivot_offset = Vector2(_figure.size.x / 2, _figure.size.y)
+		_figure.scale = Vector2(0.4, 0.4)
+		_figure.modulate.a = 1.0
+		(_figure.get_parent() as Container).queue_sort()  # back to its place after walking off
+		_figure.create_tween().tween_property(_figure, "scale", Vector2.ONE, 0.3) 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		Juice.punch(_bubble.get_parent() as Control, 1.1)
 
 
 func _on_change_updated(given: Array[int], due: int) -> void:
@@ -121,6 +156,7 @@ func _on_change_updated(given: Array[int], due: int) -> void:
 	for v: int in given:
 		var b: Button = Button.new()
 		b.text = "₦%d" % v
+		b.set_meta("sound", "swish")
 		_style_button(b, DARK.lightened(0.2), 44, 130)
 		b.pressed.connect(_change.remove_note.bind(v))
 		_given.add_child(b)
@@ -128,13 +164,14 @@ func _on_change_updated(given: Array[int], due: int) -> void:
 
 func _on_served(result: String) -> void:
 	_set_taps_enabled(false)
+	_leave(result == "exact")
 	match result:
 		"exact":
 			_say("Exact change! ▲ +₦%d" % _last_cash_delta, GOOD)
 		"overpaid":
-			_say("Too much change! ▼ −₦%d" % (_change.total() - _change.due), BAD)
+			_say("Too much change! ▼ −₦%d" % _change.lost, BAD)
 		"accepted_fake":
-			_say("Fake note! ▼ −₦%d" % absi(_last_cash_delta), BAD)
+			_say("Fake note! ▼ −₦%d" % _change.lost, BAD)
 		"rejected_fake":
 			_say("Fake note rejected. They leave.", SAND)
 
@@ -142,13 +179,24 @@ func _on_served(result: String) -> void:
 func _on_left(_id: String) -> void:
 	_set_taps_enabled(false)
 	_say("They walked off! ▼ Goodwill", BAD)
+	_leave(false)
+
+
+# Served: hop into the bus (up). Walked off or turned away: slide off to the side.
+func _leave(boarded: bool) -> void:
+	var t: Tween = _figure.create_tween().set_parallel()
+	if boarded:
+		t.tween_property(_figure, "scale", Vector2(0.2, 0.2), 0.35).set_ease(Tween.EASE_IN)
+	else:
+		t.tween_property(_figure, "position:x", _figure.position.x + 400.0, 0.4).set_ease(Tween.EASE_IN)
+	t.tween_property(_figure, "modulate:a", 0.0, 0.4)
 
 
 # PLACEHOLDER Run end.
 func _on_run_ended(reason: String) -> void:
 	_set_taps_enabled(false)
-	_morning.visible = false
-	_evening.visible = false
+	for screen: Control in [_morning, _evening, _card, _shop_screen, _travel]:
+		screen.visible = false
 	_show_overlay("Run over" if reason != "week_complete" else "Week complete",
 		"%s\nReached day %d with ₦%d" % [END_TEXT.get(reason, reason), GameState.day, GameState.cash],
 		[["Play again", _new_run]])
@@ -157,6 +205,7 @@ func _on_run_ended(reason: String) -> void:
 func _say(text: String, color: Color) -> void:
 	_msg.text = text
 	_msg.add_theme_color_override("font_color", color)
+	Juice.punch(_msg, 1.15)
 
 
 func _set_taps_enabled(on: bool) -> void:
@@ -201,13 +250,24 @@ func _build_ui() -> void:
 	add_child(hud)
 	_build_passenger_area()
 	_build_sheet()
+	_build_travel()
 	_morning = Morning.new()
 	_morning.loop = _loop
 	add_child(_morning)
 	_evening = Evening.new()
 	_evening.loop = _loop
-	_evening.next_pressed.connect(func() -> void: _morning.show_day())
+	_evening.next_pressed.connect(func() -> void:
+		hud.refresh()  # next_day() has no signal; show the new day number
+		_morning.show_day())
 	add_child(_evening)
+	_shop_screen = ShopScreen.new()
+	_shop_screen.shop = _shop
+	_shop_screen.back_pressed.connect(func() -> void: _morning.show_day())
+	_morning.shop_pressed.connect(_shop_screen.open)
+	add_child(_shop_screen)
+	_card = EventCard.new()
+	_card.events = _events
+	add_child(_card)
 	_build_overlay()
 
 
@@ -215,18 +275,22 @@ func _build_passenger_area() -> void:
 	var area: VBoxContainer = VBoxContainer.new()
 	area.anchor_right = 1.0
 	area.anchor_top = 0.16
-	area.anchor_bottom = 0.4
+	area.anchor_bottom = 0.38
 	area.alignment = BoxContainer.ALIGNMENT_CENTER
 	area.add_theme_constant_override("separation", 16)
 	add_child(area)
 	_stop = _label("", 44, INK)
 	_stop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_stop.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	area.add_child(_stop)
 	var bubble: PanelContainer = PanelContainer.new()
 	bubble.add_theme_stylebox_override("panel", _box(PAPER, 32, 16))
 	bubble.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	area.add_child(bubble)
-	_bubble = _label("", 44, INK)
+	_bubble = _label("", 56, INK)
+	_bubble.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bubble.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_bubble.custom_minimum_size = Vector2(820, 0)
 	bubble.add_child(_bubble)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -248,12 +312,14 @@ func _build_sheet() -> void:
 	var sheet: PanelContainer = PanelContainer.new()
 	sheet.add_theme_stylebox_override("panel", _box(DARK, 48, 24))
 	sheet.anchor_right = 1.0
-	sheet.anchor_top = 0.4
+	sheet.anchor_top = 0.38
 	sheet.anchor_bottom = 1.0
 	add_child(sheet)
 	var margin: MarginContainer = MarginContainer.new()
-	for side: String in ["left", "right", "top", "bottom"]:
+	for side: String in ["left", "right", "top"]:
 		margin.add_theme_constant_override("margin_" + side, 40)
+	# Keep the note buttons clear of the phone's navigation bar / gesture area.
+	margin.add_theme_constant_override("margin_bottom", int(Data.game()["notes_bottom_gap"]) + _safe_bottom())
 	sheet.add_child(margin)
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override("separation", 20)
@@ -265,12 +331,42 @@ func _build_sheet() -> void:
 	_patience.add_theme_stylebox_override("background", _box(DARK.lightened(0.15), 10, 0))
 	_patience.add_theme_stylebox_override("fill", _box(SAND, 10, 0))
 	box.add_child(_patience)
-	_paid = _label("", 44, SAND)
+	_paid = _label("", 52, SAND)
 	_paid.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_paid)
-	_due = _label("", 120, YELLOW)
+
+	_choice_row = HBoxContainer.new()
+	_choice_row.visible = false
+	_choice_row.add_theme_constant_override("separation", 20)
+	box.add_child(_choice_row)
+	_ask = _label("", 48, YELLOW)
+	_ask.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_ask.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_choice_row.add_child(_ask)
+	_grant = _choice_button("Grant", Color("#1F7A45"), _pax.grant_discount)
+	_refuse = _choice_button("Refuse", Color("#B3261E"), _pax.refuse_discount)
+	_reject = _choice_button("Reject", Color("#B3261E"), _change.reject_note)
+
+	_due = _label("", 130, YELLOW)
 	_due.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_due)
+
+	# Notes in a 2x2 grid right under "Give ₦X": big, close to the eye and the thumb.
+	var grid: GridContainer = GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 24)
+	box.add_child(grid)
+	for i: int in _notes.size():
+		var b: Button = Button.new()
+		b.text = "₦%d" % _notes[i]
+		b.set_meta("sound", "swish")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_style_button(b, NOTE_COLOURS[i % NOTE_COLOURS.size()], 72, 200)
+		b.pressed.connect(_change.add_note.bind(_notes[i]))
+		grid.add_child(b)
+		_note_buttons.append(b)
+
 	_given = HBoxContainer.new()
 	_given.alignment = BoxContainer.ALIGNMENT_CENTER
 	_given.custom_minimum_size = Vector2(0, 130)
@@ -280,38 +376,47 @@ func _build_sheet() -> void:
 	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_msg)
 
-	_choice_row = HBoxContainer.new()
-	_choice_row.visible = false
-	_choice_row.add_theme_constant_override("separation", 24)
-	box.add_child(_choice_row)
-	_grant = _choice_button("Grant", Color("#1F7A45"), _pax.grant_discount)
-	_refuse = _choice_button("Refuse", Color("#B3261E"), _pax.refuse_discount)
-	_reject = _choice_button("Reject note", Color("#B3261E"), _change.reject_note)
 
-	var spacer: Control = Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(spacer)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 16)
-	box.add_child(row)
-	for i: int in _notes.size():
-		var b: Button = Button.new()
-		b.text = "₦%d" % _notes[i]
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_style_button(b, NOTE_COLOURS[i % NOTE_COLOURS.size()], 56, 190)
-		b.pressed.connect(_change.add_note.bind(_notes[i]))
-		row.add_child(b)
-		_note_buttons.append(b)
+# Height hidden under a notch-style bottom inset (gesture bar), in base (1080x1920) pixels.
+func _safe_bottom() -> int:
+	var screen: Vector2i = DisplayServer.screen_get_size()
+	var safe: Rect2i = DisplayServer.get_display_safe_area()
+	if screen.y <= 0 or safe.size.y <= 0:
+		return 0
+	return maxi(0, int(float(screen.y - safe.end.y) * get_viewport_rect().size.y / float(screen.y)))
 
 
 func _choice_button(text: String, color: Color, action: Callable) -> Button:
 	var b: Button = Button.new()
 	b.text = text
-	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.custom_minimum_size.x = 240
 	_style_button(b, color, 48, 130)
 	b.pressed.connect(action)
 	_choice_row.add_child(b)
 	return b
+
+
+func _build_travel() -> void:
+	_travel = ColorRect.new()
+	(_travel as ColorRect).color = Color("#F6ECD9")
+	_travel.anchor_right = 1.0
+	_travel.anchor_top = 0.16
+	_travel.anchor_bottom = 1.0
+	_travel.visible = false
+	add_child(_travel)
+	_travel_bus = BusArt.new()
+	_travel_bus.art_scale = 0.5
+	_travel_bus.anchor_top = 0.35
+	_travel_bus.anchor_bottom = 0.35
+	_travel.add_child(_travel_bus)
+	_travel_text = _label("", 60, INK)
+	_travel_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # long stops, e.g. Tafawa Balewa Square
+	_travel_text.anchor_left = 0.06
+	_travel_text.anchor_right = 0.94
+	_travel_text.anchor_top = 0.55
+	_travel_text.anchor_bottom = 0.55
+	_travel_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_travel.add_child(_travel_text)
 
 
 func _build_overlay() -> void:

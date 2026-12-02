@@ -49,5 +49,11 @@ func _ready() -> void:
 	play.anchor_top = 0.78
 	play.anchor_bottom = 0.78
 	play.custom_minimum_size = Vector2(0, 190)
-	play.pressed.connect(func() -> void: get_tree().change_scene_to_file(ROUTE_SCENE))
+	play.pressed.connect(func() -> void:
+		# Loading state: the bus pulls out of the park, then the run starts.
+		play.disabled = true
+		play.text = "Loading…"
+		var t: Tween = bus.create_tween()
+		t.tween_property(bus, "position:x", size.x, 0.5).set_ease(Tween.EASE_IN)
+		t.tween_callback(get_tree().change_scene_to_file.bind(ROUTE_SCENE)))
 	add_child(play)
