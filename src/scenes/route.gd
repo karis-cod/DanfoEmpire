@@ -58,6 +58,7 @@ var _shop_screen: ShopScreen
 var _overlay: ColorRect
 var _travel: Control
 var _travel_text: Label
+var _travel_levels: Label
 var _travel_bus: BusArt
 var _travel_tween: Tween
 var _overlay_box: VBoxContainer
@@ -74,6 +75,7 @@ func _ready() -> void:
 	EventBus.passenger_served.connect(_on_served)
 	EventBus.passenger_left.connect(_on_left)
 	EventBus.run_ended.connect(_on_run_ended)
+	EventBus.meter_changed.connect(_on_meter_changed)
 	if SaveStore.take_loaded():
 		_resume()
 	else:
@@ -122,6 +124,11 @@ func _on_stop_started(stop_index: int, stop_count: int) -> void:
 # Loading state between stops: the bus drives across while Passengers counts the trip.
 func _show_travel(text: String) -> void:
 	_travel_text.text = text
+	# What the meters are doing to this trip, so the player sees why it is slow or busy.
+	var lines: Array[String] = []
+	for l: Dictionary in GameState.meter_levels():
+		lines.append(_level_line(l))
+	_travel_levels.text = "\n".join(lines)
 	_travel.visible = true
 	# Loops until a passenger arrives: the trip can last longer than one pass when an
 	# event card pauses it, and the bus must never be gone while the text still shows.
@@ -129,7 +136,23 @@ func _show_travel(text: String) -> void:
 		_travel_tween.kill()
 	var width: float = _travel_bus.get_combined_minimum_size().x
 	_travel_tween = _travel_bus.create_tween().set_loops()
-	_travel_tween.tween_property(_travel_bus, "position:x", size.x, float(Data.game()["travel_seconds"])) 		.from(-width)
+	_travel_tween.tween_property(_travel_bus, "position:x", size.x, Passengers.travel_time()).from(-width)
+
+
+# A meter crossed into a level: say so at once, in the Route sheet.
+func _on_meter_changed(meter: String, old_value: int, new_value: int) -> void:
+	var before: Array[Dictionary] = GameState.levels_at(meter, old_value)
+	for l: Dictionary in GameState.levels_at(meter, new_value):
+		if not l in before and GameState.ended_reason == "":
+			var good: bool = bool(l["good"])
+			_say(_level_line(l), GOOD if good else BAD)
+			AudioBus.play("choose" if good else "danger")
+
+
+# "Bus 25 · Worn out: slower trips, more breakdowns"
+func _level_line(l: Dictionary) -> String:
+	var m: String = str(l["meter"])
+	return "%s %d · %s: %s" % [GameState.METER_NAMES[m], int(GameState.get(m)), l["name"], l["text"]]
 
 func _on_passenger_arrived(p: Dictionary) -> void:
 	_travel.visible = false
@@ -430,6 +453,14 @@ func _build_travel() -> void:
 	_travel_text.anchor_bottom = 0.55
 	_travel_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_travel.add_child(_travel_text)
+	_travel_levels = _label("", 40, MUTED)
+	_travel_levels.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_travel_levels.anchor_left = 0.06
+	_travel_levels.anchor_right = 0.94
+	_travel_levels.anchor_top = 0.68
+	_travel_levels.anchor_bottom = 0.68
+	_travel_levels.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_travel.add_child(_travel_levels)
 
 
 func _build_overlay() -> void:

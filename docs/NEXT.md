@@ -121,7 +121,8 @@ Feedback: the three meters look like background; when they change nobody notices
 - Big change (5+): the bar grows, flashes and the number pops in the middle of the screen, not just in the top bar.
 - Danger (20 or less): screen-edge red pulse plus the danger sound (sound and bar blink already exist).
 
-### 4.1 Meter levels change how the whole game plays (not only cards)
+### 4.1 Meter levels change how the whole game plays (not only cards) (BUILT 2 Dec, first version)
+Built: 7 levels in `data/meter_effects.json`, `GameState.meter_mod`, effects on riders, stop-1 loading, patience, fake notes, trip time, wear, breakdown and tout cards; shown on the travel screen, in the Route sheet when crossed, and on the event card. Not built yet: outcome weights by Goodwill, shop prices by Park, cash/debt cards, `"needs"` on cards, the sputtering engine sound. Section 4 (bigger HUD meters) waits for Karris's pause button in the HUD.
 Decided (2 Dec): where each meter sits should change **everything that happens**, not just which cards show. A meter is then a state you feel, not a number you watch. Today the meters only end the run at 0 (or Park at 100).
 
 What each level could change (numbers are placeholders, all in data):

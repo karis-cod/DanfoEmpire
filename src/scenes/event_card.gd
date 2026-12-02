@@ -49,6 +49,10 @@ func _on_shown(_card_id: String) -> void:
 	_card = events.current
 	_head()
 	_box.add_child(_label(str(_card["text"]), 48, MUTED))
+	for l: Dictionary in events.boosted_by(_card):  # show the player their meter did this
+		var m: String = str(l["meter"])
+		_box.add_child(_label("%s %d (%s) made this more likely" % [GameState.METER_NAMES[m],
+			int(GameState.get(m)), str(l["name"]).to_lower()], 40, BAD))
 	_spacer()
 	var choices: Array = _card["choices"] as Array
 	for i: int in choices.size():

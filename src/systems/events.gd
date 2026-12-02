@@ -113,12 +113,22 @@ func _base_seen(ids: Array[String]) -> int:
 	return n
 
 
-@warning_ignore("integer_division")
+# Meter levels on now that make this card more likely, for the card's "why" line.
+func boosted_by(card: Dictionary) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for l: Dictionary in GameState.meter_levels():
+		var mods: Dictionary = l["mods"] as Dictionary
+		if int(mods.get("card_weight_" + str(card.get("icon", "")), 0)) > 0 \
+				or (bool(card.get("breakdown", false)) and int(mods.get("breakdown_weight", 0)) > 0):
+			out.append(l)
+	return out
+
+
 func _weight(card: Dictionary) -> int:
 	var w: int = int(card.get("weight", 1))
-	if bool(card.get("breakdown", false)):
-		w = w * (100 + GameState.upgrade_mod("breakdown_weight")) / 100  # Engine tune
-	return w
+	if bool(card.get("breakdown", false)):  # Engine tune and the Bus meter
+		w = GameState.pct(w, GameState.upgrade_mod("breakdown_weight") + GameState.meter_mod("breakdown_weight"))
+	return GameState.pct(w, GameState.meter_mod("card_weight_" + str(card.get("icon", ""))))
 
 
 # Uses up one owned upgrade that has this mod, and flags it "used_<id>" for the shop.

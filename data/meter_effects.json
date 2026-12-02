@@ -1,0 +1,40 @@
+{
+  "_note": "Meter levels that change how the game plays. A level is on while its meter is at or above 'above' (or at or below 'below'). GameState.meter_mod(key) sums the mods of the levels that are on. *_pct = percent change; card_weight_<icon> changes how often cards with that icon show; type_weight_<passenger id> how often that passenger comes. 'good' picks the colour and sound when a level starts. Lines are in docs/COPY.md. Numbers are placeholders until the balance sim.",
+  "levels": [
+    {
+      "id": "goodwill_high", "meter": "goodwill", "above": 70, "good": true,
+      "name": "Well liked", "text": "more riders, more patience, fewer fake notes",
+      "mods": { "extra_riders": 1, "patience_pct": 15, "type_weight_fake_note": -50 }
+    },
+    {
+      "id": "goodwill_low", "meter": "goodwill", "below": 30, "good": false,
+      "name": "Bad name", "text": "fewer riders, less patience, more fake notes",
+      "mods": { "extra_riders": -1, "patience_pct": -15, "type_weight_fake_note": 50 }
+    },
+    {
+      "id": "bus_high", "meter": "bus", "above": 70, "good": true,
+      "name": "Good shape", "text": "faster trips, fewer breakdowns",
+      "mods": { "travel_pct": -25, "breakdown_weight": -40 }
+    },
+    {
+      "id": "bus_low", "meter": "bus", "below": 30, "good": false,
+      "name": "Worn out", "text": "slower trips, more breakdowns, more wear, restless riders",
+      "mods": { "travel_pct": 50, "breakdown_weight": 100, "wear": 1, "patience_pct": -10 }
+    },
+    {
+      "id": "park_high", "meter": "park", "above": 70, "good": true,
+      "name": "Park favourite", "text": "loaded first, fewer touts",
+      "mods": { "first_stop_riders": 1, "card_weight_tout": -50 }
+    },
+    {
+      "id": "park_low", "meter": "park", "below": 30, "good": false,
+      "name": "Park trouble", "text": "slow loading, more touts",
+      "mods": { "first_stop_riders": -1, "card_weight_tout": 100 }
+    },
+    {
+      "id": "park_top", "meter": "park", "above": 90, "good": false,
+      "name": "Union is watching", "text": "at 100 they take your bus",
+      "mods": {}
+    }
+  ]
+}

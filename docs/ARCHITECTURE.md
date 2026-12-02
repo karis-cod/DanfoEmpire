@@ -26,7 +26,7 @@ Each layer only talks to the one next to it. Systems never call each other direc
 ## 3. Folder layout
 
 ```
-data/            events.json, passengers.json, routes.json, upgrades.json
+data/            events.json, passengers.json, routes.json, upgrades.json, meter_effects.json, game.json
 src/autoload/    game_state.gd, event_bus.gd, save_store.gd, rng.gd, audio_bus.gd
 src/systems/     change.gd, meters.gd, day_loop.gd, passengers.gd, events.gd, shop.gd
 src/ui/          Karris: main_menu, morning, shop, evening, run_end, settings, unlocks, pause, hud, theme
@@ -96,7 +96,7 @@ UI rule: screens listen to signals to update, and call one system function per t
 | `day_loop.gd` / `events.gd` | `resume() -> String` (the phase) / `resume()` (re-shows the saved card) | Route scene, after `take_loaded()` |
 | `SaveStore` | `clear_run()` (Quit run), `best_day() -> int` and `new_best` (run end), `get_setting(key, default)` | Pause, Run end, Settings |
 
-Systems change cash and meters only through `GameState.apply(effects: Dictionary)` (same shape as event card `effects`). It clamps meters and emits `cash_changed` / `meter_changed`. `Meters` listens and ends the run. Upgrade effects are read where they apply with `GameState.upgrade_mod(key)`, the sum of that key over owned upgrades' `mods` in `upgrades.json`.
+Systems change cash and meters only through `GameState.apply(effects: Dictionary)` (same shape as event card `effects`). It clamps meters and emits `cash_changed` / `meter_changed`. `Meters` listens and ends the run. Upgrade effects are read where they apply with `GameState.upgrade_mod(key)`, the sum of that key over owned upgrades' `mods` in `upgrades.json`. Meter levels work the same way: `GameState.meter_mod(key)` sums the `mods` of the levels in `meter_effects.json` that are on now; `GameState.meter_levels()` lists them for the screens.
 
 Flow between stops: on `stop_cleared`, `DayLoop` either starts the next stop or (2 to 3 times a day, `cards_per_day` in `game.json`) emits `event_card_requested`. `Events` picks a card and emits `event_card_shown`; after `choose()` it emits `event_choice_made` and `DayLoop` starts the next stop. The Route scene pauses `Passengers.tick` while the card is on screen. Ledger line ids: `fares`, `change_lost`, `fuel`, `cards`; `earned − spent` is exactly the day's cash change. `Data.load_file(name)` / `Data.find(file, list_key, id)` read `data/*.json`.
 

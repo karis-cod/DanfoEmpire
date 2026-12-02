@@ -63,6 +63,11 @@ Decision: 24 base cards and 26 karma follow-ups in `data/events.json`. Each opti
 Why: Playtest feedback: more cards, outcomes that are not fixed, decisions that come back ("karma"), no repeats, notes too low, hard to see what passengers ask for.
 Agreed by: Hero. Card numbers are placeholders until the balance sim.
 
+## 2026-12-02: Meter levels change how the game plays
+Decision: Seven meter levels in `data/meter_effects.json` (Goodwill, Bus and Park at 70+ and 30 or less, plus Park 90+ as a warning). `GameState.meter_mod(key)` sums the mods of the levels that are on, like `upgrade_mod`. They change riders per stop, riders at stop 1 (Park), passenger patience, fake-note payers, trip time, bus wear, breakdown cards and tout cards. The player always sees why: every travel screen lists the levels that are on, the Route sheet says it (with a sound) when a meter crosses into a level, and an event card says "Park 20 (park trouble) made this more likely".
+Why: Playtest feedback: the meters felt like background. NEXT.md 4.1.
+Agreed by: Hero. Numbers are placeholders until the balance sim; watch for snowballing (low Goodwill means fewer riders and less cash). The bigger HUD meters (NEXT.md 4) wait until Karris has finished the pause button in the HUD.
+
 ## 2026-12-02: Save and load resume at the exact stop
 Decision: Continue resumes exactly where the game was closed: the stop being played (it restarts from its first passenger), the event card on screen (the same card, no reroll), the evening, or the Morning. `SaveStore` saves by itself on EventBus signals: `run_started`, `stop_started`, `event_card_shown`, `day_ended`, `upgrade_bought`; it deletes the run on `run_ended`. The day's progress (`phase`, `stop`, `card_after`, `card_id`, `cards_seen`, `ledger`, `day_start`) moved into `GameState` so it can be saved, and the `Rng` state is saved too, so a resumed stop rolls the same passengers. The file also keeps `meta` (best day, settings) that outlives runs. A damaged or wrong-typed save never crashes: bad values keep their fresh value, and a bad stop or route replays the day from the Morning.
 Why: Must item (PRD section 12). The player chose "exact stop" over "start of the day".

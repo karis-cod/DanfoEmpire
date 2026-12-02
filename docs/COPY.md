@@ -343,6 +343,17 @@ Each choice rolls one of 3 results. Follow-ups (karma) come once a run after a c
 - Choice "Carry the whole class": Full bus, full noise, full pocket. / They passed! A celebration ride. / Too many. Something cracks.
 - Choice "Only the ones who can pay": Some feel cheated. / Most can pay today. / They call you a fake friend.
 
+## Meter levels
+Shown on the travel screen at every stop, and in the Route sheet the moment a meter crosses into a level. Format: "Bus 25 · Worn out: slower trips, more breakdowns, more wear, restless riders". Source: `data/meter_effects.json`.
+- Goodwill 70+: "Well liked" / "more riders, more patience, fewer fake notes"
+- Goodwill 30 or less: "Bad name" / "fewer riders, less patience, more fake notes"
+- Bus 70+: "Good shape" / "faster trips, fewer breakdowns"
+- Bus 30 or less: "Worn out" / "slower trips, more breakdowns, more wear, restless riders"
+- Park 70+: "Park favourite" / "loaded first, fewer touts"
+- Park 30 or less: "Park trouble" / "slow loading, more touts"
+- Park 90+: "Union is watching" / "at 100 they take your bus"
+- Event card, when a meter level made the card more likely: "Park 20 (park trouble) made this more likely"
+
 ## Evening
 
 *(draft, Hero)*

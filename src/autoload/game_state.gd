@@ -3,6 +3,8 @@ extends Node
 
 const METER_MIN: int = 0
 const METER_MAX: int = 100
+const METERS: Array[String] = ["goodwill", "bus", "park"]
+const METER_NAMES: Dictionary = {"goodwill": "Goodwill", "bus": "Bus", "park": "Park"}
 
 var day: int = 1
 var cash: int = 0
@@ -71,6 +73,39 @@ func upgrade_mod(key: String) -> int:
 		if str(u["id"]) in upgrades:
 			total += int((u["mods"] as Dictionary).get(key, 0))
 	return total
+
+
+# Meter levels on right now (data/meter_effects.json), e.g. Bus 25 turns on "bus_low".
+func meter_levels() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for m: String in METERS:
+		out.append_array(levels_at(m, int(get(m))))
+	return out
+
+
+# The levels this meter would have at this value (the Route scene compares old and new).
+func levels_at(meter: String, value: int) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for l: Dictionary in Data.load_file("meter_effects").get("levels", []):
+		if str(l["meter"]) != meter:
+			continue
+		if (l.has("above") and value >= int(l["above"])) or (l.has("below") and value <= int(l["below"])):
+			out.append(l)
+	return out
+
+
+# One modifier summed over the meter levels that are on, like upgrade_mod.
+func meter_mod(key: String) -> int:
+	var total: int = 0
+	for l: Dictionary in meter_levels():
+		total += int((l["mods"] as Dictionary).get(key, 0))
+	return total
+
+
+# A value changed by a percent mod, never below 10% of itself: pct(10, -15) = 8.
+@warning_ignore("integer_division")
+static func pct(value: int, percent: int) -> int:
+	return value * maxi(100 + percent, 10) / 100
 
 
 func to_dict() -> Dictionary:

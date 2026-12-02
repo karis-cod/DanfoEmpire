@@ -66,6 +66,7 @@ func _run() -> void:
 	check_event_choices()
 	check_shop()
 	check_save()
+	check_meter_levels()
 
 
 # Placeholder change.gd examples; Karris replaces these with docs/RULES.md examples.
@@ -206,6 +207,58 @@ func _bot_step(pax: Passengers, c: Change, ev: Events) -> void:
 # Save and load: a damaged file never crashes; Continue resumes the exact card, evening or
 # stop with the same state and dice, and the ledger still adds up; settings and the best
 # day outlive the run; the run is deleted when it ends.
+# Meter levels (data/meter_effects.json): data rules, then each level changes what it says.
+func check_meter_levels() -> void:
+	var known: Array[String] = ["extra_riders", "first_stop_riders", "patience_pct", "travel_pct",
+		"breakdown_weight", "wear"]
+	for t: Dictionary in Data.load_file("passengers")["types"]:
+		known.append("type_weight_" + str(t["id"]))
+	for icon: String in IconArt.ICONS:
+		known.append("card_weight_" + icon)
+	for l: Dictionary in Data.load_file("meter_effects")["levels"]:
+		var id: String = str(l.get("id", "?"))
+		expect_equal(str(l.get("meter", "")) in GameState.METERS, true, "%s: meter is goodwill, bus or park" % id)
+		expect_equal(l.has("above") != l.has("below"), true, "%s: above or below" % id)
+		expect_equal(typeof(l.get("good")) == TYPE_BOOL and l.has("name") and l.has("text"), true, "%s: good, name, text" % id)
+		for key: String in l["mods"] as Dictionary:
+			expect_equal(key in known, true, "%s: mod %s is used by the game" % [id, key])
+	expect_equal(GameState.pct(10, 15), 11, "pct rounds down")
+	expect_equal(GameState.pct(10, -500), 1, "pct never below 10%")
+
+	GameState.reset()
+	GameState.route_id = "yaba"
+	GameState.bus = 50
+	expect_equal(GameState.meter_levels().is_empty(), true, "middle meters: no levels")
+	GameState.bus = 25
+	expect_equal(GameState.meter_mod("wear"), 1, "worn bus wears faster")
+	expect_equal(Passengers.travel_time() > float(Data.game()["travel_seconds"]), true, "worn bus: slower trips")
+	GameState.bus = 90
+	expect_equal(Passengers.travel_time() < float(Data.game()["travel_seconds"]), true, "good bus: faster trips")
+	var ev: Events = Events.new()
+	GameState.bus = 25
+	expect_equal(ev.boosted_by(Data.find("events", "cards", "small_breakdown")).size(), 1, "worn bus: breakdown card says why")
+	GameState.bus = 50
+	expect_equal(ev.boosted_by(Data.find("events", "cards", "small_breakdown")).is_empty(), true, "bus 50: no why line")
+	GameState.park = 20
+	expect_equal(ev.boosted_by(Data.find("events", "cards", "park_dues")).size(), 1, "park trouble: tout card says why")
+
+	# Goodwill 80: patience up 15%; riders: route range + 1. Park 20: one fewer at stop 1.
+	GameState.goodwill = 80
+	var pax: Passengers = Passengers.new()
+	EventBus.stop_started.emit(1, 4)
+	var waiting: int = pax.waiting()
+	var riders: Array = Data.find("routes", "routes", "yaba")["riders"] as Array
+	expect_equal(waiting >= int(riders[0]) + 1 and waiting <= int(riders[1]) + 1, true, "well liked: one more rider")
+	pax.tick(10.0)
+	var base: float = float(Data.find("passengers", "types", str(pax.current["type"]))["patience"])
+	expect_equal(float(pax.current["patience"]), float(GameState.pct(int(base * 10), 15)) / 10.0, "well liked: more patience")
+	GameState.goodwill = 50
+	EventBus.stop_started.emit(0, 4)
+	expect_equal(pax.waiting() >= maxi(int(riders[0]) - 1, 1) and pax.waiting() <= int(riders[1]) - 1, true,
+		"park trouble: one fewer rider at stop 1")
+	GameState.reset()
+
+
 func check_save() -> void:
 	for bad: String in ["", "garbage{", "[1, 2]", "{\"run\": 5}",
 			"{\"run\": {\"cash\": [1], \"flags\": 7, \"ledger\": \"x\", \"stop\": {}, \"phase\": 3}}"]:

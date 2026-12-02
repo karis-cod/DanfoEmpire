@@ -109,7 +109,7 @@ func _plan_cards() -> void:
 
 func _on_stop_cleared(stop_index: int) -> void:
 	var route: Dictionary = Data.find("routes", "routes", GameState.route_id)
-	GameState.apply({"bus": -int(route["wear"])})
+	GameState.apply({"bus": -int(route["wear"]) - GameState.meter_mod("wear")})
 	if GameState.ended_reason != "":
 		return
 	if stop_index + 1 >= _stop_count:
