@@ -121,6 +121,29 @@ Feedback: the three meters look like background; when they change nobody notices
 - Big change (5+): the bar grows, flashes and the number pops in the middle of the screen, not just in the top bar.
 - Danger (20 or less): screen-edge red pulse plus the danger sound (sound and bar blink already exist).
 
+### 4.1 Meter levels change how the whole game plays (not only cards)
+Decided (2 Dec): where each meter sits should change **everything that happens**, not just which cards show. A meter is then a state you feel, not a number you watch. Today the meters only end the run at 0 (or Park at 100).
+
+What each level could change (numbers are placeholders, all in data):
+
+| Meter | High (e.g. 70+) | Low (e.g. 30 or less) |
+|---|---|---|
+| **Goodwill** | More riders at each stop; passengers wait longer (more patience); students ask for discounts less; kind-choice outcomes roll better; the odd tip | Fewer riders; less patience, more walk-offs; more disputes and fake-note payers; harsh-choice outcomes roll worse |
+| **Bus condition** | Faster trips (shorter travel screen); breakdown and flat-tyre cards rarer; passengers a bit more patient (comfortable ride) | Slower trips; breakdown cards much more likely; wear per stop higher; passengers complain (less patience); a sputtering engine sound on the travel screen |
+| **Park standing** | Loaded first at the park (more riders at stop 1); tout and levy cards rarer and cheaper; Chairman favour cards more likely | Slow loading (fewer riders at stop 1); park dues cost more; tout, levy and blacklist cards more likely. Near 100: warnings that the union is about to take your bus |
+| **Cash** | Shop items feel in reach; "big spender" cards (owner wants more, touts smell money) | In debt: owner and loan cards; cheaper desperate options appear; Morning shows the debt warning (already built) |
+
+How to build it, data first, like the upgrades:
+- `data/meter_effects.json`: a list of rules such as `{ "meter": "bus", "below": 30, "mod": "travel_pct", "value": 40 }` or `{ "meter": "goodwill", "above": 70, "mod": "extra_riders", "value": 1 }`.
+- `GameState.meter_mod(key)` sums the rules that apply right now (same idea as `GameState.upgrade_mod(key)`), and each system adds it where that thing is decided:
+  - `Passengers`: riders per stop, patience, discount and fake-note chances.
+  - `DayLoop`: travel time, wear per stop.
+  - `Events`: card weights by tag (`breakdown`, `tout`, `officer`, ...) and outcome weights (good outcomes more likely with high Goodwill, for example).
+  - `Shop`: prices (Park standing could give a discount).
+- Cards and outcomes could also carry `"needs": { "park": [60, 100] }` so some only show at certain levels.
+- Show it to the player, or nobody will notice: a small line under a meter when a level kicks in ("Bus 25: slower trips, more breakdowns"), the travel screen visibly slower, a different engine sound. Ties into the bigger meters in section 4.
+- Balance sim (Day 5) must include it: these rules can easily snowball (low Goodwill → fewer riders → less cash → worse choices). Keep each effect small and test that a bad day can be recovered.
+
 ## 5. UI overhaul and polish day
 Agreed to do together later, not now.
 - Passengers as people (section 2) and a street background behind them (Lagos skyline, bus stop sign with the stop name).
