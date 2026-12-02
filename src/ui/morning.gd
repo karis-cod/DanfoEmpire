@@ -12,6 +12,8 @@ const BAD: Color = Color("#B3261E")
 
 var loop: DayLoop
 var _box: VBoxContainer
+var _fill: int = 0      # tank level to fill up to (slider)
+var _fill_day: int = -1  # the day _fill was set for: each morning starts again
 
 
 func _ready() -> void:
@@ -65,10 +67,12 @@ func show_day() -> void:
 	var spacer: Control = Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_box.add_child(spacer)
+	_add_fuel()
 	for id: String in GameState.routes_today:
 		var r: Dictionary = Data.find("routes", "routes", id)
 		var b: Button = Button.new()
-		b.text = "%s\n%s" % [r["name"], r["hint"]]
+		var need: int = loop.fuel_need(id) * (r["stops"] as Array).size()
+		b.text = "%s · needs %d fuel\n%s" % [r["name"], need, r["hint"]]
 		b.add_theme_font_size_override("font_size", 48)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.custom_minimum_size = Vector2(0, 190)
@@ -86,9 +90,72 @@ func _status() -> String:
 	return ""
 
 
+# Fuel price today and the tank as a slider: drag (or tap) to the level to fill up to.
+# Starts at enough for the longest route today; never below the tank (fuel is not sold
+# back) or past what the cash buys.
+@warning_ignore("integer_division")
+func _add_fuel() -> void:
+	var tank: int = int((Data.game()["fuel"] as Dictionary)["tank"])
+	var price: int = maxi(GameState.fuel_price, 1)
+	var most: int = mini(tank, GameState.fuel + maxi(GameState.cash, 0) / price)
+	if _fill_day != GameState.day:  # new morning: enough for the longest route offered today
+		_fill_day = GameState.day
+		_fill = 0
+		for id: String in GameState.routes_today:
+			_fill = maxi(_fill, loop.fuel_need(id) * (Data.find("routes", "routes", id)["stops"] as Array).size())
+		_fill = mini(maxi(_fill, GameState.fuel), tank)
+	_fill = clampi(_fill, GameState.fuel, most)
+	var info: Label = _label("", 40, INK)
+	_box.add_child(info)
+	var slider: HSlider = HSlider.new()
+	slider.min_value = 0
+	slider.max_value = tank
+	slider.step = 1
+	slider.value = _fill
+	slider.editable = most > GameState.fuel
+	slider.custom_minimum_size = Vector2(0, 126)  # touch target
+	slider.add_theme_stylebox_override("slider", _bar(CREAM.darkened(0.2)))
+	for state: String in ["grabber_area", "grabber_area_highlight"]:
+		slider.add_theme_stylebox_override(state, _bar(Color("#F7C600")))
+	var knob: ImageTexture = _knob()
+	for state: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
+		slider.add_theme_icon_override(state, knob)
+	var show: Callable = func(value: float) -> void:
+		_fill = clampi(int(value), GameState.fuel, most)
+		if int(slider.value) != _fill:
+			slider.set_value_no_signal(_fill)  # cannot go below the tank or past the cash
+		var cost: int = (_fill - GameState.fuel) * price
+		info.text = "Fuel: tank %d → %d  ·  ₦%d  (₦%d a unit)" % [GameState.fuel, _fill, cost, price]
+	slider.value_changed.connect(show)
+	show.call(slider.value)
+	_box.add_child(slider)
+
+
+func _bar(color: Color) -> StyleBoxFlat:
+	var sb: StyleBoxFlat = StyleBoxFlat.new()
+	sb.bg_color = color
+	sb.set_corner_radius_all(20)
+	sb.content_margin_top = 20
+	sb.content_margin_bottom = 20
+	return sb
+
+
+# A big round grabber: the default one is far too small for a thumb.
+func _knob() -> ImageTexture:
+	var size: int = 84
+	var img: Image = Image.create(size, size, false, Image.FORMAT_RGBA8)
+	var r: float = size / 2.0
+	for x: int in size:
+		for y: int in size:
+			var d: float = Vector2(x + 0.5 - r, y + 0.5 - r).length()
+			if d <= r:
+				img.set_pixel(x, y, INK if d > r - 8 else Color("#FFFAF0"))
+	return ImageTexture.create_from_image(img)
+
+
 func _pick(route_id: String) -> void:
 	visible = false
-	loop.choose_route(route_id)
+	loop.choose_route(route_id, _fill)
 
 
 func _label(text: String, size: int, color: Color) -> Label:

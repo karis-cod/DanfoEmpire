@@ -18,6 +18,13 @@ var upgrades: Dictionary = {}  # upgrade id -> level (1 to 3); Spare tyre: tyres
 var bus_type: String = "classic"  # data/crew.json, picked before Day 1
 var driver: String = "sola"
 var paint: String = "yellow"      # data/upgrades.json paints, bought in the shop
+var fuel: int = 0                 # tank units (game.json fuel.tank = full)
+var fuel_price: int = 0           # naira per unit today
+var onboard: Array[int] = []      # one entry per rider on the bus: the stop index they get off at
+var fare_call: String = "normal"  # the last fare called (game.json fare_calls), kept as the default
+var owner_strikes: int = 0        # missed owner's deliveries; owner_strikes in game.json ends the run
+var delivery_paid: bool = true    # was last evening's delivery paid
+var day_mods: Dictionary = {}     # mods that last until the end of today (squeezing in riders)
 var is_daily: bool = false
 var ended_reason: String = ""  # set once by Meters when the run ends
 # Where the day is, so Continue resumes at the exact stop (SaveStore saves all of this).
@@ -43,6 +50,13 @@ func reset() -> void:
 	bus_type = "classic"
 	driver = "sola"
 	paint = "yellow"
+	fuel = 0
+	fuel_price = 0
+	onboard = []
+	fare_call = "normal"
+	owner_strikes = 0
+	delivery_paid = true
+	day_mods = {}
 	is_daily = false
 	ended_reason = ""
 	phase = "morning"
@@ -75,7 +89,16 @@ func apply(effects: Dictionary) -> void:
 # Everything that changes a number in play, summed: upgrades, meter levels, bus, driver, paint.
 # Systems read effects only through here, e.g. mod("extra_riders").
 func mod(key: String) -> int:
-	return upgrade_mod(key) + meter_mod(key) + crew_mod(key)
+	return upgrade_mod(key) + meter_mod(key) + crew_mod(key) + int(day_mods.get(key, 0))
+
+
+# Seats in the bus picked for the week (data/crew.json).
+func seats() -> int:
+	return int(Data.find("crew", "buses", bus_type).get("seats", 14))
+
+
+func seats_free() -> int:
+	return maxi(seats() - onboard.size(), 0)
 
 
 # One modifier summed over owned upgrades at their level. See data/upgrades.json.
@@ -139,7 +162,9 @@ func to_dict() -> Dictionary:
 	return {
 		"day": day, "cash": cash, "goodwill": goodwill, "bus": bus, "park": park,
 		"route_id": route_id, "routes_today": routes_today, "flags": flags, "upgrades": upgrades, "is_daily": is_daily,
-		"bus_type": bus_type, "driver": driver, "paint": paint,
+		"bus_type": bus_type, "driver": driver, "paint": paint, "fuel": fuel, "fuel_price": fuel_price,
+		"onboard": onboard, "fare_call": fare_call, "owner_strikes": owner_strikes,
+		"delivery_paid": delivery_paid, "day_mods": day_mods,
 		"phase": phase, "stop": stop, "card_after": card_after, "card_id": card_id, "cards_seen": cards_seen,
 		"ledger": ledger, "day_start": day_start,
 	}
@@ -180,6 +205,15 @@ func from_dict(d: Dictionary) -> void:
 	for c: Variant in _list(d.get("cards_seen")):
 		cards_seen.append(str(c))
 	ledger = _numbers(d.get("ledger"))
+	fuel = clampi(_num(d.get("fuel"), fuel), 0, 1000)
+	fuel_price = maxi(_num(d.get("fuel_price"), fuel_price), 0)
+	for o: Variant in _list(d.get("onboard")):
+		onboard.append(_num(o, 0))
+	if (Data.game()["fare_calls"] as Dictionary).has(str(d.get("fare_call", ""))):
+		fare_call = str(d.get("fare_call"))
+	owner_strikes = maxi(_num(d.get("owner_strikes"), 0), 0)
+	delivery_paid = typeof(d.get("delivery_paid")) != TYPE_BOOL or bool(d.get("delivery_paid"))
+	day_mods = _numbers(d.get("day_mods"))
 	day_start = _numbers(d.get("day_start"))
 
 

@@ -5,7 +5,7 @@ class_name DayLoop
 extends RefCounted
 
 # Ledger line ids in the order the Evening screen lists them.
-const LEDGER_LINES: Array[String] = ["fares", "change_lost", "fuel", "cards"]
+const LEDGER_LINES: Array[String] = ["fares", "change_lost", "fuel", "roadside_fuel", "cards", "delivery"]
 
 # Day progress (stop, cards planned, ledger) lives in GameState so a save can resume it.
 var _stop_count: int = 0
@@ -31,6 +31,7 @@ func start_run(is_daily: bool, bus_type: String = "classic", driver: String = "s
 	GameState.goodwill = int(start["goodwill"])
 	GameState.bus = int(start["bus"])
 	GameState.park = int(start["park"])
+	GameState.fuel = int(start["fuel"])
 	GameState.is_daily = is_daily
 	if Data.has("crew", "buses", bus_type):
 		GameState.bus_type = bus_type
@@ -45,7 +46,10 @@ func start_run(is_daily: bool, bus_type: String = "classic", driver: String = "s
 	EventBus.run_started.emit(run_seed, is_daily)
 
 
-func choose_route(route_id: String) -> void:
+# fill: tank level to buy up to before leaving (Morning: Full / Half / None). Fuel costs
+# today's price; with too little cash it buys what the cash covers.
+@warning_ignore("integer_division")
+func choose_route(route_id: String, fill: int = 0) -> void:
 	if GameState.ended_reason != "":
 		return
 	var route: Dictionary = Data.find("routes", "routes", route_id)
@@ -56,9 +60,13 @@ func choose_route(route_id: String) -> void:
 		"bus": GameState.bus, "park": GameState.park}
 	_plan_cards()
 	EventBus.day_started.emit(GameState.day, route_id)
-	var fuel: int = GameState.pct(int(route["fuel"]), GameState.mod("fuel_pct"))  # Long Body
-	GameState.apply({"cash": -fuel})
-	_add("fuel", -fuel)
+	var units: int = clampi(fill - GameState.fuel, 0, int((Data.game()["fuel"] as Dictionary)["tank"]))
+	if GameState.fuel_price > 0:
+		units = mini(units, maxi(GameState.cash, 0) / GameState.fuel_price)
+	if units > 0:
+		GameState.fuel += units
+		GameState.apply({"cash": -units * GameState.fuel_price})
+		_add("fuel", -units * GameState.fuel_price)
 	var horn: int = GameState.mod("daily_goodwill")  # Loud horn
 	if horn != 0:
 		GameState.apply({"goodwill": horn})
@@ -72,6 +80,11 @@ func next_day() -> void:
 	GameState.day += 1
 	GameState.phase = "morning"
 	_offer_routes()
+
+
+# Fuel used per leg on this route (Long Body burns more).
+func fuel_need(route_id: String) -> int:
+	return GameState.pct(int(Data.find("routes", "routes", route_id)["fuel_per_leg"]), GameState.mod("fuel_pct"))
 
 
 # Continue: picks the run up where the save left it (SaveStore loaded GameState first).
@@ -88,16 +101,45 @@ func resume() -> String:
 	if GameState.phase in ["route", "card"]:
 		EventBus.day_started.emit(GameState.day, GameState.route_id)
 	if GameState.phase == "route":
-		_start_stop(GameState.stop)
+		_start_stop(GameState.stop, false)  # the save was made after this leg's fuel was burnt
 	elif GameState.phase == "evening":
 		EventBus.day_ended.emit(_make_ledger())
 	return GameState.phase
 
 
-func _start_stop(stop_index: int) -> void:
+func _start_stop(stop_index: int, burn: bool = true) -> void:
+	if burn:
+		_burn_fuel()
+	if GameState.ended_reason != "":
+		return
 	GameState.phase = "route"
 	GameState.stop = stop_index
 	EventBus.stop_started.emit(stop_index, _stop_count)
+
+
+# The drive to the next stop burns fuel. An empty tank means roadside fuel at a mark-up.
+func _burn_fuel() -> void:
+	var need: int = fuel_need(GameState.route_id)
+	if GameState.fuel >= need:
+		GameState.fuel -= need
+		return
+	var cfg: Dictionary = Data.game()["fuel"] as Dictionary
+	var cost: int = (need - GameState.fuel) * GameState.fuel_price * int(cfg["roadside_mult"])
+	GameState.fuel = 0
+	GameState.apply({"cash": -cost})
+	_add("roadside_fuel", -cost)
+	EventBus.fuel_ran_out.emit(cost)
+
+
+# The owner's delivery, every evening: paid in full or it is a strike (3 = he takes the bus).
+func _pay_owner() -> void:
+	var owed: int = int(Data.find("crew", "buses", GameState.bus_type)["delivery"])
+	GameState.delivery_paid = GameState.cash >= owed
+	if GameState.delivery_paid:
+		GameState.apply({"cash": -owed})
+		_add("delivery", -owed)
+	else:
+		GameState.owner_strikes += 1
 
 
 # A different set of routes each morning (routes_per_day of them), so no two days match.
@@ -106,6 +148,10 @@ func _offer_routes() -> void:
 	for r: Dictionary in Data.load_file("routes").get("routes", []):
 		pool.append(str(r["id"]))
 	GameState.routes_today = []
+	GameState.onboard = []
+	GameState.day_mods = {}
+	var price: Array = (Data.game()["fuel"] as Dictionary)["price"] as Array
+	GameState.fuel_price = Rng.int_range(int(price[0]), int(price[1]))
 	for i: int in mini(int(Data.game()["routes_per_day"]), pool.size()):
 		GameState.routes_today.append(str(pool.pop_at(Rng.int_range(0, pool.size() - 1))))
 
@@ -125,6 +171,7 @@ func _on_stop_cleared(stop_index: int) -> void:
 	if GameState.ended_reason != "":
 		return
 	if stop_index + 1 >= _stop_count:
+		_pay_owner()
 		GameState.phase = "evening"
 		EventBus.day_ended.emit(_make_ledger())
 	elif stop_index in GameState.card_after:

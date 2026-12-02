@@ -24,7 +24,13 @@ func begin(paid: int, fare_value: int) -> void:
 	done = false
 	lost = 0
 	EventBus.change_updated.emit(given, due)
-	if due == 0:
+	if due == 0 and not bool(passenger.get("exact", false)):
+		_finish("exact", fare)
+
+
+# An exact payer: one tap takes the fare, no change to give.
+func collect() -> void:
+	if not done and due == 0:
 		_finish("exact", fare)
 
 

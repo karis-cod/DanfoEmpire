@@ -9,6 +9,10 @@ signal day_started(day: int, route_id: String)
 @warning_ignore("unused_signal")
 signal stop_started(stop_index: int, stop_count: int)
 @warning_ignore("unused_signal")
+signal stop_arrived(crowd: int, seats_free: int)  # at the stop: call the fare (Passengers.call_fare)
+@warning_ignore("unused_signal")
+signal fuel_ran_out(cost: int)               # tank empty on the way: roadside fuel bought
+@warning_ignore("unused_signal")
 signal stop_cleared(stop_index: int)        # last passenger at the stop served or gone
 @warning_ignore("unused_signal")
 signal day_ended(ledger: Dictionary)

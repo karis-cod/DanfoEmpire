@@ -68,6 +68,7 @@ func _run() -> void:
 	check_save()
 	check_meter_levels()
 	check_crew()
+	check_management()
 
 
 # Placeholder change.gd examples; Karris replaces these with docs/RULES.md examples.
@@ -121,6 +122,8 @@ func check_walk_off() -> void:
 	var goodwill: int = GameState.goodwill
 	var before: int = _left
 	for i: int in 200:
+		if pax.awaiting_call:
+			pax.call_fare("normal")
 		pax.tick(0.1)
 	expect_equal(_left > before, true, "a passenger walks off when ignored")
 	expect_equal(GameState.goodwill < goodwill, true, "walk-off costs goodwill")
@@ -148,10 +151,13 @@ func check_full_day() -> void:
 	expect_equal(cards[0] >= 2, true, "at least 2 event cards in a day")
 	expect_equal(int(_ledger["earned"]) - int(_ledger["spent"]), GameState.cash - cash, "ledger adds up to the cash change")
 	var fares: int = 0
+	var costs: int = 0
 	for line: Dictionary in _ledger["lines"]:
 		if line["id"] == "fares":
 			fares = int(line["amount"])
-	expect_equal(fares > int(Data.find("routes", "routes", "yaba")["fuel"]), true, "perfect change earns more than fuel")
+		elif line["id"] in ["fuel", "roadside_fuel", "delivery"]:
+			costs -= int(line["amount"])
+	expect_equal(fares > costs, true, "perfect change earns more than fuel and the owner's delivery")
 	meters = null
 
 
@@ -192,8 +198,12 @@ func _bot_step(pax: Passengers, c: Change, ev: Events) -> void:
 		while not ev.can_afford(pick):
 			pick += 1
 		ev.choose(pick)
+	elif pax.awaiting_call:
+		pax.call_fare("normal")
 	elif not pax.current.is_empty() and not c.done:
-		if bool(pax.current["fake"]):
+		if bool(pax.current.get("exact", false)):
+			c.collect()
+		elif bool(pax.current["fake"]):
 			c.reject_note()
 		elif int(pax.current["discount"]) > 0 and not bool(pax.current["decided"]):
 			pax.refuse_discount()
@@ -243,21 +253,23 @@ func check_meter_levels() -> void:
 	GameState.park = 20
 	expect_equal(ev.boosted_by(Data.find("events", "cards", "park_dues")).size(), 1, "park trouble: tout card says why")
 
-	# Goodwill 80: patience up 15%; riders: route range + 1. Park 20: one fewer at stop 1.
+	# Goodwill 80: patience up 15%; crowd: route range + 1. Park 20: one fewer at stop 1.
 	GameState.goodwill = 80
 	var pax: Passengers = Passengers.new()
 	EventBus.stop_started.emit(1, 4)
-	var waiting: int = pax.waiting()
-	var riders: Array = Data.find("routes", "routes", "yaba")["riders"] as Array
-	expect_equal(waiting >= int(riders[0]) + 1 and waiting <= int(riders[1]) + 1, true, "well liked: one more rider")
+	pax.tick(10.0)
+	var riders: Array = Data.find("routes", "routes", "yaba")["crowd"] as Array
+	expect_equal(pax.crowd >= int(riders[0]) + 1 and pax.crowd <= int(riders[1]) + 1, true, "well liked: one more in the crowd")
+	pax.call_fare("cheap")
 	pax.tick(10.0)
 	var base: float = float(Data.find("passengers", "types", str(pax.current["type"]))["patience"])
-	expect_equal(float(pax.current["patience"]), float(GameState.pct(int(base * 10), GameState.mod("patience_pct"))) / 10.0, "well liked: more patience")
+	expect_equal(float(pax.current["patience"]), float(GameState.pct(int(base * 10), GameState.mod("patience_pct") + int(Data.game()["fare_calls"]["cheap"]["patience_pct"]))) / 10.0, "well liked, cheap fare: more patience")
 	expect_equal(GameState.mod("patience_pct"), 15 + 10, "Goodwill 80 and Sola both add patience")
 	GameState.goodwill = 50
 	EventBus.stop_started.emit(0, 4)
-	expect_equal(pax.waiting() >= maxi(int(riders[0]) - 1, 1) and pax.waiting() <= int(riders[1]) - 1, true,
-		"park trouble: one fewer rider at stop 1")
+	pax.tick(10.0)
+	expect_equal(pax.crowd >= maxi(int(riders[0]) - 1, 1) and pax.crowd <= int(riders[1]) - 1, true,
+		"park trouble: one fewer in the crowd at stop 1")
 	GameState.reset()
 
 
@@ -536,6 +548,64 @@ func check_crew() -> void:
 	expect_equal(SaveStore.is_unlocked("test_bus", 99), true, "stays unlocked")
 	expect_equal(SaveStore.reputation(), 0, "reputation spent")
 	expect_equal(SaveStore.is_unlocked("classic", 0), true, "open from the start")
+	GameState.reset()
+
+
+# The manager's jobs: fare call and seats, squeezing in, exact payers, fuel, the owner.
+func check_management() -> void:
+	var loop: DayLoop = DayLoop.new()
+	var meters: Meters = Meters.new()
+	var pax: Passengers = Passengers.new()
+	var c: Change = Change.new()
+	loop.start_run(false)
+	Rng.seed_with(3)
+	GameState.fuel_price = 30
+	var cash: int = GameState.cash
+	loop.choose_route("yaba", 100)
+	expect_equal(GameState.cash, cash - 50 * 30, "fill up at today's price")
+	expect_equal(GameState.fuel, 100 - loop.fuel_need("yaba"), "the drive to the first stop burns fuel")
+	pax.tick(10.0)
+	expect_equal(pax.awaiting_call, true, "at the stop, the crowd waits for the fare call")
+	var cheap: int = int(pax.preview("cheap")["board"])
+	var high: int = int(pax.preview("high")["board"])
+	expect_equal(cheap >= high, true, "cheap fare: at least as many board as high")
+	expect_equal(int(pax.preview("high")["fare"]) > int(pax.preview("cheap")["fare"]), true, "high fare costs more")
+	pax.tick(10.0)
+	expect_equal(pax.current.is_empty(), true, "nobody boards before the call")
+	# A full bus: only the free seats board; squeezing packs more in and wears the bus.
+	for i: int in GameState.seats() - 1:
+		GameState.onboard.append(9)
+	expect_equal(int(pax.preview("cheap")["board"]), 1, "one free seat: one boards")
+	var extra: int = int(pax.preview("cheap")["extra"])
+	var bus: int = GameState.bus
+	pax.call_fare("cheap", true)
+	expect_equal(pax.waiting(), 1 + extra, "squeezed riders join the queue")
+	expect_equal(GameState.bus, bus - extra * int(Data.game()["squeeze"]["bus_per_extra"]), "squeezing wears the bus")
+	expect_equal(GameState.mod("card_weight_officer") > 0 or extra == 0, true, "squeezing draws officers")
+	# Exact payer: only Collect ends it.
+	EventBus.passenger_arrived.emit({"id": "x", "exact": true, "paid": 200, "fare": 200, "fake": false, "discount": 0})
+	expect_equal(c.done, false, "exact payer waits for Collect")
+	cash = GameState.cash
+	c.collect()
+	expect_equal(GameState.cash, cash + 200, "Collect takes the fare")
+	# Empty tank: roadside fuel at the mark-up.
+	GameState.fuel = 0
+	GameState.card_after = []
+	cash = GameState.cash
+	EventBus.stop_cleared.emit(0)
+	var need: int = loop.fuel_need("yaba")
+	var mult: int = int(Data.game()["fuel"]["roadside_mult"])
+	expect_equal(GameState.cash <= cash - need * 30 * mult, true, "empty tank: roadside fuel costs more")
+	# The owner: three missed deliveries and he takes the bus.
+	GameState.reset()
+	loop.start_run(false)
+	GameState.owner_strikes = 2
+	GameState.cash = 0
+	loop.choose_route("yaba", 0)
+	GameState.cash = -500
+	EventBus.stop_cleared.emit(3)
+	expect_equal(GameState.ended_reason, "owner_took_bus", "third missed delivery: the owner takes his bus")
+	meters = null
 	GameState.reset()
 
 

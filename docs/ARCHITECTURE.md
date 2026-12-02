@@ -53,6 +53,8 @@ scripts/         smoke.sh, build_apk.sh
 signal run_started(seed: int, is_daily: bool)
 signal day_started(day: int, route_id: String)
 signal stop_started(stop_index: int, stop_count: int)
+signal stop_arrived(crowd: int, seats_free: int)  # added 2 Dec: at the stop, waiting for the fare call
+signal fuel_ran_out(cost: int)              # added 2 Dec: empty tank, roadside fuel bought
 signal stop_cleared(stop_index: int)        # added 1 Dec by Hero, Karris to confirm
 signal day_ended(ledger: Dictionary)        # {"earned": int, "spent": int, "lines": [{"id": "fares", "amount": int}, ...]}
 signal run_ended(reason: String)            # see section 8
@@ -85,8 +87,9 @@ UI rule: screens listen to signals to update, and call one system function per t
 
 | System | Function | Called by |
 |---|---|---|
-| `day_loop.gd` | `start_run(is_daily: bool, bus_type := "classic", driver := "sola")`, `choose_route(route_id: String)`, `next_day()` | Crew screen (via Route), Morning, Evening |
-| `change.gd` | `add_note(value: int)`, `remove_note(value: int)`, `reject_note()` | Route scene |
+| `day_loop.gd` | `start_run(is_daily: bool, bus_type := "classic", driver := "sola")`, `choose_route(route_id: String, fill := 0)` (fill = tank level to buy up to), `fuel_need(route_id) -> int` (per leg), `next_day()` | Crew screen (via Route), Morning, Evening |
+| `passengers.gd` | `call_fare(call: String, squeeze := false)` ("cheap" / "normal" / "high"), `preview(call) -> {board, extra, fare}` | Route scene (fare call panel) |
+| `change.gd` | `add_note(value: int)`, `remove_note(value: int)`, `reject_note()`, `collect()` (exact payers) | Route scene |
 | `passengers.gd` | `grant_discount()`, `refuse_discount()` | Route scene (Student) |
 | `passengers.gd` | `tick(delta: float)`: patience and the gap between passengers (added 1 Dec, Karris to confirm) | Route scene `_process`, tests, balance sim |
 | `events.gd` | `choose(choice_index: int)`, `can_afford(choice_index: int) -> bool`, `visible_choices() -> Array[int]` (hides upgrade choices you do not own) | Event card scene |
@@ -99,7 +102,7 @@ UI rule: screens listen to signals to update, and call one system function per t
 
 Systems change cash and meters only through `GameState.apply(effects: Dictionary)` (same shape as event card `effects`). It clamps meters and emits `cash_changed` / `meter_changed`. `Meters` listens and ends the run. Upgrade effects are read where they apply with `GameState.upgrade_mod(key)`, the sum of that key over owned upgrades' `mods` in `upgrades.json`. Upgrades have 3 levels (`GameState.upgrades` is id -> level). Systems read every effect through `GameState.mod(key)` = upgrade mods + meter level mods + the bus, driver and paint mods (`data/crew.json`, paints in `upgrades.json`). Meter levels: `GameState.meter_mod(key)` sums the `mods` of the levels in `meter_effects.json` that are on now; `GameState.meter_levels()` lists them for the screens.
 
-Flow between stops: on `stop_cleared`, `DayLoop` either starts the next stop or (2 to 3 times a day, `cards_per_day` in `game.json`) emits `event_card_requested`. `Events` picks a card and emits `event_card_shown`; after `choose()` it emits `event_choice_made` and `DayLoop` starts the next stop. The Route scene pauses `Passengers.tick` while the card is on screen. Ledger line ids: `fares`, `change_lost`, `fuel`, `cards`; `earned − spent` is exactly the day's cash change. `Data.load_file(name)` / `Data.find(file, list_key, id)` read `data/*.json`.
+Flow between stops: on `stop_cleared`, `DayLoop` either starts the next stop or (2 to 3 times a day, `cards_per_day` in `game.json`) emits `event_card_requested`. `Events` picks a card and emits `event_card_shown`; after `choose()` it emits `event_choice_made` and `DayLoop` starts the next stop. The Route scene pauses `Passengers.tick` while the card is on screen. A stop: the drive burns fuel (`GameState.fuel`; empty = roadside fuel at `roadside_mult`), riders whose stop it is get off (`GameState.onboard` holds each rider's stop), the crowd gathers and `stop_arrived` fires; nobody boards until `call_fare`. Seats come from the bus (`crew.json` `seats`). The owner's `delivery` is paid as the last stop clears; a miss adds to `GameState.owner_strikes`, and `Meters` ends the run (`owner_took_bus`) at `owner_strikes` in `game.json`. Ledger line ids: `fares`, `change_lost`, `fuel`, `roadside_fuel`, `cards`, `delivery`; `earned − spent` is exactly the day's cash change. `Data.load_file(name)` / `Data.find(file, list_key, id)` read `data/*.json`.
 
 ## 7. Money and change rules
 
@@ -114,7 +117,7 @@ Flow between stops: on `stop_cleared`, `DayLoop` either starts the next stop or 
 - Checked immediately after each change: Bus = 0, Goodwill = 0, Park = 0, Park = 100.
 - Checked at the end of each day: Cash below the debt limit.
 - **[OPEN]** If two endings trigger at the same moment, which wins? Proposed order: Bus, Goodwill, Park 0, Park 100, Cash. Karris confirms in `docs/RULES.md`.
-- `run_ended(reason)` reasons: `broke`, `no_goodwill`, `bus_dead`, `park_locked_out`, `park_takeover`, `week_complete`.
+- `run_ended(reason)` reasons: `broke`, `owner_took_bus`, `no_goodwill`, `bus_dead`, `park_locked_out`, `park_takeover`, `week_complete`.
 
 ## 9. Data files
 

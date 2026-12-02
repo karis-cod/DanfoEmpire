@@ -1,5 +1,5 @@
 {
-  "_note": "DRAFT by Hero while Karris is not available yet. Karris owns this file: change freely. Hints are in docs/COPY.md.",
+  "_note": "DRAFT by Hero while Karris is not available yet. Karris owns this file: change freely. Hints are in docs/COPY.md. crowd: people waiting at each stop (how many board depends on the fare call and free seats). fuel_per_leg: tank units burnt driving to each stop (tank holds 100).",
   "routes": [
     {
       "id": "yaba",
@@ -15,13 +15,13 @@
         150,
         300
       ],
-      "riders": [
-        2,
-        3
-      ],
-      "fuel": 800,
       "wear": 2,
-      "unlock_cost": 0
+      "unlock_cost": 0,
+      "crowd": [
+        4,
+        6
+      ],
+      "fuel_per_leg": 7
     },
     {
       "id": "oshodi",
@@ -38,13 +38,13 @@
         200,
         450
       ],
-      "riders": [
-        3,
-        4
-      ],
-      "fuel": 1200,
       "wear": 3,
-      "unlock_cost": 0
+      "unlock_cost": 0,
+      "crowd": [
+        6,
+        8
+      ],
+      "fuel_per_leg": 8
     },
     {
       "id": "ikorodu",
@@ -62,13 +62,13 @@
         300,
         600
       ],
-      "riders": [
-        2,
-        3
-      ],
-      "fuel": 2000,
       "wear": 3,
-      "unlock_cost": 0
+      "unlock_cost": 0,
+      "crowd": [
+        4,
+        6
+      ],
+      "fuel_per_leg": 11
     },
     {
       "id": "ojuelegba",
@@ -84,13 +84,13 @@
         150,
         300
       ],
-      "riders": [
-        3,
-        4
-      ],
-      "fuel": 900,
       "wear": 3,
-      "unlock_cost": 0
+      "unlock_cost": 0,
+      "crowd": [
+        6,
+        8
+      ],
+      "fuel_per_leg": 8
     },
     {
       "id": "obalende",
@@ -107,13 +107,13 @@
         250,
         500
       ],
-      "riders": [
-        2,
-        3
-      ],
-      "fuel": 1300,
       "wear": 2,
-      "unlock_cost": 0
+      "unlock_cost": 0,
+      "crowd": [
+        4,
+        6
+      ],
+      "fuel_per_leg": 9
     },
     {
       "id": "mile12",
@@ -130,13 +130,13 @@
         200,
         400
       ],
-      "riders": [
-        3,
-        4
-      ],
-      "fuel": 1100,
       "wear": 4,
-      "unlock_cost": 0
+      "unlock_cost": 0,
+      "crowd": [
+        6,
+        8
+      ],
+      "fuel_per_leg": 7
     },
     {
       "id": "ojota",
@@ -154,13 +154,13 @@
         200,
         450
       ],
-      "riders": [
-        2,
-        4
-      ],
-      "fuel": 1400,
       "wear": 3,
-      "unlock_cost": 0
+      "unlock_cost": 0,
+      "crowd": [
+        4,
+        8
+      ],
+      "fuel_per_leg": 8
     }
   ]
 }

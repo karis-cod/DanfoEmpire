@@ -162,7 +162,7 @@ Agreed to do together later, not now.
 - **Run end screen** (screen 7): replace the placeholder overlay; reasons, score, new best, Play again.
 - **Settings** (screen 8): sound on/off (`AudioBus.muted` already exists), music on/off, high-contrast.
 - ~~**Unlocks and reputation**~~ (DONE 2 Dec as the "Your crew" screen: buses and drivers unlock with reputation). Could also lock routes later.
-- **Gameplay overhaul** (next, agreed 2 Dec): the core loop feels like "fare minus change" subtraction, not managing a bus. Design questions first, then build.
+- ~~**Gameplay overhaul**~~ (DONE 2 Dec): fare call each stop, seats and squeezing, exact payers, fuel tank, owner's delivery with 3 strikes. Needs the balance sim and a phone test.
 - **Tutorial** (after the overhaul): a full how-to-play covering every mechanic and meter.
 - **Daily route with share text** (Should): seeded run, same for everyone on a date (`Rng.daily_seed` exists).
 - **Balance simulator** (Day 5): `tools/balance_sim.gd`, 1,000 runs per bot. Every price and card number is a placeholder until then.

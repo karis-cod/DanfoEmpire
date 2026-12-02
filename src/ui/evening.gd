@@ -11,7 +11,8 @@ const GOOD: Color = Color("#7BD99B")  # Good #1F7A45 lightened for the dark back
 const BAD: Color = Color("#FF8A80")   # Bad #B3261E lightened for the dark background
 const METERS: Array[String] = ["goodwill", "bus", "park"]
 const METER_NAMES: Dictionary = {"goodwill": "Goodwill", "bus": "Bus", "park": "Park"}
-const LEDGER_NAMES: Dictionary = {"fares": "Fares", "change_lost": "Wrong change", "fuel": "Fuel", "cards": "Event cards"}
+const LEDGER_NAMES: Dictionary = {"fares": "Fares", "change_lost": "Wrong change", "fuel": "Fuel",
+	"roadside_fuel": "Roadside fuel", "cards": "Event cards", "delivery": "Owner's delivery"}
 
 var loop: DayLoop
 var _box: VBoxContainer
@@ -90,6 +91,8 @@ func _add_ledger(ledger: Dictionary) -> void:
 
 func _warnings() -> Array[String]:
 	var out: Array[String] = []
+	if not GameState.delivery_paid:
+		out.append("Could not pay the owner! Strike %d of %d." % [GameState.owner_strikes, int(Data.game()["owner_strikes"])])
 	if GameState.cash < 0:
 		out.append("In debt: −₦%d. Limit ₦%d." % [absi(GameState.cash), int(Data.game()["debt_limit"])])
 	for m: String in METERS:

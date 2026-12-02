@@ -23,6 +23,7 @@ const END_TEXT: Dictionary = {
 	"bus_dead": "Bus breaks down for good.",
 	"park_locked_out": "Locked out of the park.",
 	"park_takeover": "The union takes over your bus.",
+	"owner_took_bus": "The owner took his bus back.",
 	"week_complete": "You survived the week!",
 }
 
@@ -63,6 +64,10 @@ var _travel_levels: Label
 var _travel_bus: BusArt
 var _travel_tween: Tween
 var _overlay_box: VBoxContainer
+var _call: Control           # at a stop: crowd, seats and the Cheap / Normal / High fare call
+var _call_box: VBoxContainer
+var _squeeze: bool = false
+var _collect: Button
 
 
 func _ready() -> void:
@@ -77,6 +82,10 @@ func _ready() -> void:
 	EventBus.passenger_left.connect(_on_left)
 	EventBus.run_ended.connect(_on_run_ended)
 	EventBus.meter_changed.connect(_on_meter_changed)
+	EventBus.stop_arrived.connect(_on_stop_arrived)
+	EventBus.fuel_ran_out.connect(func(cost: int) -> void:
+		_say("Tank empty! Roadside fuel ▼ −₦%d" % cost, BAD)
+		AudioBus.play("danger"))
 	if SaveStore.take_loaded():
 		_resume()
 	else:
@@ -128,6 +137,67 @@ func _on_stop_started(stop_index: int, stop_count: int) -> void:
 	_show_travel("On the way to %s…" % stops[stop_index])
 
 
+# Seats and fuel beside the passenger: the two things the fare call and the drive use up.
+func _status() -> String:
+	return "Seats free %d/%d\nFuel %d" % [GameState.seats_free(), GameState.seats(), GameState.fuel]
+
+
+# At the stop: the crowd waits for the fare call. One tap; the last call is highlighted.
+func _on_stop_arrived(crowd: int, seats_free: int) -> void:
+	_travel.visible = false
+	if _travel_tween != null:
+		_travel_tween.kill()
+	_squeeze = false
+	_fill_call(crowd, seats_free)
+	_call.visible = true
+
+
+func _fill_call(crowd: int, seats_free: int) -> void:
+	for c: Node in _call_box.get_children():
+		c.queue_free()
+	_call_box.add_child(_centred(_stop.text, 48, INK))
+	_call_box.add_child(_centred("%d waiting · %d seats free · Fuel %d" % [crowd, seats_free, GameState.fuel], 44, MUTED))
+	_call_box.add_child(_centred("Call your fare", 72, INK))
+	var hint: String = "High fare: more per rider, fewer board. Cheap: full bus, Goodwill up."
+	_call_box.add_child(_centred(hint if GameState.day <= 2 else "", 36, MUTED))
+	var spacer: Control = Control.new()
+	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_call_box.add_child(spacer)
+	var extra: int = int(_pax.preview("cheap")["extra"])
+	if extra > 0:  # more people than seats at some price: offer to pack them in
+		var sq: Button = Button.new()
+		sq.text = "Squeeze extra riders: %s\nMore cash · Bus wears · officers likelier" % ("ON" if _squeeze else "OFF")
+		_style_button(sq, BAD if _squeeze else MUTED, 38, 150)
+		sq.pressed.connect(func() -> void:
+			_squeeze = not _squeeze
+			_fill_call(crowd, seats_free))
+		_call_box.add_child(sq)
+	var calls: Dictionary = Data.game()["fare_calls"] as Dictionary
+	for id: String in calls:
+		var p: Dictionary = _pax.preview(id)
+		var board: int = int(p["board"]) + (int(p["extra"]) if _squeeze else 0)
+		var b: Button = Button.new()
+		b.text = "%s  ₦%d  ·  %d board" % [(calls[id] as Dictionary)["name"], int(p["fare"]), board]
+		var picked: bool = id == GameState.fare_call
+		_style_button(b, YELLOW if picked else PAPER, 52, 170, INK)
+		if picked:
+			for state: String in ["normal", "hover"]:
+				var sb: StyleBoxFlat = b.get_theme_stylebox(state) as StyleBoxFlat
+				sb.set_border_width_all(6)
+				sb.border_color = INK
+		b.pressed.connect(func() -> void:
+			_call.visible = false
+			_pax.call_fare(id, _squeeze))
+		_call_box.add_child(b)
+
+
+func _centred(text: String, size: int, color: Color) -> Label:
+	var l: Label = _label(text, size, color)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return l
+
+
 # Loading state between stops: the bus drives across while Passengers counts the trip.
 func _show_travel(text: String) -> void:
 	_travel_text.text = text
@@ -169,19 +239,25 @@ func _on_passenger_arrived(p: Dictionary) -> void:
 	_bubble.text = str(p["line"])
 	_figure.color = TYPE_COLOURS.get(str(p["type"]), MUTED) as Color
 	_type.text = str(p["name"])
-	_waiting.text = "+%d waiting" % _pax.waiting() if _pax.waiting() > 0 else ""
+	_waiting.text = ("+%d waiting\n" % _pax.waiting() if _pax.waiting() > 0 else "") + _status()
 	_paid.text = "Paid ₦%d · Fare ₦%d" % [int(p["paid"]), int(p["fare"])]
+	# Exact payers: one tap on Collect, no notes.
+	var exact: bool = bool(p.get("exact", false))
+	_collect.visible = exact
+	_collect.text = "Collect ₦%d" % int(p["fare"])
 	# Their request sits right under the price, with its buttons on the same row.
 	var asks: bool = int(p["discount"]) > 0 and not bool(p["decided"])
 	_grant.visible = asks
 	_refuse.visible = asks
 	_reject.visible = fake  # the tell: a faded note, and only then a Reject button
-	_choice_row.visible = asks or fake
-	_ask.text = "Wants ₦%d off" % int(p["discount"]) if asks else "Faded note!"
+	_choice_row.visible = asks or fake or exact
+	_ask.text = "Wants ₦%d off" % int(p["discount"]) if asks else "Faded note!" if fake else "Exact fare!"
 	_grant.text = "Grant"
-	_msg.text = "Tap notes to give change" if GameState.day == 1 else ""
+	_msg.text = ("Tap Collect" if exact else "Tap notes to give change") if GameState.day == 1 else ""
 	_msg.add_theme_color_override("font_color", SAND)
 	_set_taps_enabled(true)
+	for b: Button in _note_buttons:
+		b.disabled = exact
 	if not bool(p["decided"]):  # a new passenger, not the re-announce after a discount
 		_figure.pivot_offset = Vector2(_figure.size.x / 2, _figure.size.y)
 		_figure.scale = Vector2(0.4, 0.4)
@@ -254,7 +330,7 @@ func _say(text: String, color: Color) -> void:
 func _set_taps_enabled(on: bool) -> void:
 	for b: Button in _note_buttons:
 		b.disabled = not on
-	for b: Button in [_grant, _refuse, _reject]:
+	for b: Button in [_grant, _refuse, _reject, _collect]:
 		b.disabled = not on
 	for c: Node in _given.get_children():
 		(c as Button).disabled = not on
@@ -294,6 +370,7 @@ func _build_ui() -> void:
 	_build_passenger_area()
 	_build_sheet()
 	_build_travel()
+	_build_call()
 	_morning = Morning.new()
 	_morning.loop = _loop
 	add_child(_morning)
@@ -392,6 +469,8 @@ func _build_sheet() -> void:
 	_grant = _choice_button("Grant", Color("#1F7A45"), _pax.grant_discount)
 	_refuse = _choice_button("Refuse", Color("#B3261E"), _pax.refuse_discount)
 	_reject = _choice_button("Reject", Color("#B3261E"), _change.reject_note)
+	_collect = _choice_button("Collect", Color("#1F7A45"), _change.collect)
+	_collect.set_meta("sound", "cash")
 
 	_due = _label("", 130, YELLOW)
 	_due.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -471,6 +550,25 @@ func _build_travel() -> void:
 	_travel_levels.anchor_bottom = 0.68
 	_travel_levels.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_travel.add_child(_travel_levels)
+
+
+func _build_call() -> void:
+	_call = ColorRect.new()
+	(_call as ColorRect).color = Color("#F6ECD9")
+	_call.anchor_right = 1.0
+	_call.anchor_top = 0.16
+	_call.anchor_bottom = 1.0
+	_call.visible = false
+	add_child(_call)
+	var margin: MarginContainer = MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side: String in ["left", "right", "top"]:
+		margin.add_theme_constant_override("margin_" + side, 48)
+	margin.add_theme_constant_override("margin_bottom", 48 + _safe_bottom())
+	_call.add_child(margin)
+	_call_box = VBoxContainer.new()
+	_call_box.add_theme_constant_override("separation", 24)
+	margin.add_child(_call_box)
 
 
 func _build_overlay() -> void:

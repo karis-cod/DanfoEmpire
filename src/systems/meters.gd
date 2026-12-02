@@ -25,7 +25,9 @@ func _on_meter_changed(meter: String, _old: int, new_value: int) -> void:
 func _on_day_ended(_ledger: Dictionary) -> void:
 	if GameState.ended_reason != "":
 		return
-	if GameState.cash < -int(Data.game()["debt_limit"]):
+	if GameState.owner_strikes >= int(Data.game()["owner_strikes"]):
+		_end("owner_took_bus")
+	elif GameState.cash < -int(Data.game()["debt_limit"]):
 		_end("broke")
 	elif GameState.day >= int(Data.game()["days_in_week"]):
 		_end("week_complete")

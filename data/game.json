@@ -1,5 +1,5 @@
 {
-  "start": { "cash": 2000, "goodwill": 50, "bus": 80, "park": 50 },
+  "start": { "cash": 2000, "goodwill": 50, "bus": 80, "park": 50, "fuel": 50 },
   "debt_limit": 5000,
   "danger_at": 20,
   "days_in_week": 7,
@@ -11,6 +11,15 @@
   "cards_per_day": [2, 3],
   "card_repeat_after": 0.7,
   "shop_from_day": 2,
+  "fare_calls": {
+    "cheap": { "name": "Cheap", "fare_pct": -25, "accept_pct": 100, "patience_pct": 15, "goodwill": 2 },
+    "normal": { "name": "Normal", "fare_pct": 0, "accept_pct": 70, "patience_pct": 0, "goodwill": 0 },
+    "high": { "name": "High", "fare_pct": 40, "accept_pct": 40, "patience_pct": -20, "goodwill": -1 }
+  },
+  "squeeze": { "max_extra": 3, "bus_per_extra": 1, "officer_card_pct_per_extra": 40 },
+  "exact_pay_pct": 40,
+  "fuel": { "tank": 100, "price": [25, 40], "roadside_mult": 2 },
+  "owner_strikes": 3,
   "option_luck_per_level": 3,
   "reputation": { "per_day": 10, "week_bonus": 30 },
   "routes_per_day": 3,

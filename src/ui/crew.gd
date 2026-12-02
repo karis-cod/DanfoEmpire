@@ -99,11 +99,14 @@ func _option(entry: Dictionary, picked: String) -> Button:
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.custom_minimum_size = Vector2(0, 150)
 	b.add_theme_font_size_override("font_size", 36)
-	b.text = "%s\n%s" % [entry["name"], entry["desc"]]
+	var desc: String = str(entry["desc"])
+	if entry.has("seats"):  # buses: seats and the owner's daily delivery
+		desc += "\n%d seats · owner wants ₦%d a day" % [int(entry["seats"]), int(entry["delivery"])]
+	b.text = "%s\n%s" % [entry["name"], desc]
 	var bg: Color = YELLOW if id == picked else PAPER
 	if not unlocked:
 		bg = CREAM.darkened(0.08)
-		b.text = "%s  ·  Unlock for %d reputation\n%s" % [entry["name"], cost, entry["desc"]]
+		b.text = "%s  ·  Unlock for %d reputation\n%s" % [entry["name"], cost, desc]
 		b.disabled = SaveStore.reputation() < cost
 	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
 		var sb: StyleBoxFlat = StyleBoxFlat.new()
