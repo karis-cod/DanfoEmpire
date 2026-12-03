@@ -215,7 +215,7 @@ func _make() -> Dictionary:
 	p["paid"] = paid
 	p["stop"] = stop
 	var lines: Array = type["lines"] as Array
-	p["line_index"] = Rng.int_range(0, lines.size() - 1)  # also picks the voice clip
+	p["line_index"] = Rng.int_range(0, lines.size() - 1)
 	p["line"] = str(lines[int(p["line_index"])]).format({"stop": stop})
 	var patience_pct: int = GameState.mod("patience_pct") + int(_call(GameState.fare_call)["patience_pct"])
 	p["patience"] = float(GameState.pct(int(float(type["patience"]) * 10), patience_pct)) / 10.0

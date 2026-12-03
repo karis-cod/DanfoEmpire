@@ -1,7 +1,6 @@
 # Sound for the whole game. Listens to EventBus and plays effects by itself, so systems
 # and screens never need to know about audio. Also gives every Button a tap sound,
 # a press bounce and a short vibration. Files: assets/audio/ (CC0, see CREDITS.md).
-# Passenger voices: assets/voices/<type>_<line index>.ogg, played when the file exists.
 extends Node
 
 const SOUNDS: Dictionary = {
@@ -27,7 +26,6 @@ var muted: bool = false:
 var _enabled: bool = DisplayServer.get_name() != "headless"
 var _sfx: Array[AudioStreamPlayer] = []  # round-robin, so sounds overlap instead of cutting off
 var _next: int = 0
-var _voice: AudioStreamPlayer
 var _loops: Dictionary = {}  # name -> AudioStreamPlayer
 var _streams: Dictionary = {}
 
@@ -39,9 +37,6 @@ func _ready() -> void:
 		sfx.volume_db = float(cfg["sfx_db"])
 		add_child(sfx)
 		_sfx.append(sfx)
-	_voice = AudioStreamPlayer.new()
-	_voice.volume_db = float(cfg["voice_db"])
-	add_child(_voice)
 	for name: String in LOOPS:
 		var p: AudioStreamPlayer = AudioStreamPlayer.new()
 		var stream: AudioStreamOggVorbis = load(str(LOOPS[name])) as AudioStreamOggVorbis
@@ -100,10 +95,6 @@ func _on_passenger_arrived(p: Dictionary) -> void:
 	if bool(p.get("decided", false)):
 		return  # re-announced after a discount choice, not a new passenger
 	play("arrive")
-	var voice: AudioStream = _stream("res://assets/voices/%s_%d.ogg" % [p.get("type", ""), int(p.get("line_index", 0))])
-	if voice != null and _enabled:
-		_voice.stream = voice
-		_voice.play()
 
 
 func _on_served(result: String) -> void:
