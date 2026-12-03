@@ -35,6 +35,7 @@ const TAP: int = 132         # minimum touch target (48dp)
 const HUD_H: int = 236       # the top bar's height below the safe area
 const GUTTER: int = 48       # side margin
 const SCROLL_DEADZONE: int = 40  # a drag shorter than this is still a tap
+const LOCKED: Color = Color(0.75, 0.75, 0.75, 0.5)  # modulate for art and names you cannot have yet
 
 const DANFO: FontFile = preload("res://assets/fonts/Danfo.ttf")
 const BALOO: FontFile = preload("res://assets/fonts/Baloo2.ttf")
