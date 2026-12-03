@@ -4356,6 +4356,327 @@
      ]
     }
    ]
+  },
+  {
+   "id": "obalende_checkpoint",
+   "title": "Obalende checkpoint",
+   "routes": [
+    "obalende"
+   ],
+   "text": "Officer Bello's men stop every bus at the Obalende checkpoint.",
+   "icon": "officer",
+   "weight": 15,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Show your papers",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "They read every page. Passengers sigh."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "\"All correct. Move.\""
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -4,
+        "park": -1
+       },
+       "result": "They find a small fault and keep you long."
+      }
+     ],
+     "set_flags": [
+      "careful"
+     ]
+    },
+    {
+     "label": "Settle them ₦500",
+     "cost": 500,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "Waved through. A passenger shakes her head."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -2,
+        "cash": -300
+       },
+       "result": "\"Na only this?\" They take more."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "park": -6
+       },
+       "result": "A senior officer sees it. The park hears."
+      }
+     ],
+     "set_flags": [
+      "bribed"
+     ]
+    },
+    {
+     "label": "Argue your rights",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "park": -3
+       },
+       "result": "You win, but the officers remember your bus."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 3,
+        "park": -2
+       },
+       "result": "Passengers cheer you on."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -5,
+        "bus": -3
+       },
+       "result": "They impound you for an hour."
+      }
+     ],
+     "set_flags": [
+      "stood_rights"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "mile12_market",
+   "title": "Market day at Mile 12",
+   "routes": [
+    "mile12"
+   ],
+   "text": "Traders with heavy loads crowd your door.",
+   "icon": "crowd",
+   "weight": 15,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Load them all, charge for loads",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "cash": 600,
+        "bus": -4
+       },
+       "result": "Yams on the roof, pepper on the seats. Good money."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "cash": 900,
+        "bus": -6,
+        "goodwill": -2
+       },
+       "result": "Packed to the roof. The springs groan."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "cash": 300,
+        "bus": -8
+       },
+       "result": "A sack of onions bursts. The bus smells for days."
+      }
+     ],
+     "set_flags": [
+      "hustler"
+     ]
+    },
+    {
+     "label": "Passengers only",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "The traders shout after you."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -1
+       },
+       "result": "Another bus takes them. Fair enough."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -4,
+        "park": -1
+       },
+       "result": "A market leader complains to the park."
+      }
+     ],
+     "set_flags": [
+      "careful"
+     ]
+    },
+    {
+     "label": "Hire a loader ₦300",
+     "cost": 300,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": 3
+       },
+       "result": "Quick loading, happy traders."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": 5
+       },
+       "result": "The mama traders bless your bus."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": 1,
+        "bus": -2
+       },
+       "result": "The loader drops a crate on your door."
+      }
+     ],
+     "set_flags": [
+      "kind"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ikorodu_long_road",
+   "title": "Long road to Ikorodu",
+   "routes": [
+    "ikorodu"
+   ],
+   "text": "The engine is hot after the long highway.",
+   "icon": "engine",
+   "weight": 15,
+   "breakdown": true,
+   "requires_flags": [],
+   "choices": [
+    {
+     "label": "Rest the engine",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "goodwill": -3
+       },
+       "result": "Ten minutes by the road. Passengers grumble."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "goodwill": -2
+       },
+       "result": "A cool breeze. Short stop."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "goodwill": -5
+       },
+       "result": "It takes forever to cool. Two passengers walk."
+      }
+     ],
+     "set_flags": [
+      "careful"
+     ]
+    },
+    {
+     "label": "Push on",
+     "cost": 0,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": -6
+       },
+       "result": "Steam from the bonnet, but you make it."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": -3
+       },
+       "result": "It holds. Just."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -10,
+        "goodwill": -3
+       },
+       "result": "The engine cuts out on the bridge."
+      }
+     ],
+     "set_flags": [
+      "reckless"
+     ]
+    },
+    {
+     "label": "Top up coolant ₦400",
+     "cost": 400,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": 2
+       },
+       "result": "Cool engine, smooth ride."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": 4
+       },
+       "result": "The roadside mechanic tightens a hose too."
+      },
+      {
+       "weight": 1,
+       "effects": {
+        "bus": -2
+       },
+       "result": "Wrong coolant. It boils again."
+      }
+     ],
+     "set_flags": [
+      "good_fix"
+     ]
+    }
+   ]
   }
  ]
 }

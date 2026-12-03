@@ -107,6 +107,8 @@ func _eligible(card: Dictionary, base_count: int) -> bool:
 	var id: String = str(card["id"])
 	if card.has("max_fuel") and GameState.fuel > int(card["max_fuel"]):
 		return false  # e.g. "Fuel light is on" only shows when the tank is low
+	if card.has("routes") and not GameState.route_id in (card["routes"] as Array):
+		return false  # route flavour: Obalende officers, Mile 12 market, Ikorodu long road
 	var needs: Array = card.get("requires_flags", []) as Array
 	if not needs.is_empty():
 		if id in GameState.cards_seen:
