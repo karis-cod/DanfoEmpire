@@ -11,6 +11,7 @@
   "cards_per_day": [3, 5],
   "card_repeat_after": 0.7,
   "shop_from_day": 2,
+  "high_contrast": 1.3,
   "repair": { "price": 800, "bus": 10, "per_day": 1 },
   "service": { "price": 2000, "bus": 25, "per_day": 1 },
   "fare_calls": {
@@ -27,5 +28,13 @@
   "routes_per_day": 3,
   "notes_bottom_gap": 24,
   "audio": { "sfx_players": 6, "sfx_db": 0, "music_db": -16, "traffic_db": -20, "crowd_db": -24, "vibrate_ms": 20 },
-  "juice": { "pop_rise_px": 90, "pop_seconds": 0.9, "shake_px": 10, "alarm_vibrate_ms": 300 }
+  "juice": { "pop_rise_px": 90, "pop_seconds": 0.9, "shake_px": 10, "alarm_vibrate_ms": 300 },
+  "mavuly": {
+    "url": "https://api.mavuly.com/api/v1/hackathon/sdk/",
+    "key": "pk_live_74a53e79ce6677abc5966bf6c141c917",
+    "heartbeat_seconds": 30,
+    "timeout_seconds": 10,
+    "min_device_id": 6,
+    "random_id_bytes": 16
+  }
 }

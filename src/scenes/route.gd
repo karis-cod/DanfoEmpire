@@ -1,7 +1,7 @@
 # Route screen: one passenger at a time, tap notes to give change, 4 to 6 stops a day.
 # Calls one system function per tap; reads state from EventBus signals.
 # Hosts the top bar (src/ui/hud.gd), Morning and Evening (src/ui/) so the systems live
-# for the whole run. A PLACEHOLDER overlay stands in for Karris's Run end screen.
+# for the whole run, plus the Pause menu (src/ui/pause.gd) and the Run end screen (src/ui/run_end.gd).
 extends Control
 
 const INK: Color = Color("#16130F")
@@ -15,16 +15,6 @@ const BAD: Color = Ui.BAD_LIGHT    # losses on the dark sheet
 const NOTE_COLOURS: Array[Color] = Ui.NOTE_COLOURS
 const STREET: Texture2D = preload("res://assets/art/street.svg")
 const PASSENGER_ART: String = "res://assets/art/passenger_%s.svg"
-const END_TEXT: Dictionary = {
-	"broke": "Debt too deep. The bus is gone.",
-	"no_goodwill": "Nobody enters your bus.",
-	"bus_dead": "Bus breaks down for good.",
-	"park_locked_out": "Locked out of the park.",
-	"park_takeover": "The union takes over your bus.",
-	"owner_took_bus": "The owner took his bus back.",
-	"week_complete": "You survived the week!",
-}
-
 var _loop: DayLoop = DayLoop.new()
 var _meters: Meters = Meters.new()
 var _pax: Passengers = Passengers.new()
@@ -55,7 +45,8 @@ var _evening: Evening
 var _card: EventCard
 var _shop_screen: ShopScreen
 var _crew: CrewScreen
-var _overlay: ColorRect
+var _run_end: RunEndScreen
+var _pause: PauseScreen
 var _travel: Control
 var _travel_text: Label
 var _travel_levels: Label
@@ -65,7 +56,6 @@ var _roadside_pending: int = 0  # set by fuel_ran_out, just before the drive sta
 var _roadside: int = 0       # this drive's roadside fuel; the trip waits until Pay and go
 var _travel_bus: BusArt
 var _travel_tween: Tween
-var _overlay_box: VBoxContainer
 var _call: Control           # at a stop: crowd, seats and the Cheap / Normal / High fare call
 var _call_box: VBoxContainer
 var _squeeze: bool = false
@@ -106,7 +96,7 @@ func _process(delta: float) -> void:
 
 # A new run starts on the "Your crew" screen; its Start button starts the week.
 func _new_run() -> void:
-	_overlay.visible = false
+	_run_end.visible = false
 	# Desktop screenshots skip the crew and Morning taps: godot ... route.tscn -- --route=yaba
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--route="):
@@ -374,14 +364,24 @@ func _leave(boarded: bool) -> void:
 	t.tween_property(_figure, "modulate:a", 0.0, 0.4)
 
 
-# PLACEHOLDER Run end.
+# Run end: a short beat so the player sees what hit them, then the score card.
 func _on_run_ended(reason: String) -> void:
 	_set_taps_enabled(false)
-	for screen: Control in [_morning, _evening, _card, _shop_screen, _travel]:
-		screen.visible = false
-	_show_overlay("Run over" if reason != "week_complete" else "Week complete",
-		"%s\nReached day %d with %s" % [END_TEXT.get(reason, reason), GameState.day, Ui.naira(GameState.cash)],
-		[["Play again", _new_run]])
+	var wait: Tween = create_tween()
+	wait.tween_interval(0.8)
+	wait.tween_callback(func() -> void:
+		for screen: Control in [_morning, _evening, _card, _shop_screen, _travel]:
+			screen.visible = false
+		_run_end.show_result(reason))
+
+
+# Android Back / Esc with the pause menu closed: leave from the crew or run end screens
+# (no run in play), otherwise pause.
+func _on_back() -> void:
+	if _crew.visible or _run_end.visible:
+		get_tree().change_scene_to_file(PauseScreen.MAIN_MENU)
+	elif GameState.ended_reason == "":
+		_pause.open()
 
 
 func _say(text: String, color: Color) -> void:
@@ -401,25 +401,6 @@ func _set_taps_enabled(on: bool) -> void:
 		_patience.value = 0
 
 
-func _show_overlay(title: String, body: String, buttons: Array) -> void:
-	for c: Node in _overlay_box.get_children():
-		c.queue_free()
-	var t: Label = _label(title, 80, INK)
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_overlay_box.add_child(t)
-	var b: Label = _label(body, 48, MUTED)
-	b.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_overlay_box.add_child(b)
-	for entry: Array in buttons:
-		var btn: Button = Button.new()
-		btn.text = str(entry[0])
-		_style_button(btn, YELLOW, 44, 150, INK)
-		btn.pressed.connect(entry[1] as Callable)
-		_overlay_box.add_child(btn)
-	_overlay.visible = true
-
-
 func _build_ui() -> void:
 	# Also resets offsets, so a root node nudged in the editor cannot shift the screen.
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -434,6 +415,7 @@ func _build_ui() -> void:
 	add_child(column)
 	var hud: Hud = Hud.new()
 	column.add_child(hud)
+	hud.pause_pressed.connect(func() -> void: _pause.open())
 	_body = Control.new()
 	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(_body)
@@ -465,11 +447,17 @@ func _build_ui() -> void:
 	_crew = CrewScreen.new()
 	_crew.start_pressed.connect(_on_crew_chosen)
 	add_child(_crew)
-	_build_overlay()
+	_run_end = RunEndScreen.new()
+	_run_end.play_again.connect(_new_run)
+	_run_end.main_menu.connect(func() -> void: get_tree().change_scene_to_file(PauseScreen.MAIN_MENU))
+	add_child(_run_end)
 	_tips = Tips.new()
 	# Desktop screenshots (--route=) skip the tips.
 	_tips.enabled = not " ".join(OS.get_cmdline_user_args()).contains("--route=")
 	add_child(_tips)
+	_pause = PauseScreen.new()  # last: above everything, tips included
+	_pause.back_requested.connect(_on_back)
+	add_child(_pause)
 	_morning.visibility_changed.connect(func() -> void:
 		if _morning.visible:
 			_tips.show_tip("morning")
@@ -712,25 +700,6 @@ func _build_call() -> void:
 	_call_box = VBoxContainer.new()
 	_call_box.add_theme_constant_override("separation", 24)
 	margin.add_child(_call_box)
-
-
-func _build_overlay() -> void:
-	_overlay = ColorRect.new()
-	_overlay.color = Color(INK, 0.85)
-	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_overlay.visible = false
-	add_child(_overlay)
-	var card: PanelContainer = PanelContainer.new()
-	card.add_theme_stylebox_override("panel", _box(PAPER, 48, 48))
-	card.anchor_left = 0.06
-	card.anchor_right = 0.94
-	card.anchor_top = 0.5
-	card.anchor_bottom = 0.5
-	card.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_overlay.add_child(card)
-	_overlay_box = VBoxContainer.new()
-	_overlay_box.add_theme_constant_override("separation", 32)
-	card.add_child(_overlay_box)
 
 
 func _label(text: String, size: int, color: Color) -> Label:

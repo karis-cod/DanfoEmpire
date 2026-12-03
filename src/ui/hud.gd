@@ -3,6 +3,8 @@
 class_name Hud
 extends PanelContainer
 
+signal pause_pressed  # the pause button, first in the bar
+
 const INK: Color = Color("#16130F")
 const SAND: Color = Color("#E6D3B3")
 const YELLOW: Color = Color("#F7C600")
@@ -101,7 +103,15 @@ func _build() -> void:
 	col.add_theme_constant_override("separation", 8)
 	add_child(col)
 	var head: HBoxContainer = HBoxContainer.new()
+	head.add_theme_constant_override("separation", 16)
 	col.add_child(head)
+	var pause: Button = Ui.button("II", "", Ui.TAP)  # two bars: the pause sign
+	pause.custom_minimum_size.x = Ui.TAP
+	Ui.style_button(pause, INK.lightened(0.15), SAND)
+	pause.add_theme_font_override("font", Ui.font(800))
+	pause.add_theme_font_size_override("font_size", Ui.TITLE - 8)
+	pause.pressed.connect(func() -> void: pause_pressed.emit())
+	head.add_child(pause)
 	var chip: PanelContainer = PanelContainer.new()
 	chip.add_theme_stylebox_override("panel", Ui.box(YELLOW, 12, 0, 0, 10))
 	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER

@@ -48,6 +48,11 @@ func _ready() -> void:
 		_loops[name] = p
 	if _enabled:
 		(_loops["music"] as AudioStreamPlayer).play()
+	# Sound on/off (Pause menu) is a saved setting: settings_changed("sound", on).
+	muted = not bool(SaveStore.get_setting("sound", true))
+	EventBus.settings_changed.connect(func(key: String, value: Variant) -> void:
+		if key == "sound":
+			muted = not bool(value))
 	get_tree().node_added.connect(_on_node_added)
 	EventBus.day_started.connect(func(_d: int, _r: String) -> void: _street(true))
 	EventBus.day_ended.connect(func(_l: Dictionary) -> void:

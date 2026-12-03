@@ -72,9 +72,10 @@ func _run() -> void:
 	check_tips()
 	check_touch_scroll()
 	check_repairs()
+	check_pause_and_run_end()
 
 
-# Placeholder change.gd examples; Karris replaces these with docs/RULES.md examples.
+# change.gd examples (more in check_rules_examples, from docs/RULES.md).
 func check_change() -> void:
 	GameState.reset()
 	var c: Change = Change.new()
@@ -690,6 +691,34 @@ func check_repairs() -> void:
 	GameState.phase = "route"
 	expect_equal(DayLoop.can_repair(), false, "repair: only in the morning")
 	GameState.reset()
+
+
+# Pause stops the whole game and Resume starts it again; the sound setting mutes and
+# unmutes; the run end screen builds for every ending without errors.
+func check_pause_and_run_end() -> void:
+	var pause: PauseScreen = PauseScreen.new()
+	add_child(pause)
+	pause.open()
+	expect_equal(get_tree().paused, true, "pause: the game stops")
+	pause.close()
+	expect_equal(get_tree().paused, false, "pause: Resume starts it again")
+	pause.free()
+	EventBus.settings_changed.emit("sound", false)
+	expect_equal(AudioBus.muted, true, "sound off mutes")
+	EventBus.settings_changed.emit("sound", true)
+	expect_equal(AudioBus.muted, false, "sound on unmutes")
+	EventBus.settings_changed.emit("high_contrast", true)
+	expect_equal(Contrast.visible, true, "high contrast on: the filter shows")
+	expect_equal(bool(SaveStore.get_setting("high_contrast", false)), true, "high contrast is saved")
+	EventBus.settings_changed.emit("high_contrast", false)
+	expect_equal(Contrast.visible, false, "high contrast off")
+	var end: RunEndScreen = RunEndScreen.new()
+	add_child(end)
+	for reason: String in RunEndScreen.REASONS:
+		end.show_result(reason)
+		expect_equal(end.visible, true, "run end shows for " + reason)
+		expect_equal(str(RunEndScreen.REASONS[reason][0]) in IconArt.ICONS, true, "run end icon exists: " + reason)
+	end.free()
 
 
 # Tips and the guide: every tip the game asks for exists, no {placeholder} is left

@@ -12,6 +12,7 @@ config_version=5
 
 config/name="Danfo Empire"
 run/main_scene="res://src/ui/main_menu.tscn"
+config/quit_on_go_back=false
 config/features=PackedStringArray("4.7", "Mobile")
 run/max_fps=60
 run/low_processor_mode=true
@@ -27,6 +28,8 @@ Rng="*res://src/autoload/rng.gd"
 GameState="*res://src/autoload/game_state.gd"
 SaveStore="*res://src/autoload/save_store.gd"
 AudioBus="*res://src/autoload/audio_bus.gd"
+Contrast="*res://src/autoload/contrast.gd"
+Mavuly="*res://src/autoload/mavuly.gd"
 MCPGameBridge="res://addons/godot_mcp/game_bridge/mcp_game_bridge.gd"
 
 [debug]
