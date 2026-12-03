@@ -22,6 +22,7 @@ var _rows: Dictionary = {}
 var _pulses: Dictionary = {}  # meter -> Tween blinking its bar while in danger
 var _fuel_bar: ProgressBar
 var _fuel_value: Label
+var _pause: Button  # hidden once the run is over: nothing left to pause
 
 
 func _ready() -> void:
@@ -30,6 +31,7 @@ func _ready() -> void:
 	EventBus.day_started.connect(func(_d: int, _r: String) -> void: refresh())
 	EventBus.cash_changed.connect(_on_cash_changed)
 	EventBus.meter_changed.connect(_on_meter_changed)
+	EventBus.run_ended.connect(func(_r: String) -> void: refresh())
 	EventBus.stop_started.connect(func(_i: int, _n: int) -> void: refresh())  # the drive burnt fuel
 	EventBus.fuel_ran_out.connect(func(_cost: int) -> void: refresh())
 	refresh()
@@ -60,6 +62,7 @@ func _on_meter_changed(meter: String, old_value: int, new_value: int) -> void:
 
 
 func refresh() -> void:
+	_pause.visible = GameState.ended_reason == ""
 	_day.text = "DAY %d/%d" % [GameState.day, int(Data.game()["days_in_week"])]
 	_cash.text = Ui.naira(GameState.cash)
 	_cash.add_theme_color_override("font_color", YELLOW if GameState.cash >= 0 else BAD_TEXT)
@@ -105,13 +108,13 @@ func _build() -> void:
 	var head: HBoxContainer = HBoxContainer.new()
 	head.add_theme_constant_override("separation", 16)
 	col.add_child(head)
-	var pause: Button = Ui.button("II", "", Ui.TAP)  # two bars: the pause sign
-	pause.custom_minimum_size.x = Ui.TAP
-	Ui.style_button(pause, INK.lightened(0.15), SAND)
-	pause.add_theme_font_override("font", Ui.font(800))
-	pause.add_theme_font_size_override("font_size", Ui.TITLE - 8)
-	pause.pressed.connect(func() -> void: pause_pressed.emit())
-	head.add_child(pause)
+	_pause = Ui.button("II", "", Ui.TAP)  # two bars: the pause sign
+	_pause.custom_minimum_size.x = Ui.TAP
+	Ui.style_button(_pause, INK.lightened(0.15), SAND)
+	_pause.add_theme_font_override("font", Ui.font(800))
+	_pause.add_theme_font_size_override("font_size", Ui.TITLE - 8)
+	_pause.pressed.connect(func() -> void: pause_pressed.emit())
+	head.add_child(_pause)
 	var chip: PanelContainer = PanelContainer.new()
 	chip.add_theme_stylebox_override("panel", Ui.box(YELLOW, 12, 0, 0, 10))
 	chip.size_flags_vertical = Control.SIZE_SHRINK_CENTER

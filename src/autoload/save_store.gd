@@ -15,6 +15,7 @@ var _meta: Dictionary = {}
 var _loaded: bool = false  # Continue was pressed: the Route scene resumes instead of starting
 var new_best: bool = false  # the run that just ended beat the best day (for the run end screen)
 var rep_earned: int = 0     # reputation the run that just ended earned (for the run end screen)
+var _daily: bool = false    # Daily route was pressed: the Route scene starts today's daily run
 
 
 func _ready() -> void:
@@ -57,6 +58,26 @@ func take_loaded() -> bool:
 	var loaded: bool = _loaded
 	_loaded = false
 	return loaded
+
+
+# Daily route (main menu): ask the Route scene for today's daily run.
+func request_daily() -> void:
+	_daily = true
+
+
+# True once after request_daily, so the Route scene starts the daily run.
+func take_daily() -> bool:
+	var daily: bool = _daily
+	_daily = false
+	return daily
+
+
+# Today's best daily result, {"day": int, "cash": int}, or {} if not played today.
+func daily_best() -> Dictionary:
+	var d: Variant = _meta.get("daily")
+	if typeof(d) != TYPE_DICTIONARY or str((d as Dictionary).get("date", "")) != Rng.today():
+		return {}
+	return {"day": int((d as Dictionary).get("day", 0)), "cash": int((d as Dictionary).get("cash", 0))}
 
 
 # Quit run (Pause menu): the run is gone, meta stays.
@@ -127,6 +148,11 @@ func _on_run_ended(reason: String) -> void:
 	var rep: Dictionary = Data.game()["reputation"] as Dictionary
 	rep_earned = GameState.day * int(rep["per_day"]) + (int(rep["week_bonus"]) if reason == "week_complete" else 0)
 	_meta["reputation"] = reputation() + rep_earned
+	if GameState.is_daily:  # replays allowed: keep the day's best (more days, then more cash)
+		var best: Dictionary = daily_best()
+		if best.is_empty() or GameState.day > int(best["day"]) \
+				or (GameState.day == int(best["day"]) and GameState.cash > int(best["cash"])):
+			_meta["daily"] = {"date": Rng.today(), "day": GameState.day, "cash": GameState.cash}
 	clear_run()
 
 

@@ -73,6 +73,7 @@ func _run() -> void:
 	check_touch_scroll()
 	check_repairs()
 	check_pause_and_run_end()
+	check_polish()
 
 
 # change.gd examples (more in check_rules_examples, from docs/RULES.md).
@@ -721,11 +722,63 @@ func check_pause_and_run_end() -> void:
 	end.free()
 
 
+# Weather, the daily route, route-only cards and the pause button after a run.
+func check_polish() -> void:
+	var loop: DayLoop = DayLoop.new()
+	var pax: Passengers = Passengers.new()
+	# Weather: every morning picks a known condition; its mods last the day.
+	loop.start_run(false)
+	expect_equal(Data.has("game", "weather", GameState.weather), true, "weather: a known condition")
+	loop.choose_route("yaba")
+	GameState.day_mods = {}
+	var plain: int = int(pax.preview("normal")["fare"])
+	GameState.day_mods = {"fare_pct": 20}
+	expect_equal(int(pax.preview("normal")["fare"]) > plain, true, "weather: rain fares are higher")
+	# Daily route: the same day for everyone, and the best result is kept.
+	loop.start_run(true)
+	var first: Array = [GameState.routes_today.duplicate(), GameState.weather, GameState.fuel_price]
+	loop.start_run(true)
+	expect_equal([GameState.routes_today, GameState.weather, GameState.fuel_price], first, "daily: same routes, weather and fuel price")
+	GameState.day = 4
+	GameState.cash = 900
+	SaveStore._on_run_ended("broke")
+	expect_equal(SaveStore.daily_best().get("day"), 4, "daily: best day kept")
+	GameState.day = 2
+	SaveStore._on_run_ended("broke")
+	expect_equal(SaveStore.daily_best().get("day"), 4, "daily: a worse replay does not replace the best")
+	var end: RunEndScreen = RunEndScreen.new()
+	add_child(end)
+	expect_equal(end.share_text().contains("survived 2 of"), true, "daily: share text says how far you got")
+	end.free()
+	expect_equal(SaveStore.take_daily(), false, "daily: nothing requested")
+	SaveStore.request_daily()
+	expect_equal(SaveStore.take_daily(), true, "daily: requested once")
+	expect_equal(SaveStore.take_daily(), false, "daily: taken only once")
+	# Route-only cards show only on their route.
+	var ev: Events = Events.new()
+	var card: Dictionary = Data.find("events", "cards", "obalende_checkpoint")
+	GameState.route_id = "yaba"
+	expect_equal(ev._eligible(card, 24), false, "route card: not on another route")
+	GameState.route_id = "obalende"
+	expect_equal(ev._eligible(card, 24), true, "route card: on its route")
+	# Pause button: hidden once the run is over.
+	var hud: Hud = Hud.new()
+	add_child(hud)
+	GameState.ended_reason = "broke"
+	hud.refresh()
+	expect_equal((hud.get("_pause") as Button).visible, false, "pause button hidden after the run")
+	GameState.ended_reason = ""
+	hud.refresh()
+	expect_equal((hud.get("_pause") as Button).visible, true, "pause button back in a run")
+	hud.free()
+	GameState.reset()
+
+
 # Tips and the guide: every tip the game asks for exists, no {placeholder} is left
 # unfilled, and a seen tip stays seen until "Show tips again".
 func check_tips() -> void:
 	var ids: Array[String] = ["crew", "morning", "shop", "fare_call", "squeeze", "change", "exact", "student",
-		"fake", "card", "upgrade_option", "evening", "strike", "danger"]
+		"fake", "card", "upgrade_option", "evening", "strike", "danger", "drop_goodwill", "drop_bus", "drop_park"]
 	for id: String in ids:
 		expect_equal(Data.has("tips", "tips", id), true, "tip exists: " + id)
 	var all: Array = (Data.load_file("tips")["tips"] as Array) + (Data.load_file("tips")["guide"] as Array)

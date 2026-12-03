@@ -240,7 +240,8 @@ func _call(call: String) -> Dictionary:
 @warning_ignore("integer_division")
 func _fare_at(base: int, call: String) -> int:
 	var step: int = int(Data.game()["fare_step"])
-	return maxi(GameState.pct(base, int(_call(call).get("fare_pct", 0))) / step * step, step)
+	var pct: int = int(_call(call).get("fare_pct", 0)) + GameState.mod("fare_pct")  # call + weather
+	return maxi(GameState.pct(base, pct) / step * step, step)
 
 
 func _route() -> Dictionary:

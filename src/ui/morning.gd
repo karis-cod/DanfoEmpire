@@ -51,6 +51,7 @@ func show_day() -> void:
 	day.add_theme_font_override("font", Ui.display_font())
 	_box.add_child(day)
 	_box.add_child(_label("Where to today?", 52, MUTED))
+	_box.add_child(_weather_chip())
 	var note: String = _status()
 	if note != "":
 		_box.add_child(_label(note, 44, BAD))
@@ -93,6 +94,24 @@ func show_day() -> void:
 		b.pressed.connect(_pick.bind(str(r["id"])))
 		_box.add_child(b)
 	visible = true
+
+
+# Today's condition: icon, name and its one-line effect, in a chip.
+func _weather_chip() -> PanelContainer:
+	var w: Dictionary = Data.find("game", "weather", GameState.weather)
+	var chip: PanelContainer = PanelContainer.new()
+	chip.add_theme_stylebox_override("panel", Ui.box(Color("#FFFAF0"), 20, 0, Ui.OUTLINE, 16))
+	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	chip.add_child(row)
+	if str(w.get("icon", "")) != "":
+		var icon: IconArt = IconArt.new(str(w["icon"]), 56)
+		row.add_child(icon)
+	var text: Label = _label("%s · %s" % [w.get("name", ""), w.get("text", "")], 38, INK)
+	text.add_theme_font_override("font", Ui.font(800))
+	row.add_child(text)
+	return chip
 
 
 # One warning line at most: debt first, then the last day.

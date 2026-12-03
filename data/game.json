@@ -12,6 +12,12 @@
   "card_repeat_after": 0.7,
   "shop_from_day": 2,
   "high_contrast": 1.3,
+  "weather": [
+    { "id": "clear", "name": "Clear day", "text": "Normal fares, normal crowds.", "icon": "", "weight": 4, "fuel_price_pct": 0, "mods": {} },
+    { "id": "rain", "name": "Rain", "text": "Fares +20%, riders less patient.", "icon": "rain", "weight": 2, "fuel_price_pct": 0, "mods": { "fare_pct": 20, "patience_pct": -15, "card_weight_rain": 100 } },
+    { "id": "rush", "name": "Rush hour", "text": "+1 rider at every stop, fares +10%.", "icon": "crowd", "weight": 2, "fuel_price_pct": 0, "mods": { "extra_riders": 1, "fare_pct": 10 } },
+    { "id": "scarcity", "name": "Fuel scarcity", "text": "Fuel costs 50% more today.", "icon": "fuel", "weight": 1, "fuel_price_pct": 50, "mods": { "card_weight_fuel": 100 } }
+  ],
   "repair": { "price": 800, "bus": 10, "per_day": 1 },
   "service": { "price": 2000, "bus": 25, "per_day": 1 },
   "fare_calls": {
@@ -28,7 +34,7 @@
   "routes_per_day": 3,
   "notes_bottom_gap": 24,
   "audio": { "sfx_players": 6, "sfx_db": 0, "music_db": -16, "traffic_db": -20, "crowd_db": -24, "vibrate_ms": 20 },
-  "juice": { "pop_rise_px": 90, "pop_seconds": 0.9, "shake_px": 10, "alarm_vibrate_ms": 300 },
+  "juice": { "pop_rise_px": 90, "pop_seconds": 0.9, "shake_px": 10, "alarm_vibrate_ms": 300, "big_change": 5, "count_up_seconds": 0.9, "drive_home_seconds": 2.4 },
   "mavuly": {
     "url": "https://api.mavuly.com/api/v1/hackathon/sdk/",
     "key": "pk_live_74a53e79ce6677abc5966bf6c141c917",

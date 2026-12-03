@@ -13,6 +13,7 @@ const INK: Color = Color("#16130F")
 const YELLOW: Color = Color("#F7C600")
 const MUTED: Color = Ui.MUTED
 # reason -> [icon, line]. Lines are in docs/COPY.md.
+const MONTHS: Array[String] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 const REASONS: Dictionary = {
 	"broke": ["cashbox", "Debt too deep. The bus is gone."],
 	"no_goodwill": ["goodwill", "Nobody enters your bus."],
@@ -55,6 +56,8 @@ func show_result(reason: String) -> void:
 	_box.add_child(_centred(Ui.label("Week complete!" if won else "Run over", "Display")))
 	var line: Label = _centred(Ui.label(str(entry[1]), "Title", Ui.GOOD if won else Ui.BAD))
 	_box.add_child(line)
+	if GameState.is_daily:
+		_box.add_child(_centred(Ui.label("Daily route · " + _date(), "", MUTED)))
 	if SaveStore.new_best:
 		var best: PanelContainer = PanelContainer.new()
 		best.add_theme_stylebox_override("panel", Ui.box(YELLOW, 16, 0, Ui.OUTLINE, 14))
@@ -84,11 +87,33 @@ func show_result(reason: String) -> void:
 		visible = false
 		play_again.emit())
 	_box.add_child(again)
+	if GameState.is_daily:  # the share text goes to the clipboard: paste it in WhatsApp or anywhere
+		var share: Button = Ui.button("Share result", "Secondary")
+		share.pressed.connect(func() -> void:
+			DisplayServer.clipboard_set(share_text())
+			share.text = "Copied! Paste it anywhere")
+		_box.add_child(share)
 	var menu: Button = Ui.button("Main menu", "Flat")
 	menu.pressed.connect(func() -> void: main_menu.emit())
 	_box.add_child(menu)
 	visible = true
 	Juice.punch(disc, 1.2)
+
+
+# "Danfo Empire daily route, 4 Dec: survived 5 of 7 days with ₦3,450. Best today: day 6."
+func share_text() -> String:
+	var best: Dictionary = SaveStore.daily_best()
+	var text: String = "Danfo Empire daily route, %s: survived %d of %d days with %s." % [
+		_date(), GameState.day, int(Data.game()["days_in_week"]), Ui.naira(GameState.cash)]
+	if not best.is_empty():
+		text += " Best today: day %d." % int(best["day"])
+	return text
+
+
+# Today as "4 Dec".
+func _date() -> String:
+	var d: Dictionary = Time.get_date_dict_from_system()
+	return "%d %s" % [int(d["day"]), MONTHS[int(d["month"]) - 1]]
 
 
 func _row(name: String, value: String) -> HBoxContainer:

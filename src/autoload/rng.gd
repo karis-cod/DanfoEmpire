@@ -27,8 +27,13 @@ func seed_with(value: int) -> void:
 
 # Daily seed: hash of the local date string YYYY-MM-DD.
 func daily_seed() -> int:
+	return hash(today())
+
+
+# Local date as YYYY-MM-DD: the daily route's key (same seed for everyone that day).
+static func today() -> String:
 	var d: Dictionary = Time.get_date_dict_from_system()
-	return hash("%04d-%02d-%02d" % [d["year"], d["month"], d["day"]])
+	return "%04d-%02d-%02d" % [d["year"], d["month"], d["day"]]
 
 
 # Inclusive on both ends.

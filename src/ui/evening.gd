@@ -44,13 +44,19 @@ func _on_day_ended(ledger: Dictionary) -> void:
 		c.queue_free()
 	var profit: int = int(ledger["earned"]) - int(ledger["spent"])
 	_box.add_child(_label("Day %d done" % GameState.day, 64, SAND))
-	var headline: Label = _label(("+" if profit >= 0 else "") + Ui.naira(profit), Ui.DISPLAY, GOOD if profit >= 0 else BAD)
+	var headline: Label = _label(_money(0, profit), Ui.DISPLAY, GOOD if profit >= 0 else BAD)
 	headline.add_theme_font_override("font", Ui.font(800))  # numbers must read at a glance
 	_box.add_child(headline)
 	_box.add_child(_label("▲ profit today" if profit >= 0 else "▼ loss today", Ui.TITLE, GOOD if profit >= 0 else BAD))
-	var wait: Tween = headline.create_tween()  # punch once it has a size
-	wait.tween_interval(0.05)
-	wait.tween_callback(func() -> void: Juice.punch(headline, 1.3))
+	# The profit counts up from ₦0, then punches.
+	var juice: Dictionary = Data.game()["juice"] as Dictionary
+	var count: Tween = headline.create_tween()
+	count.tween_method(func(v: float) -> void: headline.text = _money(int(v), profit), 0.0, float(profit),
+		float(juice["count_up_seconds"])).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	count.tween_callback(func() -> void:
+		headline.text = _money(profit, profit)
+		Juice.punch(headline, 1.3)
+		AudioBus.play("coin" if profit >= 0 else "error"))
 	_add_ledger(ledger)
 	for m: String in METERS:
 		var change: int = int(GameState.get(m)) - int(GameState.day_start.get(m, GameState.get(m)))
@@ -58,15 +64,44 @@ func _on_day_ended(ledger: Dictionary) -> void:
 		_box.add_child(_label(text, 48, GOOD if change > 0 else BAD if change < 0 else SAND))
 	for warning: String in _warnings():
 		_box.add_child(_label(warning, 44, BAD))
-	var spacer: Control = Control.new()
-	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_box.add_child(spacer)
+	_box.add_child(_drive_home(float(juice["drive_home_seconds"])))
 	var next: Button = Button.new()
 	next.text = "Next day"
 	next.custom_minimum_size = Vector2(0, 190)
 	next.pressed.connect(_on_next)
 	_box.add_child(next)
 	visible = true
+
+
+# "+₦1,550" while counting: the sign follows the day's result, not the running number.
+func _money(v: int, profit: int) -> String:
+	return ("+" if profit >= 0 else "") + Ui.naira(v)
+
+
+# The empty space above Next day: a road, and the bus driving home to park.
+func _drive_home(seconds: float) -> Control:
+	var road: Control = Control.new()
+	road.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	road.custom_minimum_size.y = 150
+	road.clip_contents = true
+	var line: ColorRect = ColorRect.new()
+	line.color = Color(SAND, 0.25)
+	line.anchor_right = 1.0
+	line.anchor_top = 1.0
+	line.anchor_bottom = 1.0
+	line.offset_top = -8
+	road.add_child(line)
+	var bus: BusArt = BusArt.new()
+	bus.art_scale = 0.3
+	road.add_child(bus)
+	var drive: Tween = bus.create_tween()
+	drive.tween_interval(0.05)  # once the road has its size
+	drive.tween_callback(func() -> void:
+		bus.position = Vector2(-bus.size.x, road.size.y - bus.size.y - 8))
+	# The road has its size only once laid out, so the end point is read while driving.
+	drive.tween_method(func(t: float) -> void:
+		bus.position.x = lerpf(-bus.size.x, road.size.x * 0.6, t), 0.0, 1.0, seconds) 		.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	return road
 
 
 # "Earned · Spent" line; tapping it shows one line per source (fares, fuel, ...).

@@ -26,6 +26,7 @@ var owner_strikes: int = 0        # missed owner's deliveries; owner_strikes in 
 var delivery_paid: bool = true    # was last evening's delivery paid
 var day_mods: Dictionary = {}     # mods that last until the end of today (squeezing in riders)
 var bought_today: Dictionary = {} # once-a-day buys done this morning: "repair", "service" -> count
+var weather: String = "clear"     # today's condition (game.json "weather"); its mods are in day_mods
 var is_daily: bool = false
 var ended_reason: String = ""  # set once by Meters when the run ends
 # Where the day is, so Continue resumes at the exact stop (SaveStore saves all of this).
@@ -59,6 +60,7 @@ func reset() -> void:
 	delivery_paid = true
 	day_mods = {}
 	bought_today = {}
+	weather = "clear"
 	is_daily = false
 	ended_reason = ""
 	phase = "morning"
@@ -168,7 +170,7 @@ func to_dict() -> Dictionary:
 		"route_id": route_id, "routes_today": routes_today, "flags": flags, "upgrades": upgrades, "is_daily": is_daily,
 		"bus_type": bus_type, "driver": driver, "paint": paint, "fuel": fuel, "fuel_price": fuel_price,
 		"onboard": onboard, "fare_call": fare_call, "owner_strikes": owner_strikes,
-		"delivery_paid": delivery_paid, "day_mods": day_mods, "bought_today": bought_today,
+		"delivery_paid": delivery_paid, "day_mods": day_mods, "bought_today": bought_today, "weather": weather,
 		"phase": phase, "stop": stop, "card_after": card_after, "card_id": card_id, "cards_seen": cards_seen,
 		"ledger": ledger, "day_start": day_start,
 	}
@@ -210,6 +212,8 @@ func from_dict(d: Dictionary) -> void:
 		cards_seen.append(str(c))
 	ledger = _numbers(d.get("ledger"))
 	bought_today = _numbers(d.get("bought_today"))
+	if Data.has("game", "weather", str(d.get("weather", ""))):
+		weather = str(d.get("weather"))
 	fuel = clampi(_num(d.get("fuel"), fuel), 0, 1000)
 	fuel_price = maxi(_num(d.get("fuel_price"), fuel_price), 0)
 	for o: Variant in _list(d.get("onboard")):

@@ -335,6 +335,26 @@ Each choice rolls one of 3 results. Follow-ups (karma) come once a run after a c
 - Choice "Carry the whole class": Full bus, full noise, full pocket. / They passed! A celebration ride. / Too many. Something cracks.
 - Choice "Only the ones who can pay": Some feel cheated. / Most can pay today. / They call you a fake friend.
 
+## Route-only cards
+
+### Obalende checkpoint (only on obalende)
+- Officer Bello's men stop every bus at the Obalende checkpoint.
+- Choice "Show your papers": They read every page. Passengers sigh. / "All correct. Move." / They find a small fault and keep you long.
+- Choice "Settle them ₦500": Waved through. A passenger shakes her head. / "Na only this?" They take more. / A senior officer sees it. The park hears.
+- Choice "Argue your rights": You win, but the officers remember your bus. / Passengers cheer you on. / They impound you for an hour.
+
+### Market day at Mile 12 (only on mile12)
+- Traders with heavy loads crowd your door.
+- Choice "Load them all, charge for loads": Yams on the roof, pepper on the seats. Good money. / Packed to the roof. The springs groan. / A sack of onions bursts. The bus smells for days.
+- Choice "Passengers only": The traders shout after you. / Another bus takes them. Fair enough. / A market leader complains to the park.
+- Choice "Hire a loader ₦300": Quick loading, happy traders. / The mama traders bless your bus. / The loader drops a crate on your door.
+
+### Long road to Ikorodu (only on ikorodu)
+- The engine is hot after the long highway.
+- Choice "Rest the engine": Ten minutes by the road. Passengers grumble. / A cool breeze. Short stop. / It takes forever to cool. Two passengers walk.
+- Choice "Push on": Steam from the bonnet, but you make it. / It holds. Just. / The engine cuts out on the bridge.
+- Choice "Top up coolant ₦400": Cool engine, smooth ride. / The roadside mechanic tightens a hose too. / Wrong coolant. It boils again.
+
 ## Tutorial: first-time tips and How to play
 - All tip and guide text is in `data/tips.json` (15 tips, 14 guide sections); edit it there.
 - Tip button: "Got it". Main menu: "How to play". Guide: title "How to play", "Show first-time tips again" / "Tips will show again", "Back".
@@ -425,4 +445,10 @@ Shown on the travel screen at every stop, and in the Route sheet the moment a me
 - Pause: title "Paused"; "Settings"; "How to play"; "Main menu" (the run stays saved: Continue picks it up); "Resume"
 - Settings (main menu and Pause): title "Settings"; "Sound: On" / "Sound: Off"; "High contrast: On" / "High contrast: Off"; "Back"
 - Main menu: "How to play" and "Settings" side by side
+- Main menu: "Daily route", or "Daily · best day N" once played today (beside "New run" when a run is saved)
+- Run end (daily): "Daily route · 4 Dec"; button "Share result", then "Copied! Paste it anywhere"
+- Share text: "Danfo Empire daily route, 4 Dec: survived 5 of 7 days with ₦3,450. Best today: day 6."
+- Weather chip (Morning): "Clear day · Normal fares, normal crowds.", "Rain · Fares +20%, riders less patient.", "Rush hour · +1 rider at every stop, fares +10%.", "Fuel scarcity · Fuel costs 50% more today." (data/game.json "weather")
+- Big meter change (5+), middle of the screen: "Goodwill ▼ −8"
+- First drop tips: "Goodwill 0 means nobody enters your bus.", "Bus 0 means the bus dies for good.", "Park 0 locks you out. Park 100: the union takes your bus."
 - Main menu, New run with a saved run: "Start over?", "Your current run is lost.", buttons "Start over", "Cancel"

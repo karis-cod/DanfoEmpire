@@ -14,7 +14,10 @@
     { "id": "upgrade_option", "title": "Your upgrade helps", "text": "Green choices come from your upgrades." },
     { "id": "evening", "title": "End of the day", "text": "Your profit, after the owner's daily cut." },
     { "id": "strike", "title": "The owner is angry", "text": "Owner not paid! {strikes} misses and he takes the bus." },
-    { "id": "danger", "title": "A meter is in danger", "text": "Red meter! At 0 the run ends." }
+    { "id": "danger", "title": "A meter is in danger", "text": "Red meter! At 0 the run ends." },
+    { "id": "drop_goodwill", "title": "Goodwill dropped", "text": "Goodwill 0 means nobody enters your bus." },
+    { "id": "drop_bus", "title": "Bus dropped", "text": "Bus 0 means the bus dies for good." },
+    { "id": "drop_park", "title": "Park dropped", "text": "Park 0 locks you out. Park 100: the union takes your bus." }
   ],
   "guide": [
     { "title": "The goal", "text": "Last {days} days. Do not go broke or lose your bus." },

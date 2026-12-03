@@ -229,7 +229,7 @@ Later, not now.
 - ~~**Unlocks and reputation**~~ (DONE 2 Dec as the "Your crew" screen: buses and drivers unlock with reputation). Could also lock routes later.
 - ~~**Gameplay overhaul**~~ (DONE 2 Dec): fare call each stop, seats and squeezing, exact payers, fuel tank, owner's delivery with 3 strikes. Needs the balance sim and a phone test.
 - ~~**Tutorial**~~ (DONE 2 Dec): first-time tips during play + How to play guide on the main menu.
-- **Daily route with share text** (Should): seeded run, same for everyone on a date (`Rng.daily_seed` exists).
+- ~~**Daily route with share text**~~ (DONE 4 Dec): main menu button; same seed for everyone on a date, Classic Danfo and Sola; replays allowed, the day's best is kept; Share result copies a text to paste anywhere (no share sheet without an Android plugin).
 - **Balance simulator** (Day 5): `tools/balance_sim.gd`, 1,000 runs per bot. Every price and card number is a placeholder until then.
 - **Before the final APK**: remove the `MCPGameBridge` autoload; release keystore via `GODOT_ANDROID_KEYSTORE_RELEASE_*`; README, demo video, licence file.
 

@@ -176,6 +176,21 @@ func _offer_routes() -> void:
 	GameState.fuel_price = Rng.int_range(int(price[0]), int(price[1]))
 	for i: int in mini(int(Data.game()["routes_per_day"]), pool.size()):
 		GameState.routes_today.append(str(pool.pop_at(Rng.int_range(0, pool.size() - 1))))
+	_pick_weather()
+
+
+# Today's condition (game.json "weather"): its mods last the whole day (day_mods), and
+# fuel scarcity raises today's fuel price.
+func _pick_weather() -> void:
+	var list: Array = Data.game()["weather"] as Array
+	var weights: Array[int] = []
+	for w: Dictionary in list:
+		weights.append(int(w["weight"]))
+	var w: Dictionary = list[maxi(Rng.pick_weighted(weights), 0)] as Dictionary
+	GameState.weather = str(w["id"])
+	for key: String in (w["mods"] as Dictionary):
+		GameState.day_mods[key] = int(GameState.day_mods.get(key, 0)) + int((w["mods"] as Dictionary)[key])
+	GameState.fuel_price = GameState.pct(GameState.fuel_price, int(w["fuel_price_pct"]))
 
 
 # Pick which gaps between stops get a card today (never after the last stop).

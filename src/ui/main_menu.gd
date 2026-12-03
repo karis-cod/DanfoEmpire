@@ -11,6 +11,7 @@ var _bus: BusArt
 var _guide: GuideScreen
 var _settings: SettingsScreen
 var _confirm: Control  # "Start over?" before New run replaces a saved run
+var _confirm_then: Callable  # what "Start over" does: a new run or the daily route
 
 
 func _ready() -> void:
@@ -56,16 +57,23 @@ func _ready() -> void:
 	_bus.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_bus)
 
+	# Main button: Continue with a saved run, else Play. Under it the Daily route, beside
+	# New run when a run is saved (both replace it, so both ask first).
 	var saved: bool = SaveStore.has_run()
-	var play_variation: String = ""  # Primary, unless Continue is the main button
+	var main: Button = _button("Continue" if saved else "Play", 0.64, 72, 190)
+	main.pressed.connect(_go.bind(main, saved))
+	var best: Dictionary = SaveStore.daily_best()
+	var daily: Button = _button("Daily route" if best.is_empty() else "Daily · best day %d" % int(best["day"]), 0.78, 44, 150)
+	daily.theme_type_variation = "Secondary"
+	daily.pressed.connect(_start.bind(daily, true, saved))
 	if saved:
-		var cont: Button = _button("Continue", 0.64, 72, 190)
-		play_variation = "Secondary"
-		cont.pressed.connect(_go.bind(cont, true))
-	var play: Button = _button("New run" if saved else "Play", 0.8 if saved else 0.78,
-		56 if saved else 72, 150 if saved else 190)
-	play.theme_type_variation = play_variation
-	play.pressed.connect(_confirm_new.bind(play) if saved else _go.bind(play, false))
+		var play: Button = _button("New run", 0.78, 44, 150)
+		play.theme_type_variation = "Secondary"
+		play.pressed.connect(_start.bind(play, false, true))
+		play.anchor_left = 0.05
+		play.anchor_right = 0.49
+		daily.anchor_left = 0.51
+		daily.anchor_right = 0.95
 	# Secondary: the full guide to every mechanic, under the main button.
 	_guide = GuideScreen.new()
 	var how: Button = _button("How to play", 0.905, 44, 126)
@@ -106,8 +114,22 @@ func _back() -> void:
 		get_tree().quit()
 
 
-# New run with a saved run: one confirm, so a tap never throws a week away.
-func _confirm_new(play: Button) -> void:
+# New run or Daily route. Over a saved run it asks first, so a tap never throws a week away.
+func _start(pressed: Button, daily: bool, ask: bool) -> void:
+	var go: Callable = func() -> void:
+		if ask:
+			SaveStore.clear_run()  # as promised: the old run is gone even if the next screen is left
+		if daily:
+			SaveStore.request_daily()
+		_go(pressed, false)
+	if ask:
+		_confirm_then = go
+		_confirm_new()
+	else:
+		go.call()
+
+
+func _confirm_new() -> void:
 	if _confirm == null:
 		_confirm = ColorRect.new()
 		(_confirm as ColorRect).color = Color(Ui.INK, 0.8)
@@ -133,8 +155,7 @@ func _confirm_new(play: Button) -> void:
 		var yes: Button = Ui.button("Start over", "Danger")
 		yes.pressed.connect(func() -> void:
 			_confirm.visible = false
-			SaveStore.clear_run()  # as promised: the old run is gone even if the crew screen is left
-			_go(play, false))
+			_confirm_then.call())
 		box.add_child(yes)
 		var no: Button = Ui.button("Cancel", "Secondary")
 		no.pressed.connect(func() -> void: _confirm.visible = false)

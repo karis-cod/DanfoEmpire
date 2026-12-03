@@ -61,6 +61,9 @@ var _call_box: VBoxContainer
 var _squeeze: bool = false
 var _collect: Button
 var _tips: Tips
+var _fx: Control            # above the screens: big meter pops and the danger edge
+var _danger_edge: Panel     # red pulsing screen edge while any meter is in danger
+var _danger_pulse: Tween
 var _layout: VBoxContainer
 var _body: Control           # everything below the top bar: route, travel, call, Morning, ...
 
@@ -97,6 +100,9 @@ func _process(delta: float) -> void:
 # A new run starts on the "Your crew" screen; its Start button starts the week.
 func _new_run() -> void:
 	_run_end.visible = false
+	if SaveStore.take_daily():
+		_start_daily()
+		return
 	# Desktop screenshots skip the crew and Morning taps: godot ... route.tscn -- --route=yaba
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--route="):
@@ -105,6 +111,14 @@ func _new_run() -> void:
 			return
 	_crew.open()
 	_tips.show_tip("crew")
+
+
+# Daily route: today's seed for everyone, with the Classic Danfo and Sola so it is fair.
+func _start_daily() -> void:
+	_run_end.visible = false
+	_crew.visible = false
+	_loop.start_run(true)
+	_morning.show_day()
 
 
 func _on_crew_chosen(bus_type: String, driver: String) -> void:
@@ -263,12 +277,42 @@ func _pay_and_go() -> void:
 
 # A meter crossed into a level: say so at once, in the Route sheet.
 func _on_meter_changed(meter: String, old_value: int, new_value: int) -> void:
+	_meter_fx(meter, new_value - old_value)
 	var before: Array[Dictionary] = GameState.levels_at(meter, old_value)
 	for l: Dictionary in GameState.levels_at(meter, new_value):
 		if not l in before and GameState.ended_reason == "":
 			var good: bool = bool(l["good"])
 			_say(_level_line(l), GOOD if good else BAD)
 			AudioBus.play("choose" if good else "danger")
+
+
+# Meters you notice: a big change pops in the middle of the screen, the first drop of each
+# meter explains what 0 means (one tip each), and the screen edge pulses red in danger.
+func _meter_fx(meter: String, d: int) -> void:
+	_update_danger_edge()
+	if d == 0 or GameState.ended_reason != "":
+		return
+	if absi(d) >= int((Data.game()["juice"] as Dictionary)["big_change"]):
+		var text: String = "%s %s%d" % [GameState.METER_NAMES[meter], "▲ +" if d > 0 else "▼ −", absi(d)]
+		Juice.pop(_fx, text, GOOD if d > 0 else BAD, Vector2(size.x * 0.22, size.y * 0.42), 88)
+	if d < 0:
+		_tips.show_tip("drop_" + meter)
+
+
+func _update_danger_edge() -> void:
+	var danger: int = int(Data.game()["danger_at"])
+	var on: bool = GameState.ended_reason == ""
+	if on:
+		on = false
+		for m: String in GameState.METERS:
+			on = on or int(GameState.get(m)) <= danger
+	if on and not _danger_edge.visible:
+		_danger_edge.visible = true
+		_danger_pulse = Juice.pulse(_danger_edge)
+	elif not on and _danger_edge.visible:
+		_danger_edge.visible = false
+		if _danger_pulse != null:
+			_danger_pulse.kill()
 
 
 # "Bus 25 · Worn out: slower trips, more breakdowns"
@@ -448,9 +492,30 @@ func _build_ui() -> void:
 	_crew.start_pressed.connect(_on_crew_chosen)
 	add_child(_crew)
 	_run_end = RunEndScreen.new()
-	_run_end.play_again.connect(_new_run)
+	_run_end.play_again.connect(func() -> void:
+		if GameState.is_daily:
+			_start_daily()  # replays allowed; the best counts
+		else:
+			_new_run())
 	_run_end.main_menu.connect(func() -> void: get_tree().change_scene_to_file(PauseScreen.MAIN_MENU))
 	add_child(_run_end)
+	_fx = Control.new()
+	_fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_fx)
+	_danger_edge = Panel.new()
+	var edge: StyleBoxFlat = StyleBoxFlat.new()
+	edge.draw_center = false
+	edge.set_border_width_all(18)
+	edge.border_color = Ui.BAD_LIGHT
+	_danger_edge.add_theme_stylebox_override("panel", edge)
+	_danger_edge.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_danger_edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_danger_edge.visible = false
+	_fx.add_child(_danger_edge)
+	EventBus.run_started.connect(func(_s: int, _d: bool) -> void: _update_danger_edge())
+	EventBus.run_ended.connect(func(_r: String) -> void: _update_danger_edge())
+	EventBus.day_started.connect(func(_d: int, _r: String) -> void: _update_danger_edge())  # also after Continue
 	_tips = Tips.new()
 	# Desktop screenshots (--route=) skip the tips.
 	_tips.enabled = not " ".join(OS.get_cmdline_user_args()).contains("--route=")
