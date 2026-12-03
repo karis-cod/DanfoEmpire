@@ -125,11 +125,18 @@ static func naira(v: int) -> String:
 	return ("−" if v < 0 else "") + "₦" + digits + out
 
 
+# One shared font per weight: a new FontVariation per label meant new glyph caches and
+# re-drawing the same letters every time a screen was rebuilt (heavy on old phones).
+static var _fonts: Dictionary = {}
+
+
 static func font(weight: int = 600) -> FontVariation:
-	var f: FontVariation = FontVariation.new()
-	f.base_font = BALOO
-	f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
-	return f
+	if not _fonts.has(weight):
+		var f: FontVariation = FontVariation.new()
+		f.base_font = BALOO
+		f.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): weight}
+		_fonts[weight] = f
+	return _fonts[weight] as FontVariation
 
 
 static func display_font() -> Font:

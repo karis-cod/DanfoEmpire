@@ -245,6 +245,7 @@ Agreed to do together later, not now.
 - **Before the final APK**: remove the `MCPGameBridge` autoload; release keystore via `GODOT_ANDROID_KEYSTORE_RELEASE_*`; README, demo video, licence file.
 
 ## 7. Known issues and notes
+- "System UI isn't responding" on the Redmi (3 Dec), when the phone is already busy (MTN app, long use). The game starved Android's own UI. Lightened: `run/low_processor_mode` (no redraw when nothing moves), `run/max_fps.arm32=30` (the 32-bit APK runs at 30 FPS; 64-bit stays 60), and `Ui.font()` shares one font per weight instead of a new one per label. Phone check on the next APK; if it still happens, next suspects are the three looping Ogg streams (music, traffic, crowd).
 - Screenshots on the test phone show "not allowed": that is a phone setting, not the game. Use another phone's camera for bug photos.
 - The test phone (Redmi, Android 12 Go) is 32-bit and low on storage: it needs about 800 MB free to install. The 32-bit APK is 29 MB; the 64-bit one (for judges) is 27 MB. The engine is ~25 MB of each; only a custom-built engine template would make it smaller.
 - USB debugging on that phone drops after 3 seconds (cable/port). Wireless debugging would let Claude install and read errors directly.
