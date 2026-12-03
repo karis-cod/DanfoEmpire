@@ -97,7 +97,6 @@ func _build() -> void:
 	bg.content_margin_bottom = 12
 	add_theme_stylebox_override("panel", bg)
 	custom_minimum_size.y = Ui.HUD_H + Ui.safe(self).x
-	clip_contents = true  # never taller than the space the screens below leave it
 	var col: VBoxContainer = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 8)
 	add_child(col)

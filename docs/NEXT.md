@@ -48,6 +48,7 @@ Hero played the new UI build (`build/danfo-empire-64bit.apk`) on the phone and f
 2. Shrink the top bar's spacing so its contents fit inside `HUD_H` (236 px), and turn on `clip_contents`, so the 5 px overlap cannot happen.
 3. Add a desktop test switch, `-- --safe=TOP,BOTTOM` (for example `--safe=120,60`), that makes `Ui.safe` pretend there is a notch and a gesture bar. Then the phone layout can be screenshotted on the PC before building an APK. Check the route, morning, evening, shop and card screens with it.
 4. Phone check after the new APK. If the meters still hide, a phone screenshot is needed.
+5. **Phone check 3 Dec: meters still cut off.** Root fix: the Route scene now stacks the top bar and a body box (route, travel, fare call, Morning, Evening, Shop, card) in one column, so every screen starts exactly where the bar really ends and nothing can cover it, whatever the notch reports. `Ui.below_hud` now just fills the body. The bar is no longer clipped: its content is 254 px, so the old 236 px clip was cutting the bottom of the meter bars. Phone check again on the next APK.
 
 ### 0.4 Fuel is a small line of text in the passenger box; make it a real gauge (DONE 3 Dec)
 **What happens.** Fuel shows as "Fuel 42" in the small info box beside each passenger, together with seats and the waiting count. It repeats for every passenger, is easy to miss, and does not look like something that matters, even though running dry costs double.

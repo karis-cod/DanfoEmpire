@@ -78,10 +78,11 @@ static func _pass_touches(n: Node) -> void:
 		n.child_entered_tree.connect(_pass_touches)
 
 
-# Fills the screen below the top bar (Morning, Evening, Shop, cards...).
+# Fills the space below the top bar (Morning, Evening, Shop, cards...). route.gd stacks the
+# top bar and a body box for these screens in one column, so a screen starts where the bar
+# really ends, whatever the notch, and can never cover the meters.
 static func below_hud(c: Control) -> void:
 	c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	c.offset_top = HUD_H + safe(c).x
 
 
 # A MarginContainer with the side gutter and the safe bottom, for a screen's content.

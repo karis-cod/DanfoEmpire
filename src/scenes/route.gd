@@ -68,6 +68,7 @@ var _squeeze: bool = false
 var _collect: Button
 var _tips: Tips
 var _layout: VBoxContainer
+var _body: Control           # everything below the top bar: route, travel, call, Morning, ...
 
 
 func _ready() -> void:
@@ -388,34 +389,41 @@ func _build_ui() -> void:
 	sky.color = SAND
 	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(sky)
+	# Top bar, then the body, in one column: the body starts where the bar really ends.
+	var column: VBoxContainer = VBoxContainer.new()
+	column.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	column.add_theme_constant_override("separation", 0)
+	add_child(column)
 	var hud: Hud = Hud.new()
-	hud.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	add_child(hud)
+	column.add_child(hud)
+	_body = Control.new()
+	_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(_body)
 	_layout = VBoxContainer.new()
 	Ui.below_hud(_layout)
 	_layout.add_theme_constant_override("separation", 0)
-	add_child(_layout)
+	_body.add_child(_layout)
 	_build_passenger_area()
 	_build_sheet()
 	_build_travel()
 	_build_call()
 	_morning = Morning.new()
 	_morning.loop = _loop
-	add_child(_morning)
+	_body.add_child(_morning)
 	_evening = Evening.new()
 	_evening.loop = _loop
 	_evening.next_pressed.connect(func() -> void:
 		hud.refresh()  # next_day() has no signal; show the new day number
 		_morning.show_day())
-	add_child(_evening)
+	_body.add_child(_evening)
 	_shop_screen = ShopScreen.new()
 	_shop_screen.shop = _shop
 	_shop_screen.back_pressed.connect(func() -> void: _morning.show_day())
 	_morning.shop_pressed.connect(_shop_screen.open)
-	add_child(_shop_screen)
+	_body.add_child(_shop_screen)
 	_card = EventCard.new()
 	_card.events = _events
-	add_child(_card)
+	_body.add_child(_card)
 	_crew = CrewScreen.new()
 	_crew.start_pressed.connect(_on_crew_chosen)
 	add_child(_crew)
@@ -588,7 +596,7 @@ func _build_travel() -> void:
 	(_travel as ColorRect).color = Color("#F6ECD9")
 	Ui.below_hud(_travel)
 	_travel.visible = false
-	add_child(_travel)
+	_body.add_child(_travel)
 	_travel_bus = BusArt.new()
 	_travel_bus.art_scale = 0.45
 	_travel_bus.anchor_top = 0.35
@@ -617,7 +625,7 @@ func _build_call() -> void:
 	(_call as ColorRect).color = Color("#F6ECD9")
 	Ui.below_hud(_call)
 	_call.visible = false
-	add_child(_call)
+	_body.add_child(_call)
 	var margin: MarginContainer = MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top"]:
