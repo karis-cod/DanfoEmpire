@@ -4,6 +4,9 @@
 # best day reached and the settings. Empty, missing or corrupted file = fresh state.
 extends Node
 
+const RENAME_TRIES: int = 5      # see _write
+const RENAME_WAIT_MS: int = 20
+
 var path: String = "user://save.json":  # tests point this elsewhere
 	set(value):
 		path = value
@@ -141,13 +144,26 @@ func _write(run: Dictionary) -> void:
 	if not run.is_empty():
 		data["run"] = run
 	var tmp: String = path + ".tmp"
+	var text: String = JSON.stringify(data)
 	var f: FileAccess = FileAccess.open(tmp, FileAccess.WRITE)
 	if f == null:
 		return
-	f.store_string(JSON.stringify(data))
+	f.store_string(text)
 	f.close()
-	# Write to temp, then rename, so a killed app never leaves half a file.
-	DirAccess.rename_absolute(tmp, path)
+	# Write to temp, then rename, so a killed app never leaves half a file. Windows can refuse
+	# the rename for a moment (a virus scanner holding the new file): try again, and if it
+	# still refuses, write the file directly: a save that is not atomic beats a lost save.
+	for i: int in RENAME_TRIES:
+		if DirAccess.rename_absolute(tmp, path) == OK:
+			return
+		OS.delay_msec(RENAME_WAIT_MS)
+	var direct: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if direct == null:
+		push_warning("save: could not write %s" % path)
+		return
+	direct.store_string(text)
+	direct.close()
+	DirAccess.remove_absolute(tmp)
 
 
 func _section(key: String) -> Dictionary:
