@@ -33,7 +33,7 @@
   "reputation": { "per_day": 10, "week_bonus": 30 },
   "routes_per_day": 3,
   "notes_bottom_gap": 24,
-  "audio": { "sfx_players": 6, "sfx_db": 0, "music_db": -12, "music_fade_seconds": 0.8, "clip_fade_seconds": 0.5, "clip_low_db": -14, "clip_ramp_seconds": 0.6, "traffic_db": -20, "crowd_db": -24, "vibrate_ms": 20 },
+  "audio": { "sfx_players": 6, "sfx_db": 0, "music_db": -12, "music_fade_seconds": 0.8, "clip_fade_seconds": 0.5, "clip_low_db": -9, "boost_db": { "blowout": 5 }, "clip_ramp_seconds": 0.6, "traffic_db": -20, "crowd_db": -24, "vibrate_ms": 20 },
   "juice": { "pop_rise_px": 90, "pop_seconds": 0.9, "shake_px": 10, "alarm_vibrate_ms": 300, "big_change": 5, "count_up_seconds": 0.9, "drive_home_seconds": 2.4 },
   "mavuly": {
     "url": "https://api.mavuly.com/api/v1/hackathon/sdk/",

@@ -68,6 +68,11 @@ var _layout: VBoxContainer
 var _body: Control           # everything below the top bar: route, travel, call, Morning, ...
 
 
+# Leaving the run (to the main menu): no card song or street noise left playing.
+func _exit_tree() -> void:
+	AudioBus.leave_run()
+
+
 func _ready() -> void:
 	for n: Variant in Data.game()["notes"]:
 		_notes.append(int(n))

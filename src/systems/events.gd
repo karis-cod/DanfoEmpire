@@ -66,6 +66,13 @@ func choose(choice_index: int) -> void:
 	var cost: int = int(choice.get("cost", 0))
 	if cost > 0:
 		effects["cash"] = int(effects.get("cash", 0)) - cost
+	# Music cards: an outcome can kill the song ("music": "blow", the speaker pops) or turn it
+	# off ("stop"). Passed on for AudioBus; GameState.apply ignores keys it does not know.
+	match str(outcome.get("music", "")):
+		"blow":
+			effects["music_stop"] = 2
+		"stop":
+			effects["music_stop"] = 1
 	if bool(choice.get("uses_upgrade", false)):  # Spare tyre: one tyre fewer
 		GameState.upgrades[needs] = GameState.upgrade_level(needs) - 1
 		if GameState.upgrade_level(needs) <= 0:

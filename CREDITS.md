@@ -58,7 +58,7 @@ All in `assets/audio/`, renamed to the name the game uses (original file name in
 | tap.ogg (click_002), error.ogg (error_006), choose.ogg (confirmation_002), arrive.ogg (drop_002), walkoff.ogg (minimize_003), danger.ogg (bong_001) from Interface Sounds 1.0 | Kenney | CC0 | https://opengameart.org/content/interface-sounds |
 | coin.ogg (chips-collide-1), cash.ogg (chips-handle-3), card.ogg (card-slide-1), swish.ogg (card-shove-1) from Casino Audio 1.1 | Kenney | CC0 | https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips |
 | day_end.ogg (jingles_STEEL00), run_end.ogg (jingles_SAX07) from 85 Short Music Jingles | Kenney | CC0 | https://opengameart.org/content/85-short-music-jingles |
-| win.wav (week complete fanfare), made in code by `tools/make_sounds.py` | Hero | Own work | this repo |
+| win.wav (week complete fanfare) and blowout.wav (speaker blowing), made in code by `tools/make_sounds.py` | Hero | Own work | this repo |
 | music_loop.ogg (60 s loop from 0:53) from "afrobeat x afro type beat x dancehall beat instrumental - Lover" | 37660440 (Pixabay) | Pixabay Content License | https://pixabay.com/music/afrobeat-afrobeat-x-afro-type-beat-x-dancehall-beat-instrumental-lover-194140/ |
 | card_music.ogg (25 s from 0:50) from "Forest - Afrobeat x Afro Instrumental x Reggae x African Type Beat" | 808xri (Pixabay) | Pixabay Content License | https://pixabay.com/music/afrobeat-forest-afrobeat-x-afro-instrumental-x-reggae-x-african-type-beat-222485/ |
 | traffic.ogg (gatve Varniu_2.ogg, "High traffic road sounds") | IgnasD | CC0 | https://opengameart.org/content/high-traffic-road-sounds |

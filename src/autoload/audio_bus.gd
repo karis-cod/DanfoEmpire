@@ -11,6 +11,7 @@ const SOUNDS: Dictionary = {
 	"walkoff": "res://assets/audio/walkoff.ogg", "danger": "res://assets/audio/danger.ogg",
 	"day_end": "res://assets/audio/day_end.ogg", "run_end": "res://assets/audio/run_end.ogg",
 	"win": "res://assets/audio/win.wav",  # own sounds: tools/make_sounds.py
+	"blowout": "res://assets/audio/blowout.wav",  # own sound: tools/make_sounds.py
 	"afrobeat": "res://assets/audio/card_music.ogg",  # 25 s of an afrobeat instrumental (CREDITS.md)
 }
 const LOOPS: Dictionary = {
@@ -92,7 +93,20 @@ func play(sound: String) -> void:
 		var p: AudioStreamPlayer = _sfx[_next]
 		_next = (_next + 1) % _sfx.size()
 		p.stream = stream
+		# Some sounds carry their own boost (game.json audio "boost_db", e.g. the blow-out).
+		var cfg: Dictionary = Data.game()["audio"] as Dictionary
+		p.volume_db = float(cfg["sfx_db"]) + float((cfg["boost_db"] as Dictionary).get(sound, 0))
 		p.play()
+
+
+# Leaving the run for the main menu (Pause > Main menu, Start over): the card song stops at
+# once, the street noise stops and the music comes back. AudioBus outlives every scene, so
+# the Route scene calls this as it leaves.
+func leave_run() -> void:
+	if _clip_tween != null:
+		_clip_tween.kill()
+	_clip.stop()
+	_street(false)
 
 
 # Street noise (traffic and crowd) only while the bus is on the road.
@@ -166,10 +180,20 @@ func _on_card_shown(card_id: String) -> void:
 	_clip.play()
 
 
-func _on_choice_made(card_id: String, choice_index: int, _effects: Dictionary) -> void:
+func _on_choice_made(card_id: String, choice_index: int, effects: Dictionary) -> void:
 	play("choose")
 	if not Data.has("events", "cards", card_id) or not _clip.playing:
 		return
+	match int(effects.get("music_stop", 0)):
+		2:  # the speaker blows: the song cuts dead with a pop
+			if _clip_tween != null:
+				_clip_tween.kill()
+			_clip.stop()
+			play("blowout")
+			return
+		1:  # turned off (calm bus, noise complaint)
+			stop_clip()
+			return
 	var choices: Array = Data.find("events", "cards", card_id)["choices"] as Array
 	if choice_index < 0 or choice_index >= choices.size() or not bool((choices[choice_index] as Dictionary).get("louder", false)):
 		return  # any other choice: the music stays low until Continue

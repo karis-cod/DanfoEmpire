@@ -765,6 +765,15 @@ func check_polish() -> void:
 				louder += 1 if bool(ch.get("louder", false)) else 0
 			expect_equal(louder, 1, "music card has one louder choice: " + str(c["id"]))
 	expect_equal(music >= 3, true, "three music cards")
+	# Outcomes that kill the song: only on music cards, and only "blow" or "stop".
+	var stops: int = 0
+	for c: Dictionary in Data.load_file("events")["cards"]:
+		for ch: Dictionary in c["choices"]:
+			for oc: Dictionary in ch["outcomes"]:
+				if oc.has("music"):
+					stops += 1
+					expect_equal(str(oc["music"]) in ["blow", "stop"] and c.has("music"), true, "music outcome: " + str(oc["result"]))
+	expect_equal(stops >= 5, true, "the blown speaker and the calm bus stop the music")
 	expect_equal(AudioBus.SOUNDS.has("win"), true, "a win has its own sound")
 	AudioBus.stop_clip()  # Continue with no clip playing: nothing happens, no error
 	for path: Variant in AudioBus.SOUNDS.values() + AudioBus.LOOPS.values():

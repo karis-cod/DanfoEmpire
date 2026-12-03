@@ -1,6 +1,6 @@
 # Makes the game's own synthesized sounds (no licence needed): the "week complete" win
 # jingles (and an afrobeat groove generator, not used in the game now).
-#   python tools/make_sounds.py            -> assets/audio/win.wav (WIN_PICK)
+#   python tools/make_sounds.py            -> assets/audio/win.wav (WIN_PICK) and blowout.wav
 #   python tools/make_sounds.py <folder>   -> also writes all three win candidates there
 import sys
 import wave
@@ -190,6 +190,21 @@ def groove(out: np.ndarray, at: float, bars: int, beat: float) -> None:
             add(out, pluck(note_freq(n), sixteenth * 2.5), bar + i * 2 * sixteenth + sixteenth, 0.35)
 
 
+def blowout() -> np.ndarray:
+    # A speaker blowing: a hard pop, a low thump, crackle, then a dying fizz.
+    n = int(0.7 * RATE)
+    t = np.arange(n) / RATE
+    pop = hp_noise(n, 0.3) * np.exp(-t / 0.012) * 1.0
+    thump = np.sin(2 * np.pi * np.cumsum(70 + 90 * np.exp(-t / 0.03)) / RATE) * np.exp(-t / 0.09) * 0.9
+    crackle = np.zeros(n)
+    for _ in range(40):  # random clicks, thinning out
+        i = int(rng.exponential(0.12) * RATE)
+        if i < n - 200:
+            crackle[i:i + 200] += hp_noise(200, 0.9) * np.exp(-np.arange(200) / 40) * rng.uniform(0.2, 0.7)
+    fizz = hp_noise(n, 0.97) * np.exp(-t / 0.25) * 0.15
+    return pop + thump + crackle + fizz
+
+
 def afrobeat() -> np.ndarray:
     # About 4 seconds: two bars of groove with a horn stab at the end of each.
     beat = 60 / 112
@@ -217,6 +232,7 @@ WINS = {"brass": win_brass, "afro": win_afro, "arcade": win_arcade}
 
 if __name__ == "__main__":
     save("assets/audio/win.wav", WINS[WIN_PICK]())
+    save("assets/audio/blowout.wav", blowout())
     if len(sys.argv) > 1:
         for name, make in WINS.items():
             save("%s/win_%s.wav" % (sys.argv[1], name), make())

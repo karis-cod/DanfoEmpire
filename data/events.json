@@ -1175,7 +1175,8 @@
         "goodwill": -2,
         "bus": -3
        },
-       "result": "The speaker blows. Silence."
+       "result": "The speaker blows. Silence.",
+       "music": "blow"
       }
      ],
      "set_flags": [
@@ -3910,7 +3911,8 @@
         "cash": 500,
         "park": -3
        },
-       "result": "Noise complaint to the park."
+       "result": "Noise complaint to the park.",
+       "music": "stop"
       }
      ],
      "louder": true
@@ -3924,21 +3926,24 @@
        "effects": {
         "goodwill": -3
        },
-       "result": "They wanted a party."
+       "result": "They wanted a party.",
+       "music": "stop"
       },
       {
        "weight": 3,
        "effects": {
         "goodwill": -1
        },
-       "result": "Calm is nice too."
+       "result": "Calm is nice too.",
+       "music": "stop"
       },
       {
        "weight": 1,
        "effects": {
         "goodwill": -5
        },
-       "result": "They take another bus."
+       "result": "They take another bus.",
+       "music": "stop"
       }
      ]
     }
