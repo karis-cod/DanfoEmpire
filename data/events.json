@@ -1145,6 +1145,7 @@
    "title": "Hit song",
    "text": "The radio plays a hit song. The whole bus starts singing.",
    "icon": "radio",
+   "music": "afrobeat",
    "weight": 10,
    "requires_flags": [],
    "choices": [
@@ -1179,7 +1180,8 @@
      ],
      "set_flags": [
       "party_bus"
-     ]
+     ],
+     "louder": true
     },
     {
      "label": "Sell mixtape CDs",
@@ -2114,6 +2116,7 @@
    "title": "Loud phone call",
    "text": "A passenger is shouting on his phone. Others are complaining.",
    "icon": "phone",
+   "music": "afrobeat",
    "weight": 10,
    "requires_flags": [],
    "choices": [
@@ -2178,7 +2181,8 @@
      ],
      "set_flags": [
       "party_bus"
-     ]
+     ],
+     "louder": true
     },
     {
      "label": "Ignore it",
@@ -3873,6 +3877,7 @@
    "title": "Party bus",
    "text": "Young people at the stop shout: \"Na the party bus!\"",
    "icon": "radio",
+   "music": "afrobeat",
    "weight": 25,
    "requires_flags": [
     "party_bus"
@@ -3907,7 +3912,8 @@
        },
        "result": "Noise complaint to the park."
       }
-     ]
+     ],
+     "louder": true
     },
     {
      "label": "Keep it calm today",

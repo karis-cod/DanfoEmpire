@@ -10,9 +10,11 @@ const SOUNDS: Dictionary = {
 	"choose": "res://assets/audio/choose.ogg", "arrive": "res://assets/audio/arrive.ogg",
 	"walkoff": "res://assets/audio/walkoff.ogg", "danger": "res://assets/audio/danger.ogg",
 	"day_end": "res://assets/audio/day_end.ogg", "run_end": "res://assets/audio/run_end.ogg",
+	"win": "res://assets/audio/win.wav",  # own sounds: tools/make_sounds.py
+	"afrobeat": "res://assets/audio/card_music.ogg",  # 25 s of an afrobeat instrumental (CREDITS.md)
 }
 const LOOPS: Dictionary = {
-	"music": "res://assets/audio/music.ogg", "traffic": "res://assets/audio/traffic.ogg",
+	"music": "res://assets/audio/music_loop.ogg", "traffic": "res://assets/audio/traffic.ogg",
 	"crowd": "res://assets/audio/crowd.ogg",
 }
 
@@ -28,6 +30,9 @@ var _sfx: Array[AudioStreamPlayer] = []  # round-robin, so sounds overlap instea
 var _next: int = 0
 var _loops: Dictionary = {}  # name -> AudioStreamPlayer
 var _streams: Dictionary = {}
+var _music_tween: Tween
+var _clip: AudioStreamPlayer  # the music-choice clip: stops on Continue (stop_clip) or at its end
+var _clip_tween: Tween
 
 
 func _ready() -> void:
@@ -37,6 +42,9 @@ func _ready() -> void:
 		sfx.volume_db = float(cfg["sfx_db"])
 		add_child(sfx)
 		_sfx.append(sfx)
+	_clip = AudioStreamPlayer.new()
+	_clip.volume_db = float(cfg["sfx_db"])
+	add_child(_clip)
 	for name: String in LOOPS:
 		var p: AudioStreamPlayer = AudioStreamPlayer.new()
 		var stream: AudioStreamOggVorbis = load(str(LOOPS[name])) as AudioStreamOggVorbis
@@ -58,15 +66,16 @@ func _ready() -> void:
 	EventBus.day_ended.connect(func(_l: Dictionary) -> void:
 		_street(false)
 		play("day_end"))
-	EventBus.run_ended.connect(func(_r: String) -> void:
+	EventBus.run_ended.connect(func(reason: String) -> void:
+		stop_clip()
 		_street(false)
-		play("run_end"))
+		play("win" if reason == "week_complete" else "run_end"))  # never the sad jingle for a win
 	EventBus.passenger_arrived.connect(_on_passenger_arrived)
 	EventBus.passenger_served.connect(_on_served)
 	EventBus.passenger_left.connect(func(_id: String) -> void: play("walkoff"))
 	EventBus.meter_in_danger.connect(func(_m: String) -> void: play("danger"))
-	EventBus.event_card_shown.connect(func(_id: String) -> void: play("card"))
-	EventBus.event_choice_made.connect(func(_id: String, _i: int, _e: Dictionary) -> void: play("choose"))
+	EventBus.event_card_shown.connect(_on_card_shown)
+	EventBus.event_choice_made.connect(_on_choice_made)
 	EventBus.upgrade_bought.connect(func(_id: String) -> void: play("cash"))
 
 
@@ -87,6 +96,9 @@ func play(sound: String) -> void:
 
 
 # Street noise (traffic and crowd) only while the bus is on the road.
+# On the road: street noise, and the music fades out and pauses. Off the road (menu, crew,
+# Morning, Shop, Evening, run end): the music fades back in where it stopped, so a session
+# does not keep hearing the start of the 60 s loop.
 func _street(on: bool) -> void:
 	for name: String in ["traffic", "crowd"]:
 		var p: AudioStreamPlayer = _loops[name] as AudioStreamPlayer
@@ -94,6 +106,18 @@ func _street(on: bool) -> void:
 			p.play()
 		elif not on:
 			p.stop()
+	var music: AudioStreamPlayer = _loops["music"] as AudioStreamPlayer
+	var cfg: Dictionary = Data.game()["audio"] as Dictionary
+	var fade: float = float(cfg["music_fade_seconds"])
+	if _music_tween != null:
+		_music_tween.kill()
+	_music_tween = create_tween()
+	if on:
+		_music_tween.tween_property(music, "volume_db", -60.0, fade)
+		_music_tween.tween_callback(func() -> void: music.stream_paused = true)
+	else:
+		music.stream_paused = false
+		_music_tween.tween_property(music, "volume_db", float(cfg["music_db"]), fade)
 
 
 func _on_passenger_arrived(p: Dictionary) -> void:
@@ -125,6 +149,46 @@ func _on_node_added(node: Node) -> void:
 		var t: Tween = b.create_tween()
 		t.tween_property(b, "scale", Vector2(0.93, 0.93), 0.05)
 		t.tween_property(b, "scale", Vector2.ONE, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT))
+
+
+# Music cards ("music" in data/events.json): when the card comes up, the song starts quietly,
+# as if the radio was already on. A "louder" choice turns it up; Continue fades it out.
+func _on_card_shown(card_id: String) -> void:
+	play("card")
+	var card: Dictionary = Data.find("events", "cards", card_id) if Data.has("events", "cards", card_id) else {}
+	var stream: AudioStream = _stream(str(SOUNDS.get(str(card.get("music", "")), "")))
+	if stream == null or not _enabled:
+		return
+	if _clip_tween != null:
+		_clip_tween.kill()
+	_clip.stream = stream
+	_clip.volume_db = float((Data.game()["audio"] as Dictionary)["clip_low_db"])
+	_clip.play()
+
+
+func _on_choice_made(card_id: String, choice_index: int, _effects: Dictionary) -> void:
+	play("choose")
+	if not Data.has("events", "cards", card_id) or not _clip.playing:
+		return
+	var choices: Array = Data.find("events", "cards", card_id)["choices"] as Array
+	if choice_index < 0 or choice_index >= choices.size() or not bool((choices[choice_index] as Dictionary).get("louder", false)):
+		return  # any other choice: the music stays low until Continue
+	var cfg: Dictionary = Data.game()["audio"] as Dictionary
+	if _clip_tween != null:
+		_clip_tween.kill()
+	_clip_tween = create_tween()
+	_clip_tween.tween_property(_clip, "volume_db", float(cfg["sfx_db"]), float(cfg["clip_ramp_seconds"]))
+
+
+# Continue on the event card (or the run ending): the music clip fades out and stops.
+func stop_clip() -> void:
+	if not _clip.playing:
+		return
+	if _clip_tween != null:
+		_clip_tween.kill()
+	_clip_tween = create_tween()
+	_clip_tween.tween_property(_clip, "volume_db", -60.0, float((Data.game()["audio"] as Dictionary)["clip_fade_seconds"]))
+	_clip_tween.tween_callback(_clip.stop)
 
 
 func _stream(path: String) -> AudioStream:

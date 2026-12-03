@@ -104,7 +104,9 @@ func _on_choice_made(card_id: String, _choice_index: int, effects: Dictionary) -
 	var next: Button = Button.new()
 	next.text = "Continue"
 	next.custom_minimum_size = Vector2(0, 190)
-	next.pressed.connect(func() -> void: visible = false)
+	next.pressed.connect(func() -> void:
+		visible = false
+		AudioBus.stop_clip())  # the music choice plays until Continue (at most 15 s)
 	_box.add_child(next)
 
 

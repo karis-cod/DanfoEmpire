@@ -754,6 +754,21 @@ func check_polish() -> void:
 	SaveStore.request_daily()
 	expect_equal(SaveStore.take_daily(), true, "daily: requested once")
 	expect_equal(SaveStore.take_daily(), false, "daily: taken only once")
+	# Music cards name a sound AudioBus has, and each has a "louder" choice that turns it up.
+	var music: int = 0
+	for c: Dictionary in Data.load_file("events")["cards"]:
+		if c.has("music"):
+			music += 1
+			expect_equal(AudioBus.SOUNDS.has(str(c["music"])), true, "card music exists: " + str(c["id"]))
+			var louder: int = 0
+			for ch: Dictionary in c["choices"]:
+				louder += 1 if bool(ch.get("louder", false)) else 0
+			expect_equal(louder, 1, "music card has one louder choice: " + str(c["id"]))
+	expect_equal(music >= 3, true, "three music cards")
+	expect_equal(AudioBus.SOUNDS.has("win"), true, "a win has its own sound")
+	AudioBus.stop_clip()  # Continue with no clip playing: nothing happens, no error
+	for path: Variant in AudioBus.SOUNDS.values() + AudioBus.LOOPS.values():
+		expect_equal(ResourceLoader.exists(str(path)), true, "sound file exists: " + str(path))
 	# Route-only cards show only on their route.
 	var ev: Events = Events.new()
 	var card: Dictionary = Data.find("events", "cards", "obalende_checkpoint")
@@ -766,10 +781,15 @@ func check_polish() -> void:
 	add_child(hud)
 	GameState.ended_reason = "broke"
 	hud.refresh()
-	expect_equal((hud.get("_pause") as Button).visible, false, "pause button hidden after the run")
+	expect_equal((hud.get("_pause") as Button).disabled, true, "pause button hidden after the run")
 	GameState.ended_reason = ""
+	for phase: String in ["morning", "evening"]:
+		GameState.phase = phase
+		hud.refresh()
+		expect_equal((hud.get("_pause") as Button).disabled, true, "no pause button between days: " + phase)
+	GameState.phase = "route"
 	hud.refresh()
-	expect_equal((hud.get("_pause") as Button).visible, true, "pause button back in a run")
+	expect_equal((hud.get("_pause") as Button).disabled, false, "pause button on the road")
 	hud.free()
 	GameState.reset()
 
