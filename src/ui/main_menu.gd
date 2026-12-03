@@ -5,7 +5,7 @@ extends Control
 
 const ROUTE_SCENE: String = "res://src/scenes/route.tscn"
 const SKY: Color = Color("#F6ECD9")     # Cream
-const MUTED: Color = Color("#7A6A58")
+const MUTED: Color = Ui.MUTED
 
 var _bus: BusArt
 
@@ -25,7 +25,7 @@ func _ready() -> void:
 	add_child(top)
 	var title: Label = Label.new()
 	title.text = "Danfo Empire"
-	title.add_theme_font_size_override("font_size", 120)
+	title.theme_type_variation = "Display"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(title)
 	var tagline: Label = Label.new()
@@ -35,27 +35,38 @@ func _ready() -> void:
 	tagline.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	top.add_child(tagline)
 
+	var street: TextureRect = TextureRect.new()  # the bus waits at a Lagos bus stop
+	street.texture = preload("res://assets/art/street.svg")
+	street.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	street.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	street.anchor_right = 1.0
+	street.anchor_top = 0.3
+	street.anchor_bottom = 0.6
+	add_child(street)
 	_bus = BusArt.new()
+	_bus.art_scale = 0.9
 	_bus.anchor_left = 0.5
 	_bus.anchor_right = 0.5
-	_bus.anchor_top = 0.48
-	_bus.anchor_bottom = 0.48
+	_bus.anchor_top = 0.52
+	_bus.anchor_bottom = 0.52
 	_bus.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_bus.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_bus)
 
 	var saved: bool = SaveStore.has_run()
+	var play_variation: String = ""  # Primary, unless Continue is the main button
 	if saved:
 		var cont: Button = _button("Continue", 0.64, 72, 190)
+		play_variation = "Secondary"
 		cont.pressed.connect(_go.bind(cont, true))
 	var play: Button = _button("New run" if saved else "Play", 0.8 if saved else 0.78,
 		56 if saved else 72, 150 if saved else 190)
+	play.theme_type_variation = play_variation
 	play.pressed.connect(_go.bind(play, false))
 	# Secondary: the full guide to every mechanic, under the main button.
 	var guide: GuideScreen = GuideScreen.new()
 	var how: Button = _button("How to play", 0.905, 44, 126)
-	how.flat = true
-	how.add_theme_color_override("font_color", MUTED)
+	how.theme_type_variation = "Flat"
 	how.pressed.connect(guide.open)
 	add_child(guide)
 

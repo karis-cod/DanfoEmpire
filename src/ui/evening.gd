@@ -7,8 +7,8 @@ signal next_pressed
 
 const DARK: Color = Color("#221D17")
 const SAND: Color = Color("#E6D3B3")
-const GOOD: Color = Color("#7BD99B")  # Good #1F7A45 lightened for the dark background
-const BAD: Color = Color("#FF8A80")   # Bad #B3261E lightened for the dark background
+const GOOD: Color = Ui.GOOD_LIGHT  # gains on the dark background
+const BAD: Color = Ui.BAD_LIGHT    # losses on the dark background
 const METERS: Array[String] = ["goodwill", "bus", "park"]
 const METER_NAMES: Dictionary = {"goodwill": "Goodwill", "bus": "Bus", "park": "Park"}
 const LEDGER_NAMES: Dictionary = {"fares": "Fares", "change_lost": "Wrong change", "fuel": "Fuel",
@@ -19,9 +19,7 @@ var _box: VBoxContainer
 
 
 func _ready() -> void:
-	anchor_right = 1.0
-	anchor_top = 0.16
-	anchor_bottom = 1.0
+	Ui.below_hud(self)
 	var bg: ColorRect = ColorRect.new()
 	bg.color = DARK
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -30,6 +28,7 @@ func _ready() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 48)
+	margin.add_theme_constant_override("margin_bottom", 48 + Ui.safe(self).y)  # gesture bar
 	add_child(margin)
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 24)
@@ -45,9 +44,10 @@ func _on_day_ended(ledger: Dictionary) -> void:
 		c.queue_free()
 	var profit: int = int(ledger["earned"]) - int(ledger["spent"])
 	_box.add_child(_label("Day %d done" % GameState.day, 64, SAND))
-	var headline: Label = _label("%s₦%d %s today" % ["+" if profit >= 0 else "−", absi(profit),
-		"profit" if profit >= 0 else "loss"], 96, GOOD if profit >= 0 else BAD)
+	var headline: Label = _label(("+" if profit >= 0 else "") + Ui.naira(profit), Ui.DISPLAY, GOOD if profit >= 0 else BAD)
+	headline.add_theme_font_override("font", Ui.font(800))  # numbers must read at a glance
 	_box.add_child(headline)
+	_box.add_child(_label("▲ profit today" if profit >= 0 else "▼ loss today", Ui.TITLE, GOOD if profit >= 0 else BAD))
 	var wait: Tween = headline.create_tween()  # punch once it has a size
 	wait.tween_interval(0.05)
 	wait.tween_callback(func() -> void: Juice.punch(headline, 1.3))
@@ -73,7 +73,7 @@ func _on_day_ended(ledger: Dictionary) -> void:
 func _add_ledger(ledger: Dictionary) -> void:
 	var toggle: Button = Button.new()
 	toggle.flat = true
-	toggle.text = "Earned ₦%d · Spent ₦%d · Details" % [int(ledger["earned"]), int(ledger["spent"])]
+	toggle.text = "Earned %s · Spent %s · Details" % [Ui.naira(int(ledger["earned"])), Ui.naira(int(ledger["spent"]))]
 	toggle.custom_minimum_size = Vector2(0, 126)
 	toggle.add_theme_font_size_override("font_size", 44)
 	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
@@ -84,8 +84,8 @@ func _add_ledger(ledger: Dictionary) -> void:
 	_box.add_child(details)
 	for line: Dictionary in ledger["lines"]:
 		var v: int = int(line["amount"])
-		details.add_child(_label("%s  %s₦%d" % [LEDGER_NAMES.get(line["id"], line["id"]),
-			"▲ +" if v > 0 else "▼ −", absi(v)], 40, GOOD if v > 0 else BAD))
+		details.add_child(_label("%s  %s%s" % [LEDGER_NAMES.get(line["id"], line["id"]),
+			"▲ +" if v > 0 else "▼ −", Ui.naira(absi(v))], 40, GOOD if v > 0 else BAD))
 	toggle.pressed.connect(func() -> void: details.visible = not details.visible)
 
 
@@ -94,7 +94,7 @@ func _warnings() -> Array[String]:
 	if not GameState.delivery_paid:
 		out.append("Could not pay the owner! Strike %d of %d." % [GameState.owner_strikes, int(Data.game()["owner_strikes"])])
 	if GameState.cash < 0:
-		out.append("In debt: −₦%d. Limit ₦%d." % [absi(GameState.cash), int(Data.game()["debt_limit"])])
+		out.append("In debt: %s. Limit %s." % [Ui.naira(GameState.cash), Ui.naira(int(Data.game()["debt_limit"]))])
 	for m: String in METERS:
 		if int(GameState.get(m)) <= int(Data.game()["danger_at"]):
 			out.append("%s is low!" % METER_NAMES[m])

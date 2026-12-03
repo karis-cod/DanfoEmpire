@@ -4,7 +4,7 @@ class_name EventCard
 extends Control
 
 const INK: Color = Color("#16130F")
-const MUTED: Color = Color("#7A6A58")
+const MUTED: Color = Ui.MUTED
 const PAPER: Color = Color("#FFFAF0")
 const GOOD: Color = Color("#1F7A45")
 const BAD: Color = Color("#B3261E")
@@ -20,11 +20,9 @@ var _holder: Control
 
 
 func _ready() -> void:
-	anchor_right = 1.0
-	anchor_top = 0.16
-	anchor_bottom = 1.0
+	Ui.below_hud(self)
 	var dim: ColorRect = ColorRect.new()  # also blocks taps on the Route screen below
-	dim.color = Color(INK, 0.85)
+	dim.color = Color(INK, 0.7)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	# The slide-in moves this empty holder, never the panel: moving a panel whose
@@ -33,8 +31,10 @@ func _ready() -> void:
 	_holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_holder)
-	_panel = PanelContainer.new()  # Paper panel from the theme
+	_panel = PanelContainer.new()
+	_panel.theme_type_variation = "Card"
 	_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, MARGIN)
+	_panel.offset_bottom = -MARGIN - Ui.safe(self).y
 	_holder.add_child(_panel)
 	_box = VBoxContainer.new()
 	_box.add_theme_constant_override("separation", 28)
@@ -63,16 +63,12 @@ func _on_shown(_card_id: String) -> void:
 			var level: int = GameState.upgrade_level(needs)
 			b.text += ("\nSpare tyres: %d" % level) if needs == "spare_tyre" else \
 				"\n%s · level %d" % [Data.find("upgrades", "upgrades", needs)["name"], level]
-			var sb: StyleBoxFlat = StyleBoxFlat.new()
-			sb.bg_color = GOOD
-			sb.set_corner_radius_all(16)
-			for state: String in ["normal", "hover", "pressed", "focus"]:
-				b.add_theme_stylebox_override(state, sb)
-			for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-				b.add_theme_color_override(state, PAPER)
+			Ui.style_button(b, GOOD, PAPER)
+		else:
+			b.theme_type_variation = "Choice"
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.custom_minimum_size = Vector2(0, 160)
-		b.add_theme_font_size_override("font_size", 48)
+		b.add_theme_font_size_override("font_size", Ui.BODY + 4)
 		if not events.can_afford(i):
 			b.disabled = true
 			b.text += "\nNot enough cash"
@@ -116,10 +112,15 @@ func _on_choice_made(card_id: String, _choice_index: int, effects: Dictionary) -
 func _head() -> void:
 	for c: Node in _box.get_children():
 		c.queue_free()
-	var icon: IconArt = IconArt.new(str(_card["icon"]), 260)
-	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_box.add_child(icon)
-	_box.add_child(_label(str(_card["title"]), 72, INK))
+	# The icon sits in a yellow disc with an Ink ring, like a painted sign badge.
+	var disc: PanelContainer = PanelContainer.new()
+	disc.add_theme_stylebox_override("panel", Ui.box(Color("#F7C600"), 999, 0, Ui.OUTLINE + 2, 20))
+	disc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	disc.add_child(IconArt.new(str(_card["icon"]), 200))
+	_box.add_child(disc)
+	var title: Label = _label(str(_card["title"]), Ui.HEADLINE - 8, INK)
+	title.add_theme_font_override("font", Ui.font(800))  # plain shapes: read at a glance
+	_box.add_child(title)
 
 
 func _spacer() -> void:

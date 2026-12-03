@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+  <!-- The two danfo stripes, clipped to the body. White: tinted with the paint job's stripe colour. -->
+  <defs>
+    <clipPath id="body">
+      <path d="M40 340 L40 112 Q40 72 82 72 L698 72 Q734 72 752 98 L848 232 Q872 262 872 296 L872 340 Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#body)" fill="#ffffff">
+    <rect x="30" y="244" width="860" height="22"/>
+    <rect x="30" y="282" width="860" height="22"/>
+  </g>
+</svg>

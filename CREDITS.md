@@ -17,6 +17,37 @@ Every external asset, library and tool used in Danfo Empire, with its licence. A
 
 | Asset | Author | Licence | Link |
 |---|---|---|---|
+| assets/art/bus_body.svg, bus_stripes.svg, bus_detail.svg (danfo, side view) | Danfo Empire team (drawn with Claude Code) | Ours, same licence as the repo | this repo |
+| assets/art/passenger_*.svg (5 passenger types) | Danfo Empire team (drawn with Claude Code) | Ours, same licence as the repo | this repo |
+| assets/art/street.svg (Lagos bus stop) | Danfo Empire team (drawn with Claude Code) | Ours, same licence as the repo | this repo |
+| assets/icons/goodwill.svg ("hearts", background removed, recoloured in game) | Skoll | CC BY 3.0 | https://game-icons.net |
+| assets/icons/bus.svg ("bus", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/park.svg ("flying-flag", background removed, recoloured in game) | Lorc | CC BY 3.0 | https://game-icons.net |
+| assets/icons/rain.svg ("raining", background removed, recoloured in game) | Lorc | CC BY 3.0 | https://game-icons.net |
+| assets/icons/fuel.svg ("jerrycan", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/tout.svg ("coins", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/officer.svg ("police-officer-head", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/breakdown.svg ("cogsplosion", background removed, recoloured in game) | Lorc | CC BY 3.0 | https://game-icons.net |
+| assets/icons/crowd.svg ("meeple", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/dispute.svg ("conversation", background removed, recoloured in game) | Lorc | CC BY 3.0 | https://game-icons.net |
+| assets/icons/bag.svg ("hand-bag", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/rival.svg ("acoustic-megaphone", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/roadblock.svg ("traffic-cone", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/friend.svg ("shaking-hands", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/radio.svg ("boombox", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/preacher.svg ("teacher", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/hawker.svg ("basket", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/sick.svg ("heart-beats", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/flood.svg ("flood", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/pothole.svg ("hole", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/tyre.svg ("tyre", background removed, recoloured in game) | Lorc | CC BY 3.0 | https://game-icons.net |
+| assets/icons/phone.svg ("smartphone", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/seat.svg ("car-seat", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/engine.svg ("spanner", background removed, recoloured in game) | Lorc | CC BY 3.0 | https://game-icons.net |
+| assets/icons/horn.svg ("megaphone", background removed, recoloured in game) | Delapouite | CC BY 3.0 | https://game-icons.net |
+| assets/icons/cashbox.svg ("locked-chest", background removed, recoloured in game) | Lorc | CC BY 3.0 | https://game-icons.net |
+
+Icons made by Lorc, Delapouite and Skoll. Available on https://game-icons.net (CC BY 3.0).
 
 ## Audio
 
@@ -35,3 +66,5 @@ All in `assets/audio/`, renamed to the name the game uses (original file name in
 
 | Font | Author | Licence | Link |
 |---|---|---|---|
+| assets/fonts/Danfo.ttf (headlines; trimmed to the characters the game uses) | Afrotype (The Danfo Project Authors) | SIL OFL 1.1 (assets/fonts/Danfo-OFL.txt) | https://github.com/Afrotype/danfo |
+| assets/fonts/Baloo2.ttf (body text; trimmed to the characters the game uses) | Ek Type (The Baloo 2 Project Authors) | SIL OFL 1.1 (assets/fonts/Baloo2-OFL.txt) | https://github.com/EkType/Baloo2 |

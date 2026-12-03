@@ -7,7 +7,7 @@ extends Control
 const CREAM: Color = Color("#F6ECD9")
 const PAPER: Color = Color("#FFFAF0")
 const INK: Color = Color("#16130F")
-const MUTED: Color = Color("#7A6A58")
+const MUTED: Color = Ui.MUTED
 
 var _scroll: ScrollContainer
 var _again: Button
@@ -23,11 +23,15 @@ func _ready() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 48)
+	margin.add_theme_constant_override("margin_bottom", 48 + Ui.safe(self).y)  # gesture bar
+	margin.add_theme_constant_override("margin_top", 48 + Ui.safe(self).x)  # notch
 	add_child(margin)
 	var col: VBoxContainer = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 24)
 	margin.add_child(col)
-	col.add_child(_label("How to play", 80, INK))
+	var title: Label = _label("How to play", Ui.HEADLINE, INK)
+	title.add_theme_font_override("font", Ui.display_font())
+	col.add_child(title)
 	_scroll = ScrollContainer.new()
 	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -36,11 +40,10 @@ func _ready() -> void:
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_constant_override("separation", 20)
 	_scroll.add_child(box)
+	Ui.touch_scroll(_scroll)
 	for page: Dictionary in Data.load_file("tips")["guide"]:
 		var panel: PanelContainer = PanelContainer.new()
-		var sb: StyleBoxFlat = StyleBoxFlat.new()
-		sb.bg_color = PAPER
-		sb.set_corner_radius_all(24)
+		var sb: StyleBoxFlat = Ui.card(PAPER, 24)
 		sb.set_content_margin_all(32)
 		panel.add_theme_stylebox_override("panel", sb)
 		box.add_child(panel)
@@ -50,7 +53,7 @@ func _ready() -> void:
 		inner.add_child(_label(str(page["title"]), 52, INK))
 		inner.add_child(_label(Tips.fill(str(page["text"])), 38, MUTED))
 	_again = Button.new()
-	_again.flat = true
+	_again.theme_type_variation = "Flat"
 	_again.custom_minimum_size = Vector2(0, 126)
 	_again.add_theme_font_size_override("font_size", 40)
 	_again.pressed.connect(func() -> void:

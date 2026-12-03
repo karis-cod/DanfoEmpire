@@ -8,6 +8,81 @@ Priority list for cutting is still PRD section 12: Must, then Should, then Stret
 
 ---
 
+## 0. Phone playtest bugs (found 2 Dec night, BUILT 3 Dec; phone check still to do)
+
+Status 3 Dec: 0.1 to 0.5 are built, unit-tested and screenshotted on the desktop (with `--safe=120,60`). Still open: the 0.2 question below, and the phone check of scrolling (0.5) and the top bar (0.3) on a new APK.
+
+Hero played the new UI build (`build/danfo-empire-64bit.apk`) on the phone and found five problems. Each one below has what happens, why it happens (from reading the code), and the fix. None of these change the game's numbers, so the balance stays the same.
+
+### 0.1 Running out of fuel: the tank stays at 0 for the rest of the route (DONE 3 Dec)
+**What happens.** The tank runs dry mid-route. The game says "Tank empty! Roadside fuel ▼ −₦X" and carries on, but the fuel number stays at 0 at every stop after that. It looks like the bus is driving on nothing, or like the game is broken.
+
+**Why.** `DayLoop._burn_fuel()` (`src/systems/day_loop.gd`) runs at the start of every leg. When the tank holds less than one leg needs, it charges roadside prices for only the missing part of *that one leg* and sets `GameState.fuel = 0`. On the next leg the tank is still 0, so it charges again, and so on. The player pays for every leg but never sees fuel in the tank.
+
+**Fix.**
+- When the tank cannot cover the next leg, the roadside seller fills it with enough for **every leg left today** (the legs to the remaining stops), at the roadside price (`roadside_mult`, 2×). Then the next leg burns as normal.
+- The tank then counts down stop by stop and reaches 0 at the last stop, which is what the player expects to see.
+- **The total cost is exactly the same as now.** Today you pay "missing part of this leg" plus a full leg's price for each later leg. The new way charges the same amount once, up front. No balance change.
+- The message becomes "Out of fuel! Roadside fuel for the rest of the trip ▼ −₦X" (added to `docs/COPY.md`). The "roadside" first-time tip stays.
+- Unit test (`check_management` in `tests/run_tests.gd`): with an empty tank, after the first leg the tank holds `need × (legs left − 1)`, the cost is `missing × price × roadside_mult`, and the tank is 0 after the last stop.
+
+### 0.2 "Give ₦150" and the event card titles are hard to read (DONE 3 Dec, question open)
+**What happens.** The big "Give ₦150" amount on the change screen and the titles on event cards use the Danfo font. It is a decorative sign-writer face: fine for a logo, but hard to read quickly on a small screen, and you need to read the change amount at a glance.
+
+**Why.** In the UI overhaul both were given `Ui.display_font()` (Danfo). Lines: `src/scenes/route.gd` (`_due` label, and the fare-call title) and `src/scenes/event_card.gd` (card title).
+
+**Fix.**
+- "Give ₦X", the fare-call title and event card titles switch to **Baloo 2 ExtraBold** (`Ui.font(800)`), the same family as the rest of the text, at the same large size. Still big and bold, but plain letter shapes.
+- Danfo stays only where it is decoration, not information you act on: the "Danfo Empire" logo on the main menu and the bus slogan.
+- **Question for Hero (morning):** should the other big numbers and titles also move off Danfo? These are the cash in the top bar, the evening profit "+₦1,550", and the screen titles "DAY 2" and "SHOP". Recommendation: yes for cash and profit (numbers must be readable), keep Danfo for screen titles. **Answered 3 Dec: cash and profit moved to Baloo 2 ExtraBold; screen titles keep Danfo.**
+
+### 0.3 The meters at the top do not show on the phone (DONE 3 Dec, phone check to do)
+**What happens.** On the phone the Goodwill, Bus and Park meters in the top bar are missing or hidden. On the desktop they show.
+
+**Why (confirmed in the code).** Two things add up:
+- **Main cause.** The top bar grows by the phone's notch height: `hud.gd` adds `Ui.safe(self).x` to its padding. Every screen below it is pushed down by the same amount: `Ui.below_hud(c)` sets `offset_top = HUD_H + Ui.safe(c).x`. But `Ui.safe(node)` reads `node.get_viewport_rect()`, and on the route screen `below_hud` is called **before** the node is added to the scene. The calls are `route.gd` `_layout`, `_travel` and `_call` (`Ui.below_hud(...)` comes before `add_child(...)`). A node outside the scene has no viewport, so the notch height comes back as 0. Result: the top bar is, say, 100 px taller on the phone, but the route screen starts 100 px too high. The street picture is opaque, so it covers the bottom of the top bar, which is exactly where the meters are. Godot also logs an error each time. The desktop never shows this because it has no notch (`Ui.safe` returns 0 there).
+- **Small extra.** Even with no notch, the top bar is 241 px tall (measured) but screens start at `HUD_H` = 236 px, so 5 px overlap.
+
+**Fix.**
+1. `Ui.safe` reads the notch from the game's root window (`(Engine.get_main_loop() as SceneTree).root.get_visible_rect()`) instead of from the node. Then it gives the right answer even before a node is added, and every caller is fixed in one place.
+2. Shrink the top bar's spacing so its contents fit inside `HUD_H` (236 px), and turn on `clip_contents`, so the 5 px overlap cannot happen.
+3. Add a desktop test switch, `-- --safe=TOP,BOTTOM` (for example `--safe=120,60`), that makes `Ui.safe` pretend there is a notch and a gesture bar. Then the phone layout can be screenshotted on the PC before building an APK. Check the route, morning, evening, shop and card screens with it.
+4. Phone check after the new APK. If the meters still hide, a phone screenshot is needed.
+
+### 0.4 Fuel is a small line of text in the passenger box; make it a real gauge (DONE 3 Dec)
+**What happens.** Fuel shows as "Fuel 42" in the small info box beside each passenger, together with seats and the waiting count. It repeats for every passenger, is easy to miss, and does not look like something that matters, even though running dry costs double.
+
+**Fix.**
+- Fuel moves to the **top bar** as a proper gauge between the day chip and the cash: a fuel-can icon, a short bar (0 to 100, the tank size), and the number.
+- The gauge turns red and pulses when the tank holds less than one leg of today's route (same style as the other meters in danger), so the player sees trouble coming before the "Out of fuel" message.
+- It updates when fuel is bought in the morning, at every stop (fuel burns on the drive), and when roadside fuel is bought. The bar reads `GameState` and listens to `cash_changed`, `stop_started` and `fuel_ran_out`; it never writes state.
+- The passenger info box keeps only the passenger type, the waiting count and the seats. "Fuel N" is removed from it.
+
+### 0.5 Cannot scroll on the phone (DONE 3 Dec, phone check to do)
+**What happens.** Lists that are longer than the screen do not scroll with a finger: the shop, the crew picks and the How to play guide. The morning screen (fuel slider and 3 route buttons) can also run off the bottom of shorter phones, and it has no scroll at all.
+
+**Why.** Checked in the Godot source (`scene/gui/scroll_container.cpp`). A `ScrollContainer` only scrolls with a finger if the touch reaches the container itself. Our lists are full of buttons and panels, and a Button stops the touch by default (`MOUSE_FILTER_STOP`), so the container never sees the finger move. On desktop the mouse wheel works, which is why it was not caught. Also, the scroll "dead zone" defaults to 0, so as soon as touches do get through, the smallest wobble would count as a scroll.
+
+**Fix.**
+- New helper `Ui.touch_scroll(scroll)`, used on every scrolling list (shop, crew, guide, and the morning screen, which gets a scroll container too):
+  - sets every Button and panel inside the list to `MOUSE_FILTER_PASS`, so the touch reaches the container and the button still works. This includes items added later, when the shop or crew list refreshes.
+  - sets a dead zone of about 40 px (base 1080 width), so a tap is still a tap and only a real drag scrolls.
+- Godot already cancels a button press when a scroll starts (`NOTIFICATION_SCROLL_BEGIN` in `base_button.cpp`), so dragging over the "Buy" button will **not** buy anything.
+- Unit test: after `Ui.touch_scroll`, buttons inside the list (including one added afterwards) pass touches through.
+- This needs a phone test: finger scrolling cannot be tested on desktop, because Godot ignores emulated touch for scrolling.
+
+### 0.6 "Restart the tutorial": already there
+Main menu → **How to play** → **Show first-time tips again** (at the bottom of the guide). It resets every first-time tip, so the tips show again in the next run. Karris's Settings and Pause screens can call the same function, `SaveStore.reset_tips()`. Nothing to build.
+
+### Order of work (3 Dec)
+1. Fuel refill (0.1) and the fuel gauge (0.4): one change to `day_loop.gd`, `hud.gd` and `route.gd`, plus the test.
+2. Readable font (0.2).
+3. Top bar fit and the `--safe` test switch (0.3), then screenshots with a fake notch.
+4. Touch scrolling (0.5).
+5. `bash scripts/smoke.sh`, desktop screenshots, new APKs, and a phone check of scrolling and the top bar.
+
+---
+
 ## 1. Event cards, round 2 (DONE 2 Dec, except route-only cards)
 Built: 24 base cards, 26 karma follow-ups, 3 random outcomes per option, 70% repeat rule, 7 new card icons. Data rules are unit-tested. Still open: route-only cards ("routes" field, see 1.1) and karma from the change game itself (1.3). Details kept below for reference.
 

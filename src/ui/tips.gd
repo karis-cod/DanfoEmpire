@@ -6,7 +6,7 @@ extends Control
 
 const INK: Color = Color("#16130F")
 const PAPER: Color = Color("#FFFAF0")
-const MUTED: Color = Color("#7A6A58")
+const MUTED: Color = Ui.MUTED
 const YELLOW: Color = Color("#F7C600")
 
 var enabled: bool = true
@@ -31,9 +31,7 @@ func _ready() -> void:
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(dim)
 	_panel = PanelContainer.new()
-	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = PAPER
-	sb.set_corner_radius_all(40)
+	var sb: StyleBoxFlat = Ui.card(PAPER, 40)
 	sb.set_content_margin_all(48)
 	sb.set_border_width_all(6)
 	sb.border_color = YELLOW

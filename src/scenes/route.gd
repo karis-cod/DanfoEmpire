@@ -8,15 +8,13 @@ const INK: Color = Color("#16130F")
 const DARK: Color = Color("#221D17")
 const PAPER: Color = Color("#FFFAF0")
 const SAND: Color = Color("#E6D3B3")
-const MUTED: Color = Color("#7A6A58")
+const MUTED: Color = Ui.MUTED
 const YELLOW: Color = Color("#F7C600")
-const GOOD: Color = Color("#7BD99B")  # Good #1F7A45 lightened for the dark sheet
-const BAD: Color = Color("#FF8A80")   # Bad #B3261E lightened for the dark sheet
-const NOTE_COLOURS: Array[Color] = [Color("#0F766E"), Color("#6D28D9"), Color("#15803D"), Color("#1D4ED8")]
-const TYPE_COLOURS: Dictionary = {
-	"regular": Color("#7A6A58"), "student": Color("#1D4ED8"), "elder": Color("#6D28D9"),
-	"big_note": Color("#15803D"), "fake_note": Color("#0F766E"),
-}
+const GOOD: Color = Ui.GOOD_LIGHT  # gains on the dark sheet
+const BAD: Color = Ui.BAD_LIGHT    # losses on the dark sheet
+const NOTE_COLOURS: Array[Color] = Ui.NOTE_COLOURS
+const STREET: Texture2D = preload("res://assets/art/street.svg")
+const PASSENGER_ART: String = "res://assets/art/passenger_%s.svg"
 const END_TEXT: Dictionary = {
 	"broke": "Debt too deep. The bus is gone.",
 	"no_goodwill": "Nobody enters your bus.",
@@ -38,7 +36,7 @@ var _last_cash_delta: int = 0
 
 var _stop: Label
 var _bubble: Label
-var _figure: ColorRect
+var _figure: TextureRect
 var _type: Label
 var _waiting: Label
 var _patience: ProgressBar
@@ -69,6 +67,7 @@ var _call_box: VBoxContainer
 var _squeeze: bool = false
 var _collect: Button
 var _tips: Tips
+var _layout: VBoxContainer
 
 
 func _ready() -> void:
@@ -85,7 +84,7 @@ func _ready() -> void:
 	EventBus.meter_changed.connect(_on_meter_changed)
 	EventBus.stop_arrived.connect(_on_stop_arrived)
 	EventBus.fuel_ran_out.connect(func(cost: int) -> void:
-		_say("Tank empty! Roadside fuel ▼ −₦%d" % cost, BAD)
+		_say("Out of fuel! Roadside fuel for the rest of the trip ▼ −₦%d" % cost, BAD)
 		AudioBus.play("danger"))
 	if SaveStore.take_loaded():
 		_resume()
@@ -139,9 +138,9 @@ func _on_stop_started(stop_index: int, stop_count: int) -> void:
 	_show_travel("On the way to %s…" % stops[stop_index])
 
 
-# Seats and fuel beside the passenger: the two things the fare call and the drive use up.
+# Seats beside the passenger (fuel has its own gauge in the top bar).
 func _status() -> String:
-	return "Seats free %d/%d\nFuel %d" % [GameState.seats_free(), GameState.seats(), GameState.fuel]
+	return "Seats free %d/%d" % [GameState.seats_free(), GameState.seats()]
 
 
 # At the stop: the crowd waits for the fare call. One tap; the last call is highlighted.
@@ -160,9 +159,19 @@ func _on_stop_arrived(crowd: int, seats_free: int) -> void:
 func _fill_call(crowd: int, seats_free: int) -> void:
 	for c: Node in _call_box.get_children():
 		c.queue_free()
-	_call_box.add_child(_centred(_stop.text, 48, INK))
-	_call_box.add_child(_centred("%d waiting · %d seats free · Fuel %d" % [crowd, seats_free, GameState.fuel], 44, MUTED))
-	_call_box.add_child(_centred("Call your fare", 72, INK))
+	_call_box.add_child(_centred(_stop.text, Ui.LABEL, MUTED))
+	var title: Label = _centred("Call your fare", Ui.HEADLINE, INK)
+	title.add_theme_font_override("font", Ui.font(800))  # plain shapes: read at a glance
+	_call_box.add_child(title)
+	var facts: HBoxContainer = HBoxContainer.new()
+	facts.alignment = BoxContainer.ALIGNMENT_CENTER
+	facts.add_theme_constant_override("separation", 16)
+	_call_box.add_child(facts)
+	for fact: String in ["%d waiting" % crowd, "%d seats free" % seats_free]:
+		var chip: PanelContainer = PanelContainer.new()
+		chip.add_theme_stylebox_override("panel", Ui.box(PAPER, 12, 0, Ui.OUTLINE, 14))
+		chip.add_child(_label(fact, Ui.LABEL, INK))
+		facts.add_child(chip)
 	var hint: String = "High fare: more per rider, fewer board. Cheap: full bus, Goodwill up."
 	_call_box.add_child(_centred(hint if GameState.day <= 2 else "", 36, MUTED))
 	var spacer: Control = Control.new()
@@ -171,8 +180,10 @@ func _fill_call(crowd: int, seats_free: int) -> void:
 	var extra: int = int(_pax.preview("cheap")["extra"])
 	if extra > 0:  # more people than seats at some price: offer to pack them in
 		var sq: Button = Button.new()
-		sq.text = "Squeeze extra riders: %s\nMore cash · Bus wears · officers likelier" % ("ON" if _squeeze else "OFF")
-		_style_button(sq, BAD if _squeeze else MUTED, 38, 150)
+		sq.text = "Squeeze extra riders: %s\nMore cash · Bus wears · officers likelier" % ("ON ✓" if _squeeze else "OFF")
+		_style_button(sq, Ui.BAD if _squeeze else Color("#FFFAF0"), Ui.CAPTION, Ui.TAP + 20, PAPER if _squeeze else INK)
+		if not _squeeze:
+			Ui.style_button(sq, PAPER, INK, Ui.OUTLINE)
 		sq.pressed.connect(func() -> void:
 			_squeeze = not _squeeze
 			_fill_call(crowd, seats_free))
@@ -182,14 +193,14 @@ func _fill_call(crowd: int, seats_free: int) -> void:
 		var p: Dictionary = _pax.preview(id)
 		var board: int = int(p["board"]) + (int(p["extra"]) if _squeeze else 0)
 		var b: Button = Button.new()
-		b.text = "%s  ₦%d  ·  %d board" % [(calls[id] as Dictionary)["name"], int(p["fare"]), board]
-		var picked: bool = id == GameState.fare_call
-		_style_button(b, YELLOW if picked else PAPER, 52, 170, INK)
-		if picked:
-			for state: String in ["normal", "hover"]:
-				var sb: StyleBoxFlat = b.get_theme_stylebox(state) as StyleBoxFlat
-				sb.set_border_width_all(6)
-				sb.border_color = INK
+		b.text = "%s  ₦%d\n%d board" % [(calls[id] as Dictionary)["name"], int(p["fare"]), board]
+		b.custom_minimum_size.y = 190
+		# The last call is the default: yellow and outlined (and a ✓, never colour alone).
+		if id == GameState.fare_call:
+			b.text = "✓ " + b.text
+			Ui.style_button(b, YELLOW, INK, Ui.OUTLINE)
+		else:
+			b.theme_type_variation = "Choice"
 		b.pressed.connect(func() -> void:
 			_call.visible = false
 			_pax.call_fare(id, _squeeze))
@@ -242,9 +253,9 @@ func _on_passenger_arrived(p: Dictionary) -> void:
 		_travel_tween.kill()
 	var fake: bool = bool(p["fake"])
 	_bubble.text = str(p["line"])
-	_figure.color = TYPE_COLOURS.get(str(p["type"]), MUTED) as Color
+	_figure.texture = _passenger_art(str(p["type"]))
 	_type.text = str(p["name"])
-	_waiting.text = ("+%d waiting\n" % _pax.waiting() if _pax.waiting() > 0 else "") + _status()
+	_waiting.text = str(p["name"]) + "\n" + ("+%d waiting\n" % _pax.waiting() if _pax.waiting() > 0 else "") + _status()
 	_paid.text = "Paid ₦%d · Fare ₦%d" % [int(p["paid"]), int(p["fare"])]
 	# Exact payers: one tap on Collect, no notes.
 	var exact: bool = bool(p.get("exact", false))
@@ -274,16 +285,22 @@ func _on_passenger_arrived(p: Dictionary) -> void:
 		Juice.punch(_bubble.get_parent() as Control, 1.1)
 
 
+# Own SVG art per passenger type (assets/art); regular if a type has none.
+func _passenger_art(type: String) -> Texture2D:
+	var path: String = PASSENGER_ART % type
+	return load(path if ResourceLoader.exists(path) else PASSENGER_ART % "regular") as Texture2D
+
+
 func _on_change_updated(given: Array[int], due: int) -> void:
 	var left: int = due - _change.total()
-	_due.text = "Give ₦%d" % maxi(left, 0)
+	_due.text = "Give ₦%d" % maxi(left, 0) if due > 0 else "No change"
 	for c: Node in _given.get_children():
 		c.queue_free()
 	for v: int in given:
 		var b: Button = Button.new()
 		b.text = "₦%d" % v
 		b.set_meta("sound", "swish")
-		_style_button(b, DARK.lightened(0.2), 44, 130)
+		_style_button(b, DARK.lightened(0.2), 40, 100)
 		b.pressed.connect(_change.remove_note.bind(v))
 		_given.add_child(b)
 
@@ -324,7 +341,7 @@ func _on_run_ended(reason: String) -> void:
 	for screen: Control in [_morning, _evening, _card, _shop_screen, _travel]:
 		screen.visible = false
 	_show_overlay("Run over" if reason != "week_complete" else "Week complete",
-		"%s\nReached day %d with ₦%d" % [END_TEXT.get(reason, reason), GameState.day, GameState.cash],
+		"%s\nReached day %d with %s" % [END_TEXT.get(reason, reason), GameState.day, Ui.naira(GameState.cash)],
 		[["Play again", _new_run]])
 
 
@@ -374,6 +391,10 @@ func _build_ui() -> void:
 	var hud: Hud = Hud.new()
 	hud.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	add_child(hud)
+	_layout = VBoxContainer.new()
+	Ui.below_hud(_layout)
+	_layout.add_theme_constant_override("separation", 0)
+	add_child(_layout)
 	_build_passenger_area()
 	_build_sheet()
 	_build_travel()
@@ -423,19 +444,31 @@ func _build_ui() -> void:
 
 
 func _build_passenger_area() -> void:
+	# The bus stop (own art) fills whatever height is left: more street on tall phones.
+	var stage: Control = Control.new()
+	stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stage.clip_contents = true
+	_layout.add_child(stage)
+	var street: TextureRect = TextureRect.new()
+	street.texture = STREET
+	street.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	street.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	street.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	stage.add_child(street)
 	var area: VBoxContainer = VBoxContainer.new()
-	area.anchor_right = 1.0
-	area.anchor_top = 0.16
-	area.anchor_bottom = 0.38
+	area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	area.alignment = BoxContainer.ALIGNMENT_CENTER
 	area.add_theme_constant_override("separation", 16)
-	add_child(area)
-	_stop = _label("", 44, INK)
+	stage.add_child(area)
+	_stop = _label("", Ui.LABEL, INK)
 	_stop.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_stop.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	area.add_child(_stop)
+	var sign: PanelContainer = PanelContainer.new()  # the stop name on a yellow sign
+	sign.add_theme_stylebox_override("panel", Ui.box(YELLOW, 12, 0, Ui.OUTLINE, 12))
+	sign.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	sign.add_child(_stop)
+	area.add_child(sign)
 	var bubble: PanelContainer = PanelContainer.new()
-	bubble.add_theme_stylebox_override("panel", _box(PAPER, 32, 16))
+	bubble.theme_type_variation = "Bubble"
 	bubble.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	area.add_child(bubble)
 	_bubble = _label("", 56, INK)
@@ -449,31 +482,35 @@ func _build_passenger_area() -> void:
 	area.add_child(row)
 	var person: VBoxContainer = VBoxContainer.new()
 	row.add_child(person)
-	_figure = ColorRect.new()
-	_figure.custom_minimum_size = Vector2(130, 160)
+	_figure = TextureRect.new()
+	_figure.custom_minimum_size = Vector2(180, 264)
+	_figure.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_figure.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	person.add_child(_figure)
 	_type = _label("", 32, INK)
 	_type.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	person.add_child(_type)
-	_waiting = _label("", 36, MUTED)
-	row.add_child(_waiting)
+	_type.visible = false  # the type is the first line of the info chip (readable on the street)
+	var info: PanelContainer = PanelContainer.new()  # readable over the busy street
+	info.add_theme_stylebox_override("panel", Ui.box(PAPER, 16, 0, Ui.OUTLINE, 14))
+	info.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(info)
+	_waiting = _label("", Ui.CAPTION, INK)
+	info.add_child(_waiting)
 
 
 func _build_sheet() -> void:
 	var sheet: PanelContainer = PanelContainer.new()
-	sheet.add_theme_stylebox_override("panel", _box(DARK, 48, 24))
-	sheet.anchor_right = 1.0
-	sheet.anchor_top = 0.38
-	sheet.anchor_bottom = 1.0
-	add_child(sheet)
+	sheet.theme_type_variation = "Sheet"
+	_layout.add_child(sheet)
 	var margin: MarginContainer = MarginContainer.new()
 	for side: String in ["left", "right", "top"]:
-		margin.add_theme_constant_override("margin_" + side, 40)
+		margin.add_theme_constant_override("margin_" + side, 0)  # the Sheet style pads 40
 	# Keep the note buttons clear of the phone's navigation bar / gesture area.
 	margin.add_theme_constant_override("margin_bottom", int(Data.game()["notes_bottom_gap"]) + _safe_bottom())
 	sheet.add_child(margin)
 	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override("separation", 20)
+	box.add_theme_constant_override("separation", 16)
 	margin.add_child(box)
 
 	_patience = ProgressBar.new()
@@ -500,7 +537,8 @@ func _build_sheet() -> void:
 	_collect = _choice_button("Collect", Color("#1F7A45"), _change.collect)
 	_collect.set_meta("sound", "cash")
 
-	_due = _label("", 130, YELLOW)
+	_due = _label("", 104, YELLOW)
+	_due.add_theme_font_override("font", Ui.font(800))  # plain shapes: read at a glance
 	_due.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_due)
 
@@ -515,28 +553,24 @@ func _build_sheet() -> void:
 		b.text = "₦%d" % _notes[i]
 		b.set_meta("sound", "swish")
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_style_button(b, NOTE_COLOURS[i % NOTE_COLOURS.size()], 72, 200)
+		_style_button(b, NOTE_COLOURS[i % NOTE_COLOURS.size()], 72, 168)
 		b.pressed.connect(_change.add_note.bind(_notes[i]))
 		grid.add_child(b)
 		_note_buttons.append(b)
 
 	_given = HBoxContainer.new()
 	_given.alignment = BoxContainer.ALIGNMENT_CENTER
-	_given.custom_minimum_size = Vector2(0, 130)
+	_given.custom_minimum_size = Vector2(0, 100)
 	_given.add_theme_constant_override("separation", 16)
 	box.add_child(_given)
-	_msg = _label("", 48, SAND)
+	_msg = _label("", 40, SAND)
 	_msg.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_msg)
 
 
 # Height hidden under a notch-style bottom inset (gesture bar), in base (1080x1920) pixels.
 func _safe_bottom() -> int:
-	var screen: Vector2i = DisplayServer.screen_get_size()
-	var safe: Rect2i = DisplayServer.get_display_safe_area()
-	if screen.y <= 0 or safe.size.y <= 0:
-		return 0
-	return maxi(0, int(float(screen.y - safe.end.y) * get_viewport_rect().size.y / float(screen.y)))
+	return Ui.safe(self).y
 
 
 func _choice_button(text: String, color: Color, action: Callable) -> Button:
@@ -552,13 +586,11 @@ func _choice_button(text: String, color: Color, action: Callable) -> Button:
 func _build_travel() -> void:
 	_travel = ColorRect.new()
 	(_travel as ColorRect).color = Color("#F6ECD9")
-	_travel.anchor_right = 1.0
-	_travel.anchor_top = 0.16
-	_travel.anchor_bottom = 1.0
+	Ui.below_hud(_travel)
 	_travel.visible = false
 	add_child(_travel)
 	_travel_bus = BusArt.new()
-	_travel_bus.art_scale = 0.5
+	_travel_bus.art_scale = 0.45
 	_travel_bus.anchor_top = 0.35
 	_travel_bus.anchor_bottom = 0.35
 	_travel.add_child(_travel_bus)
@@ -583,9 +615,7 @@ func _build_travel() -> void:
 func _build_call() -> void:
 	_call = ColorRect.new()
 	(_call as ColorRect).color = Color("#F6ECD9")
-	_call.anchor_right = 1.0
-	_call.anchor_top = 0.16
-	_call.anchor_bottom = 1.0
+	Ui.below_hud(_call)
 	_call.visible = false
 	add_child(_call)
 	var margin: MarginContainer = MarginContainer.new()
@@ -627,19 +657,10 @@ func _label(text: String, size: int, color: Color) -> Label:
 
 
 func _box(color: Color, radius: int, pad: int = 24) -> StyleBoxFlat:
-	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = color
-	sb.set_corner_radius_all(radius)
-	sb.set_content_margin_all(pad)
-	return sb
+	return Ui.box(color, radius, 0, 0, pad)
 
 
 func _style_button(b: Button, color: Color, font_size: int, height: int, text: Color = PAPER) -> void:
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(state, text)
+	Ui.style_button(b, color, text)
 	b.custom_minimum_size = Vector2(b.custom_minimum_size.x, height)
-	b.add_theme_stylebox_override("normal", _box(color, 24))
-	b.add_theme_stylebox_override("hover", _box(color, 24))
-	b.add_theme_stylebox_override("pressed", _box(color.darkened(0.25), 24))
-	b.add_theme_stylebox_override("disabled", _box(color.darkened(0.5), 24))
 	b.add_theme_font_size_override("font_size", font_size)

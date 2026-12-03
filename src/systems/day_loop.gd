@@ -83,7 +83,7 @@ func next_day() -> void:
 
 
 # Fuel used per leg on this route (Long Body burns more).
-func fuel_need(route_id: String) -> int:
+static func fuel_need(route_id: String) -> int:
 	return GameState.pct(int(Data.find("routes", "routes", route_id)["fuel_per_leg"]), GameState.mod("fuel_pct"))
 
 
@@ -109,7 +109,7 @@ func resume() -> String:
 
 func _start_stop(stop_index: int, burn: bool = true) -> void:
 	if burn:
-		_burn_fuel()
+		_burn_fuel(stop_index)
 	if GameState.ended_reason != "":
 		return
 	GameState.phase = "route"
@@ -117,18 +117,21 @@ func _start_stop(stop_index: int, burn: bool = true) -> void:
 	EventBus.stop_started.emit(stop_index, _stop_count)
 
 
-# The drive to the next stop burns fuel. An empty tank means roadside fuel at a mark-up.
-func _burn_fuel() -> void:
+# The drive to the next stop burns fuel. If the tank cannot cover this leg, the roadside
+# seller fills it for every leg left today (at most a full tank) at the mark-up, so the tank
+# counts down to 0 at the last stop. Same total cost as buying leg by leg.
+func _burn_fuel(stop_index: int) -> void:
 	var need: int = fuel_need(GameState.route_id)
-	if GameState.fuel >= need:
-		GameState.fuel -= need
+	if GameState.fuel < need:
+		var cfg: Dictionary = Data.game()["fuel"] as Dictionary
+		var fill: int = clampi(need * (_stop_count - stop_index), need, int(cfg["tank"]))
+		var cost: int = (fill - GameState.fuel) * GameState.fuel_price * int(cfg["roadside_mult"])
+		GameState.fuel = fill - need
+		GameState.apply({"cash": -cost})
+		_add("roadside_fuel", -cost)
+		EventBus.fuel_ran_out.emit(cost)
 		return
-	var cfg: Dictionary = Data.game()["fuel"] as Dictionary
-	var cost: int = (need - GameState.fuel) * GameState.fuel_price * int(cfg["roadside_mult"])
-	GameState.fuel = 0
-	GameState.apply({"cash": -cost})
-	_add("roadside_fuel", -cost)
-	EventBus.fuel_ran_out.emit(cost)
+	GameState.fuel -= need
 
 
 # The owner's delivery, every evening: paid in full or it is a strike (3 = he takes the bus).

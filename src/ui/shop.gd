@@ -10,7 +10,7 @@ signal back_pressed
 const CREAM: Color = Color("#F6ECD9")
 const PAPER: Color = Color("#FFFAF0")
 const INK: Color = Color("#16130F")
-const MUTED: Color = Color("#7A6A58")
+const MUTED: Color = Ui.MUTED
 const YELLOW: Color = Color("#F7C600")
 const GOOD: Color = Color("#1F7A45")
 
@@ -21,9 +21,7 @@ var _tiles: Dictionary = {}   # upgrade or paint id -> its tile, for the buy ani
 
 
 func _ready() -> void:
-	anchor_right = 1.0
-	anchor_top = 0.16
-	anchor_bottom = 1.0
+	Ui.below_hud(self)
 	var bg: ColorRect = ColorRect.new()
 	bg.color = CREAM
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -32,17 +30,19 @@ func _ready() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 40)
+	margin.add_theme_constant_override("margin_bottom", 40 + Ui.safe(self).y)  # gesture bar
 	add_child(margin)
 	var col: VBoxContainer = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 16)
 	margin.add_child(col)
 	var head: HBoxContainer = HBoxContainer.new()
 	col.add_child(head)
-	var title: Label = _label("Shop", 80, INK)
+	var title: Label = _label("Shop", Ui.HEADLINE, INK)
+	title.add_theme_font_override("font", Ui.display_font())
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	_bus = BusArt.new()
-	_bus.art_scale = 0.3
+	_bus.art_scale = 0.26
 	head.add_child(_bus)
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -52,9 +52,8 @@ func _ready() -> void:
 	_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_box.add_theme_constant_override("separation", 16)
 	scroll.add_child(_box)
-	var back: Button = Button.new()
-	back.text = "Back"
-	back.custom_minimum_size = Vector2(0, 170)
+	Ui.touch_scroll(scroll)
+	var back: Button = Ui.button("Back", "Secondary", 160)
 	back.pressed.connect(_on_back)
 	col.add_child(back)
 	visible = false
@@ -106,11 +105,11 @@ func _tile(u: Dictionary) -> PanelContainer:
 		pip.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		pip.add_theme_stylebox_override("panel", _round(GOOD if i < level else CREAM.darkened(0.15), 13))
 		name_row.add_child(pip)
-	if level > 0:
-		text.add_child(_label("Now: " + str((levels[level - 1] as Dictionary)["desc"]), 32, GOOD))
+	# One line only: what the next level gives (or, at MAX, what you have). Too much text tires.
 	if level < levels.size():
 		text.add_child(_label(("Next: " if level > 0 else "") + str((levels[level] as Dictionary)["desc"]), 32, MUTED))
-	text.add_child(_label("Special choice on the %s card" % str(u["option"]).to_lower(), 28, MUTED))
+	else:
+		text.add_child(_label(str((levels[level - 1] as Dictionary)["desc"]), 32, GOOD))
 	var buy: Button = Button.new()
 	buy.custom_minimum_size = Vector2(230, 130)
 	buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -119,7 +118,7 @@ func _tile(u: Dictionary) -> PanelContainer:
 		buy.text = "MAX"
 		buy.disabled = true
 	else:
-		buy.text = "₦%d" % shop.next_price(id)
+		buy.text = Ui.naira(shop.next_price(id))
 		buy.disabled = not shop.can_buy(id)
 		buy.pressed.connect(shop.buy.bind(id))
 	row.add_child(buy)
@@ -136,7 +135,7 @@ func _paint(p: Dictionary) -> Button:
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.add_theme_font_size_override("font_size", 30)
 	var price: int = int(p["price"])
-	var tag: String = "On your bus" if id == GameState.paint else ("Free" if price == 0 else "₦%d" % price)
+	var tag: String = "On your bus" if id == GameState.paint else ("Free" if price == 0 else Ui.naira(price))
 	b.text = "%s\n%s\n%s" % [p["name"], p["desc"], tag]
 	var body: Color = Color(str(p["body"]))
 	var text_color: Color = INK if body.get_luminance() > 0.5 else PAPER
@@ -186,7 +185,7 @@ func _on_back() -> void:
 
 func _panel(color: Color) -> PanelContainer:
 	var p: PanelContainer = PanelContainer.new()
-	var sb: StyleBoxFlat = _round(color, 24)
+	var sb: StyleBoxFlat = Ui.card(color, 24)
 	sb.set_content_margin_all(20)
 	p.add_theme_stylebox_override("panel", sb)
 	return p

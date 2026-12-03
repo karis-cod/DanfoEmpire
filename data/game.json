@@ -23,7 +23,7 @@
   "option_luck_per_level": 3,
   "reputation": { "per_day": 10, "week_bonus": 30 },
   "routes_per_day": 3,
-  "notes_bottom_gap": 110,
+  "notes_bottom_gap": 24,
   "audio": { "sfx_players": 6, "sfx_db": 0, "voice_db": 2, "music_db": -16, "traffic_db": -20, "crowd_db": -24, "vibrate_ms": 20 },
   "juice": { "pop_rise_px": 90, "pop_seconds": 0.9, "shake_px": 10 }
 }

@@ -9,7 +9,7 @@ signal start_pressed(bus_type: String, driver: String)
 const CREAM: Color = Color("#F6ECD9")
 const PAPER: Color = Color("#FFFAF0")
 const INK: Color = Color("#16130F")
-const MUTED: Color = Color("#7A6A58")
+const MUTED: Color = Ui.MUTED
 const YELLOW: Color = Color("#F7C600")
 const GOOD: Color = Color("#1F7A45")
 
@@ -31,11 +31,15 @@ func _ready() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 48)
+	margin.add_theme_constant_override("margin_bottom", 48 + Ui.safe(self).y)  # gesture bar
+	margin.add_theme_constant_override("margin_top", 48 + Ui.safe(self).x)  # notch
 	add_child(margin)
 	var col: VBoxContainer = VBoxContainer.new()
 	col.add_theme_constant_override("separation", 20)
 	margin.add_child(col)
-	col.add_child(_label("Your crew", 80, INK))
+	var title: Label = _label("Your crew", Ui.HEADLINE, INK)
+	title.add_theme_font_override("font", Ui.display_font())
+	col.add_child(title)
 	_rep = _label("", 40, MUTED)
 	col.add_child(_rep)
 	var art: HBoxContainer = HBoxContainer.new()
@@ -43,7 +47,7 @@ func _ready() -> void:
 	art.add_theme_constant_override("separation", 24)
 	col.add_child(art)
 	_preview = BusArt.new()
-	_preview.art_scale = 0.45
+	_preview.art_scale = 0.38
 	_preview.paint_id = "yellow"
 	art.add_child(_preview)
 	_driver_art = IconArt.new("driver", 170)
@@ -56,10 +60,9 @@ func _ready() -> void:
 	_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_box.add_theme_constant_override("separation", 16)
 	scroll.add_child(_box)
-	var start: Button = Button.new()
-	start.text = "Start the week"
-	start.custom_minimum_size = Vector2(0, 190)
-	start.add_theme_font_size_override("font_size", 64)
+	Ui.touch_scroll(scroll)
+	var start: Button = Ui.button("Start the week", "", 180)
+	start.add_theme_font_size_override("font_size", Ui.TITLE)
 	start.pressed.connect(func() -> void:
 		visible = false
 		start_pressed.emit(_bus, _driver))
@@ -101,24 +104,19 @@ func _option(entry: Dictionary, picked: String) -> Button:
 	b.add_theme_font_size_override("font_size", 36)
 	var desc: String = str(entry["desc"])
 	if entry.has("seats"):  # buses: seats and the owner's daily delivery
-		desc += "\n%d seats · owner wants ₦%d a day" % [int(entry["seats"]), int(entry["delivery"])]
+		desc += " %d seats · owner %s a day" % [int(entry["seats"]), Ui.naira(int(entry["delivery"]))]
 	b.text = "%s\n%s" % [entry["name"], desc]
-	var bg: Color = YELLOW if id == picked else PAPER
-	if not unlocked:
-		bg = CREAM.darkened(0.08)
-		b.text = "%s  ·  Unlock for %d reputation\n%s" % [entry["name"], cost, desc]
+	# Picked: yellow with an outline and a tick; open: paper choice; locked: sand.
+	if id == picked:
+		b.text = "✓ " + b.text
+		Ui.style_button(b, YELLOW, INK, Ui.OUTLINE)
+	elif unlocked:
+		b.theme_type_variation = "Choice"
+	else:
+		b.text = "%s  ·  Unlock for %d reputation
+%s" % [entry["name"], cost, desc]
 		b.disabled = SaveStore.reputation() < cost
-	for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
-		var sb: StyleBoxFlat = StyleBoxFlat.new()
-		sb.bg_color = bg
-		sb.set_corner_radius_all(20)
-		sb.set_content_margin_all(20)
-		if id == picked:
-			sb.set_border_width_all(4)
-			sb.border_color = INK
-		b.add_theme_stylebox_override(state, sb)
-	for state: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
-		b.add_theme_color_override(state, INK)
+		Ui.style_button(b, CREAM.darkened(0.08), INK)
 	b.add_theme_color_override("font_disabled_color", MUTED)
 	b.pressed.connect(_on_option.bind(entry))
 	return b

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+  <!-- Danfo details drawn over the tinted body and stripes: roof rack, glass, door,
+       lights, bumper, wheels and the Ink outline. Flat fills, 8 px Ink outline. -->
+  <g stroke="#16130F" stroke-linejoin="round" stroke-linecap="round">
+    <!-- roof rack -->
+    <path d="M90 72 L90 46 M250 72 L250 46 M410 72 L410 46 M570 72 L570 46 M650 72 L650 46" stroke-width="8" fill="none"/>
+    <rect x="76" y="38" width="590" height="14" rx="7" fill="#7A6A58" stroke-width="6"/>
+    <rect x="150" y="16" width="150" height="26" rx="6" fill="#B3261E" stroke-width="6"/>
+    <rect x="320" y="22" width="110" height="20" rx="6" fill="#1D4ED8" stroke-width="6"/>
+    <!-- soft flat shadow along the bottom of the body -->
+    <path d="M44 312 L868 312 L868 338 L44 338 Z" fill="#16130F" fill-opacity="0.18" stroke="none"/>
+    <!-- side windows -->
+    <rect x="72" y="100" width="118" height="96" rx="14" fill="#CFE0E6" stroke-width="7"/>
+    <rect x="212" y="100" width="118" height="96" rx="14" fill="#CFE0E6" stroke-width="7"/>
+    <rect x="352" y="100" width="118" height="96" rx="14" fill="#CFE0E6" stroke-width="7"/>
+    <rect x="530" y="100" width="150" height="96" rx="14" fill="#CFE0E6" stroke-width="7"/>
+    <!-- window shine -->
+    <path d="M90 120 L120 112 M230 120 L260 112 M370 120 L400 112 M548 120 L578 112" stroke="#FFFAF0" stroke-width="7"/>
+    <!-- windscreen -->
+    <path d="M706 100 L736 100 Q748 100 756 112 L822 206 L706 206 Z" fill="#CFE0E6" stroke-width="7"/>
+    <!-- sliding door -->
+    <path d="M500 92 L500 330 M684 92 L684 330" stroke-width="5" fill="none"/>
+    <rect x="514" y="214" width="34" height="10" rx="5" fill="#16130F" stroke="none"/>
+    <!-- mirror -->
+    <path d="M760 128 L786 110" stroke-width="6"/>
+    <rect x="778" y="92" width="18" height="34" rx="6" fill="#16130F" stroke="none"/>
+    <!-- lights -->
+    <rect x="836" y="236" width="30" height="26" rx="8" fill="#FFFAF0" stroke-width="6"/>
+    <rect x="44" y="236" width="20" height="30" rx="6" fill="#B3261E" stroke-width="6"/>
+    <!-- body outline -->
+    <path d="M40 340 L40 112 Q40 72 82 72 L698 72 Q734 72 752 98 L848 232 Q872 262 872 296 L872 340 Z" fill="none" stroke-width="8"/>
+    <!-- bumpers -->
+    <rect x="24" y="326" width="60" height="22" rx="10" fill="#16130F" stroke="none"/>
+    <rect x="816" y="326" width="70" height="22" rx="10" fill="#16130F" stroke="none"/>
+    <!-- wheel arches and wheels -->
+    <circle cx="212" cy="340" r="70" fill="#16130F" stroke="none"/>
+    <circle cx="718" cy="340" r="70" fill="#16130F" stroke="none"/>
+    <circle cx="212" cy="346" r="56" fill="#2E2822" stroke-width="8"/>
+    <circle cx="718" cy="346" r="56" fill="#2E2822" stroke-width="8"/>
+    <circle cx="212" cy="346" r="24" fill="#E6D3B3" stroke-width="6"/>
+    <circle cx="718" cy="346" r="24" fill="#E6D3B3" stroke-width="6"/>
+    <circle cx="212" cy="346" r="7" fill="#16130F" stroke="none"/>
+    <circle cx="718" cy="346" r="7" fill="#16130F" stroke="none"/>
+  </g>
+</svg>

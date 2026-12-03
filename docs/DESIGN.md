@@ -23,15 +23,18 @@ Reference sketches: `mockups/first_look.png` (Morning, Route, Evening), approved
 | Cream | `#F6ECD9` | Bottom sheets |
 | Paper | `#FFFAF0` | Cards and panels |
 | Sand | `#E6D3B3` | Text on dark backgrounds, borders |
-| Muted | `#7A6A58` | Secondary text |
+| Muted | `#6A5B4A` | Secondary text (darkened 2 Dec for 4.5:1 on Cream) |
 | Good | `#1F7A45` | Gains (always with a "+" or ▲) |
 | Bad | `#B3261E` | Losses (always with a "−" or ▼) |
+| Good light | `#5BD69A` | Gains on dark backgrounds (top bar, route sheet) |
+| Bad light | `#FF7A6B` | Losses on dark backgrounds |
 
 Note buttons use their own colours (₦50 teal, ₦100 purple, ₦200 green, ₦500 blue). They are stylised, not copies of real banknotes.
 
 ### Text
 
-- Default Godot font for now; one bold weight for headlines and numbers.
+- Danfo (Afrotype, OFL) for the logo, screen titles ("DAY 2", "SHOP") and the bus slogan only. Baloo 2 (OFL) for all other text; numbers and lines the player acts on ("Give ₦150", cash, profit, card titles) use Baloo 2 ExtraBold so they read at a glance. Both trimmed to the characters the game uses.
+- Tokens, sizes and the theme live in `src/ui/ui.gd`; `tools/build_theme.gd` writes `src/ui/theme.tres`.
 - Big numbers carry the screen: cash in the top bar, "Give ₦150", "+₦7,400".
 - Contrast at least 4.5:1 for normal text. White on note colours is only for large bold text.
 

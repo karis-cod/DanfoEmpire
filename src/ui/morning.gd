@@ -7,7 +7,7 @@ signal shop_pressed
 
 const CREAM: Color = Color("#F6ECD9")
 const INK: Color = Color("#16130F")
-const MUTED: Color = Color("#7A6A58")
+const MUTED: Color = Ui.MUTED
 const BAD: Color = Color("#B3261E")
 
 var loop: DayLoop
@@ -17,9 +17,7 @@ var _fill_day: int = -1  # the day _fill was set for: each morning starts again
 
 
 func _ready() -> void:
-	anchor_right = 1.0
-	anchor_top = 0.16
-	anchor_bottom = 1.0
+	Ui.below_hud(self)
 	var bg: ColorRect = ColorRect.new()
 	bg.color = CREAM
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -28,10 +26,18 @@ func _ready() -> void:
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side: String in ["left", "right", "top", "bottom"]:
 		margin.add_theme_constant_override("margin_" + side, 48)
+	margin.add_theme_constant_override("margin_bottom", 48 + Ui.safe(self).y)  # gesture bar
 	add_child(margin)
+	# Scrolls on short phones; on tall ones the spacer still pushes the routes to the thumb.
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	margin.add_child(scroll)
 	_box = VBoxContainer.new()
+	_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_box.add_theme_constant_override("separation", 24)
-	margin.add_child(_box)
+	scroll.add_child(_box)
+	Ui.touch_scroll(scroll)
 	visible = false
 
 
@@ -39,27 +45,20 @@ func show_day() -> void:
 	for c: Node in _box.get_children():
 		c.queue_free()
 	var bus: BusArt = BusArt.new()
-	bus.art_scale = 0.6
+	bus.art_scale = 0.5
 	_box.add_child(bus)
-	_box.add_child(_label("Day %d" % GameState.day, 80, INK))
+	var day: Label = _label("Day %d" % GameState.day, Ui.HEADLINE, INK)
+	day.add_theme_font_override("font", Ui.display_font())
+	_box.add_child(day)
 	_box.add_child(_label("Where to today?", 52, MUTED))
 	var note: String = _status()
 	if note != "":
 		_box.add_child(_label(note, 44, BAD))
 	if GameState.day >= int(Data.game()["shop_from_day"]):
 		# Secondary action: smaller and paper-coloured, above the route buttons.
-		var shop: Button = Button.new()
-		shop.text = "Shop"
-		shop.custom_minimum_size = Vector2(420, 130)
+		var shop: Button = Ui.button("Shop", "Secondary")
+		shop.custom_minimum_size.x = 420
 		shop.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		shop.add_theme_font_size_override("font_size", 44)
-		var sb: StyleBoxFlat = StyleBoxFlat.new()
-		sb.bg_color = Color("#FFFAF0")
-		sb.border_color = INK
-		sb.set_border_width_all(4)
-		sb.set_corner_radius_all(24)
-		for state: String in ["normal", "hover"]:
-			shop.add_theme_stylebox_override(state, sb)
 		shop.pressed.connect(func() -> void:
 			visible = false
 			shop_pressed.emit())
@@ -71,11 +70,12 @@ func show_day() -> void:
 	for id: String in GameState.routes_today:
 		var r: Dictionary = Data.find("routes", "routes", id)
 		var b: Button = Button.new()
-		var need: int = loop.fuel_need(id) * (r["stops"] as Array).size()
+		var need: int = DayLoop.fuel_need(id) * (r["stops"] as Array).size()
 		b.text = "%s · needs %d fuel\n%s" % [r["name"], need, r["hint"]]
-		b.add_theme_font_size_override("font_size", 48)
+		b.theme_type_variation = "Choice"  # three equal choices; each one starts the day
+		b.add_theme_font_size_override("font_size", Ui.BODY + 2)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2(0, 190)
+		b.custom_minimum_size = Vector2(0, 180)
 		b.pressed.connect(_pick.bind(str(r["id"])))
 		_box.add_child(b)
 	visible = true
@@ -84,7 +84,7 @@ func show_day() -> void:
 # One warning line at most: debt first, then the last day.
 func _status() -> String:
 	if GameState.cash < 0:
-		return "In debt: −₦%d. Limit ₦%d." % [absi(GameState.cash), int(Data.game()["debt_limit"])]
+		return "In debt: %s. Limit %s." % [Ui.naira(GameState.cash), Ui.naira(int(Data.game()["debt_limit"]))]
 	if GameState.day >= int(Data.game()["days_in_week"]):
 		return "Last day of the week!"
 	return ""
@@ -102,7 +102,7 @@ func _add_fuel() -> void:
 		_fill_day = GameState.day
 		_fill = 0
 		for id: String in GameState.routes_today:
-			_fill = maxi(_fill, loop.fuel_need(id) * (Data.find("routes", "routes", id)["stops"] as Array).size())
+			_fill = maxi(_fill, DayLoop.fuel_need(id) * (Data.find("routes", "routes", id)["stops"] as Array).size())
 		_fill = mini(maxi(_fill, GameState.fuel), tank)
 	_fill = clampi(_fill, GameState.fuel, most)
 	var info: Label = _label("", 40, INK)
@@ -114,9 +114,6 @@ func _add_fuel() -> void:
 	slider.value = _fill
 	slider.editable = most > GameState.fuel
 	slider.custom_minimum_size = Vector2(0, 126)  # touch target
-	slider.add_theme_stylebox_override("slider", _bar(CREAM.darkened(0.2)))
-	for state: String in ["grabber_area", "grabber_area_highlight"]:
-		slider.add_theme_stylebox_override(state, _bar(Color("#F7C600")))
 	var knob: ImageTexture = _knob()
 	for state: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
 		slider.add_theme_icon_override(state, knob)
@@ -125,19 +122,10 @@ func _add_fuel() -> void:
 		if int(slider.value) != _fill:
 			slider.set_value_no_signal(_fill)  # cannot go below the tank or past the cash
 		var cost: int = (_fill - GameState.fuel) * price
-		info.text = "Fuel: tank %d → %d  ·  ₦%d  (₦%d a unit)" % [GameState.fuel, _fill, cost, price]
+		info.text = "Fuel: tank %d → %d  ·  %s  (₦%d a unit)" % [GameState.fuel, _fill, Ui.naira(cost), price]
 	slider.value_changed.connect(show)
 	show.call(slider.value)
 	_box.add_child(slider)
-
-
-func _bar(color: Color) -> StyleBoxFlat:
-	var sb: StyleBoxFlat = StyleBoxFlat.new()
-	sb.bg_color = color
-	sb.set_corner_radius_all(20)
-	sb.content_margin_top = 20
-	sb.content_margin_bottom = 20
-	return sb
 
 
 # A big round grabber: the default one is far too small for a thumb.

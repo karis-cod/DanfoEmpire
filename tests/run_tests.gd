@@ -70,6 +70,7 @@ func _run() -> void:
 	check_crew()
 	check_management()
 	check_tips()
+	check_touch_scroll()
 
 
 # Placeholder change.gd examples; Karris replaces these with docs/RULES.md examples.
@@ -564,7 +565,7 @@ func check_management() -> void:
 	var cash: int = GameState.cash
 	loop.choose_route("yaba", 100)
 	expect_equal(GameState.cash, cash - 50 * 30, "fill up at today's price")
-	expect_equal(GameState.fuel, 100 - loop.fuel_need("yaba"), "the drive to the first stop burns fuel")
+	expect_equal(GameState.fuel, 100 - DayLoop.fuel_need("yaba"), "the drive to the first stop burns fuel")
 	pax.tick(10.0)
 	expect_equal(pax.awaiting_call, true, "at the stop, the crowd waits for the fare call")
 	var cheap: int = int(pax.preview("cheap")["board"])
@@ -589,14 +590,21 @@ func check_management() -> void:
 	cash = GameState.cash
 	c.collect()
 	expect_equal(GameState.cash, cash + 200, "Collect takes the fare")
-	# Empty tank: roadside fuel at the mark-up.
+	# Empty tank: the roadside seller fills it for every leg left today, at the mark-up,
+	# so the tank counts down and is empty at the last stop (bug 0.1).
 	GameState.fuel = 0
 	GameState.card_after = []
-	cash = GameState.cash
-	EventBus.stop_cleared.emit(0)
-	var need: int = loop.fuel_need("yaba")
+	var need: int = DayLoop.fuel_need("yaba")
 	var mult: int = int(Data.game()["fuel"]["roadside_mult"])
-	expect_equal(GameState.cash <= cash - need * 30 * mult, true, "empty tank: roadside fuel costs more")
+	var stops: int = (Data.find("routes", "routes", "yaba")["stops"] as Array).size()
+	var legs_left: int = stops - 1
+	EventBus.stop_cleared.emit(0)
+	expect_equal(GameState.fuel, need * (legs_left - 1), "roadside fuel: tank holds the legs still to drive")
+	expect_equal(int(GameState.ledger.get("roadside_fuel", 0)), -need * legs_left * 30 * mult, "roadside fuel: missing fuel at the mark-up")
+	for i: int in range(1, stops - 1):
+		EventBus.stop_cleared.emit(i)
+	expect_equal(GameState.fuel, 0, "roadside fuel: tank empty at the last stop")
+	expect_equal(int(GameState.ledger.get("roadside_fuel", 0)), -need * legs_left * 30 * mult, "roadside fuel: bought once")
 	# The owner: three missed deliveries and he takes the bus.
 	GameState.reset()
 	loop.start_run(false)
@@ -608,6 +616,29 @@ func check_management() -> void:
 	expect_equal(GameState.ended_reason, "owner_took_bus", "third missed delivery: the owner takes his bus")
 	meters = null
 	GameState.reset()
+
+
+# Bug 0.5: after Ui.touch_scroll, buttons in the list (also ones added later) pass touches
+# on to the ScrollContainer; sliders keep theirs.
+func check_touch_scroll() -> void:
+	var scroll: ScrollContainer = ScrollContainer.new()
+	add_child(scroll)
+	var box: VBoxContainer = VBoxContainer.new()
+	scroll.add_child(box)
+	var early: Button = Button.new()
+	box.add_child(early)
+	Ui.touch_scroll(scroll)
+	var panel: PanelContainer = PanelContainer.new()
+	var late: Button = Button.new()
+	panel.add_child(late)
+	box.add_child(panel)
+	var slider: HSlider = HSlider.new()
+	box.add_child(slider)
+	expect_equal(early.mouse_filter, Control.MOUSE_FILTER_PASS, "touch scroll: button passes touches")
+	expect_equal(late.mouse_filter, Control.MOUSE_FILTER_PASS, "touch scroll: button added later passes touches")
+	expect_equal(slider.mouse_filter, Control.MOUSE_FILTER_STOP, "touch scroll: slider keeps its drag")
+	expect_equal(scroll.scroll_deadzone > 0, true, "touch scroll: a dead zone keeps taps taps")
+	scroll.free()
 
 
 # Tips and the guide: every tip the game asks for exists, no {placeholder} is left
@@ -626,6 +657,9 @@ func check_tips() -> void:
 	SaveStore.mark_tip("crew")
 	expect_equal(SaveStore.tip_seen("crew"), true, "a seen tip stays seen")
 	SaveStore.reset_tips()
+	expect_equal(Ui.naira(1550), "₦1,550", "naira with commas")
+	expect_equal(Ui.naira(-1234567), "−₦1,234,567", "negative naira")
+	expect_equal(Ui.naira(500), "₦500", "short naira")
 
 
 func check_rules_examples() -> void:

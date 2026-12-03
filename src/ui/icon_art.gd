@@ -1,5 +1,6 @@
-# Flat placeholder icons drawn with shapes: event card art and meter icons.
-# Drawn on a 100x100 grid, scaled to fit the control. One draw pass, no textures.
+# Icons for event cards, meters and the shop. Uses the SVG in assets/icons/<name>.svg
+# (game-icons.net, CC BY 3.0, see CREDITS.md) tinted with `tint`; icons without one
+# (the driver) fall back to flat shapes on a 100x100 grid. One draw call either way.
 class_name IconArt
 extends Control
 
@@ -20,10 +21,19 @@ const BLUE: Color = Color("#1D4ED8")
 const PURPLE: Color = Color("#6D28D9")
 const SKIN: Color = Color("#8D5A3B")
 
+const TEXTURES: String = "res://assets/icons/%s.svg"
+
 var icon: String = "":
 	set(value):
 		icon = value
+		var path: String = TEXTURES % value
+		_texture = load(path) as Texture2D if value != "" and ResourceLoader.exists(path) else null
 		queue_redraw()
+var tint: Color = INK:
+	set(value):
+		tint = value
+		queue_redraw()
+var _texture: Texture2D
 var shirt: Color = GOOD:  # the "driver" icon's shirt (each driver in data/crew.json has one)
 	set(value):
 		shirt = value
@@ -37,7 +47,11 @@ func _init(icon_name: String = "", side: float = 64.0) -> void:
 
 
 func _draw() -> void:
-	var s: float = minf(size.x, size.y) / 100.0
+	var side: float = minf(size.x, size.y)
+	if _texture != null:
+		draw_texture_rect(_texture, Rect2((size - Vector2(side, side)) / 2, Vector2(side, side)), false, tint)
+		return
+	var s: float = side / 100.0
 	draw_set_transform((size - Vector2(100, 100) * s) / 2, 0.0, Vector2(s, s))
 	match icon:
 		"goodwill":
