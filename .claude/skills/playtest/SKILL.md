@@ -5,7 +5,7 @@ description: Run Danfo Empire on the desktop, play a scene or scenario, capture 
 
 # Playtest (desktop)
 
-The team's phones cannot use USB debugging, so Claude cannot drive or capture the phone. Claude playtests on the desktop. Humans test the APK on the phone (see step 6).
+The test phone cannot use USB debugging, so Claude cannot drive or capture the phone. Claude playtests on the desktop. Humans test the APK on the phone (see step 6).
 
 1. Run `bash scripts/smoke.sh`. Stop and report if it fails.
 2. Pick the scene: the one the user names, or the main scene for a full run.

@@ -215,7 +215,7 @@ Colour-blind check (deuteranopia simulation): Good → #6F6849, Bad → #756916.
 - The project uses `renderer/rendering_method="mobile"`.
 
 ### For Danfo Empire
-- **Switch to the Compatibility renderer** (`gl_compatibility`) for the APK. Android Go and 32-bit phones often have weak or broken Vulkan drivers. The game is 2D UI with no advanced effects, so you lose nothing and the startup cost is lower. Test both on the real phone with `--rendering-method` before deciding. Since this changes `project.godot`, both teammates should agree.
+- **Switch to the Compatibility renderer** (`gl_compatibility`) for the APK. Android Go and 32-bit phones often have weak or broken Vulkan drivers. The game is 2D UI with no advanced effects, so you lose nothing and the startup cost is lower. Test both on the real phone with `--rendering-method` before deciding.
 - Avoid: blurred shadows (`shadow_size` > 0) on many items; full-screen shaders; `clip_children`; many semi-transparent full-screen layers; changing `theme_override` styleboxes every frame (create once, reuse); new `Tween`s on every `_process`; Labels with autowrap inside containers that resize every frame. Prefer hard offset shadows, flat colours and one shared Theme.
 - Keep pop labels in a small pool (6 to 8) instead of creating and freeing them on every coin.
 - Audio: short OGG files, mono, 22 to 44 kHz. You already have 6 SFX players.
@@ -257,7 +257,7 @@ Findings:
 
 For Danfo Empire:
 1. **Ask the organizers in writing first** ("Are AI-generated images allowed if disclosed?"). Save the answer in `docs/DECISIONS.md`. Until then, treat AI art as **not allowed in the final build**.
-2. If it is allowed: use it for **concept and reference only** (colour mood boards, poses), then redraw or trace it as your own flat vector. That is cleaner legally and keeps one consistent style. If an AI image ships, give it a CREDITS.md row: "AI-generated with <tool>, prompted by <teammate>, edited by <teammate>, <date>". Mention it in the README too (judges value honesty; the README already discloses Claude Code use).
+2. If it is allowed: use it for **concept and reference only** (colour mood boards, poses), then redraw or trace it as your own flat vector. That is cleaner legally and keeps one consistent style. If an AI image ships, give it a CREDITS.md row: "AI-generated with <tool>, prompted and edited by Hero, <date>". Mention it in the README too (judges value honesty; the README already discloses Claude Code use).
 3. Never prompt for a real person, brand, logo or real banknote, or "in the style of" a named living artist.
 
 ### 11.3 Drawing our own art: SVG into Godot 4.7
@@ -285,7 +285,7 @@ Workflow:
 
 ### 11.5 Art plan for Danfo Empire
 
-Style: **flat vector with thick Ink outlines** (fits direction A, "Sign-writer"). Everything is drawn at the 1080×1920 base. Each owner keeps their file area: Karris owns UI art, Hero owns the route and event-card scenes, so agree who draws what.
+Style: **flat vector with thick Ink outlines** (fits direction A, "Sign-writer"). Everything is drawn at the 1080×1920 base. Hero draws everything.
 
 | # | Asset | Size at 1080 base | Source | Screens |
 |---|---|---|---|---|

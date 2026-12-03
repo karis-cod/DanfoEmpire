@@ -2,18 +2,17 @@
 
 Mobile game (Godot 4.7.2, typed GDScript, Android APK, portrait) for the Mavuly Hackathon 2026.
 Pitch: run a Lagos danfo for one week without going broke, losing your passengers, or losing your bus.
-Team: Hero (systems, gameplay scenes, builds) and Karris (UI, content, art, testing). Each prompts their own Claude Code session.
+Developer: Hero, solo (systems, screens, content, art, builds, testing). Hero prompts the Claude Code session.
 
 ## Hard rules
-- Build window is 30 Nov to 6 Dec 2026. No gameplay code before 30 Nov unless both teammates confirm the organizers allow it.
+- Build window is 30 Nov to 6 Dec 2026. No gameplay code before 30 Nov unless the organizers allow it.
 - Submission due 6 Dec 2026, 11:59 PM WAT: public GitHub repo, demo video (MP4/WebM/MOV, max 300 MB), name, description.
-- AI-assisted coding is allowed by the organizers only if the team member does the prompting. Never commit or push on your own initiative.
+- AI-assisted coding is allowed by the organizers only if the developer does the prompting. Never commit or push on your own initiative.
 - Commit small and often with clear messages ("Add Oshodi route data", not "update").
 - Never add `Co-Authored-By:`, `Claude-Session:` or any other AI attribution lines to commit messages or PR descriptions.
 - Never commit `.godot/`, keystores, `export_credentials.cfg`, or anything with a password.
 - Log every external asset in `CREDITS.md`. No assets with unclear licences.
 - PG content. Fictional names for officials. No real politicians, brands or named people.
-- Respect file ownership (Team Guide section 7). Ask before editing the other person's area.
 
 ## Judging criteria (build to these)
 1. Would people actually play it?  2. Understandable quickly?  3. Runs without breaking?  4. Reason to replay?
@@ -31,7 +30,7 @@ Team: Hero (systems, gameplay scenes, builds) and Karris (UI, content, art, test
 - Three layers: `data/*.json` (content and every number), `src/systems/` (pure logic, no nodes), `src/ui/` + `src/scenes/` (screens).
 - Systems never call each other directly; use `EventBus` signals. Screens never change `GameState` directly.
 - Money is always `int` naira. All randomness goes through `Rng`.
-- Signal and function names in `docs/ARCHITECTURE.md` are a contract. Change them only with both teammates.
+- Signal and function names in `docs/ARCHITECTURE.md` are a contract. Change them on purpose and update the doc in the same change.
 - One main action per screen. Touch targets at least 48dp. Main action in the lower third.
 - Finish every task by running the smoke test. If it fails, fix it before reporting done.
 - Never write `uid://` values by hand, and never rename or move files outside the Godot editor. Commit `.uid` and `.import` files; ignore only `.godot/`.

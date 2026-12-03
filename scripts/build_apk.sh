@@ -5,7 +5,7 @@
 #   build/danfo-empire-64bit.apk     most phones from 2019 on (arm64-v8a)
 #   build/danfo-empire-universal.apk both: installs anywhere, twice the size
 # Needs: Android export templates, JDK 17, Android SDK and debug keystore set in
-# Godot's Editor Settings (Team Guide section 4).
+# Godot's Editor Settings.
 set -eu
 cd "$(dirname "$0")/.."
 . scripts/godot_bin.sh

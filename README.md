@@ -30,13 +30,13 @@ A people-and-consequences management game for Android, built for the Mavuly Hack
 
 ## Tech
 
-Godot 4.7.2, typed GDScript, Mobile renderer, Android APK. Fully offline, no ads, no accounts. See `docs/ARCHITECTURE.md`.
+Godot 4.7.2, typed GDScript, Mobile renderer, Android APK. Plays fully offline, no ads, no accounts. The Android build sends anonymous session pings (a device id and a session id, nothing else) to the Mavuly Hackathon tracker so the organisers can count real players; with no internet it simply skips them. See `docs/ARCHITECTURE.md`.
 
-Built with Claude Code for AI-assisted coding, as permitted by the organizers. Each team member prompted their own session.
+Built with Claude Code for AI-assisted coding, as permitted by the organizers. Hero did all the prompting.
 
-## Team
+## Developer
 
-Hero and Karris.
+Hero.
 
 ## Credits
 

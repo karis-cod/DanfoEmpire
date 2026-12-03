@@ -1,5 +1,5 @@
 # How to play: every mechanic and meter, one section per topic (data/tips.json "guide").
-# Full screen; opened from the main menu (Karris: the pause menu can open it too).
+# Full screen; opened from the main menu and the pause menu.
 # "Show tips again" makes the first-time tips appear again.
 class_name GuideScreen
 extends Control

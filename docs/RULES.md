@@ -1,6 +1,6 @@
 # Danfo Empire: Change rules
 
-Owner: Karris. How giving change works, with worked examples. Every example in section 3 is a test in `tests/run_tests.gd` (`check_rules_examples`). Code: `src/systems/change.gd`. Numbers: `data/game.json` and `data/passengers.json`.
+How giving change works, with worked examples. Every example in section 3 is a test in `tests/run_tests.gd` (`check_rules_examples`). Code: `src/systems/change.gd`. Numbers: `data/game.json` and `data/passengers.json`.
 
 ## 1. Rules
 

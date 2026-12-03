@@ -1,8 +1,6 @@
 # Danfo Empire: Copy
 
-Every line of in-game text. Owner: Karris. Rules: `.claude/rules/content-tone.md`.
-
-> DRAFT lines marked *(draft, Hero)* were added on 1 Dec while Karris is not available yet, so the Route scene has text. Karris: rewrite freely, then update `data/passengers.json`, `data/routes.json` and `src/scenes/route.gd` to match. `{stop}` is replaced by a stop name.
+Every line of in-game text. Rules: `.claude/rules/content-tone.md`.
 
 ## Main menu
 
@@ -13,7 +11,6 @@ Every line of in-game text. Owner: Karris. Rules: `.claude/rules/content-tone.md
 
 ## Morning
 
-*(draft, Hero)*
 - Title: "Day {n}"
 - "Where to today?"
 - In debt: "In debt: −₦{debt}. Limit ₦{limit}."
@@ -24,7 +21,6 @@ Every line of in-game text. Owner: Karris. Rules: `.claude/rules/content-tone.md
 
 ## Route: screen text
 
-*(draft, Hero)*
 - "Stop {i} of {n} · {stop}"
 - "+{n} waiting"
 - "Paid ₦{paid} · Fare ₦{fare}"
@@ -43,28 +39,23 @@ Every line of in-game text. Owner: Karris. Rules: `.claude/rules/content-tone.md
 ## Route: passenger lines
 
 ### Regular
-*(draft, Hero)*
 - "{stop}, abeg!"
 - "{stop} dey your side?"
 - "Drop me for {stop}."
 
 ### Student
-*(draft, Hero)*
 - "{stop}. Abeg, student price!"
 - "Conductor, I be student o. {stop}."
 
 ### Elder
-*(draft, Hero)*
 - "My son, {stop}. Gently."
 - "{stop}, my daughter. Take your time."
 
 ### Big-note payer
-*(draft, Hero)*
 - "{stop}. Na only this big note I get."
 - "Oga, {stop}. Find my change."
 
 ### Fake-note payer
-*(draft, Hero)*
 - "{stop}! Quick quick, I dey rush."
 - "Collect am, {stop}. No wahala."
 
@@ -392,7 +383,6 @@ Shown on the travel screen at every stop, and in the Route sheet the moment a me
 
 ## Evening
 
-*(draft, Hero)*
 - Title: "Day {n} done"
 - "+₦{profit} profit today" / "−₦{loss} loss today"
 - "Earned ₦{earned} · Spent ₦{spent} · Details" (tap shows the lines below)
@@ -403,16 +393,17 @@ Shown on the travel screen at every stop, and in the Route sheet the moment a me
 
 ## Run end
 
-*(draft, Hero; placeholder overlay)*
-- Titles: "Run over", "Week complete"
+- Titles: "Run over", "Week complete!"
 - broke: "Debt too deep. The bus is gone."
 - no_goodwill: "Nobody enters your bus."
 - bus_dead: "Bus breaks down for good."
 - park_locked_out: "Locked out of the park."
 - park_takeover: "The union takes over your bus."
+- owner_took_bus: "The owner took his bus back."
 - week_complete: "You survived the week!"
-- "Reached day {n} with ₦{cash}"
-- Button: "Play again"
+- Badge: "New best!"
+- Score card: "Days" "N of 7", "Cash" "₦N", "Reputation" "+N  (total N)"
+- Buttons: "Play again", "Main menu"
 
 ## Shop
 
@@ -429,3 +420,9 @@ Shown on the travel screen at every stop, and in the Route sheet the moment a me
 ## Unlocks
 
 ## Settings and pause
+
+- Top bar button: "II" (pause)
+- Pause: title "Paused"; "Settings"; "How to play"; "Main menu" (the run stays saved: Continue picks it up); "Resume"
+- Settings (main menu and Pause): title "Settings"; "Sound: On" / "Sound: Off"; "High contrast: On" / "High contrast: Off"; "Back"
+- Main menu: "How to play" and "Settings" side by side
+- Main menu, New run with a saved run: "Start over?", "Your current run is lost.", buttons "Start over", "Cancel"

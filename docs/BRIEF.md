@@ -17,7 +17,7 @@
 
 ## 1. The goal
 
-Win (or place in the top 3 of) the **Mavuly Hackathon 2026**, a mobile game and app hackathon for Nigerian developers. The owner and one friend (team of up to 3 allowed) will build a mobile game called **Danfo Empire**.
+Win (or place in the top 3 of) the **Mavuly Hackathon 2026**, a mobile game and app hackathon for Nigerian developers. The owner will build a mobile game called **Danfo Empire**.
 
 ### 1.1 Official hackathon facts (pasted by the owner from the Mavuly page)
 
@@ -45,7 +45,7 @@ Win (or place in the top 3 of) the **Mavuly Hackathon 2026**, a mobile game and 
 3. Enter with an existing mobile game, or build a mobile game or app from 30 Nov to 6 Dec.
 4. The entry needs: **project name, description, a public GitHub repository, and a demo video** (MP4, WebM or MOV, up to 300 MB).
 5. Submit by 11:59 PM WAT on 6 December 2026.
-6. **The project must be the team's own work.**
+6. **The project must be your own work.**
 7. Submitting does not guarantee a prize.
 
 ### 1.2 What the criteria imply
@@ -207,7 +207,7 @@ Use real Lagos area names for flavour (Yaba, Oshodi, Ojuelegba, Obalende, Ikorod
 
 **Godot 4.x with GDScript**, exporting an **Android APK**. Reasons found in research: Godot scene and resource files are plain text so Claude Code can read and write them; the Godot CLI supports headless runs, tests, and exports; Godot is widely used in game jams.
 
-**Fallback [ASSUMPTION]:** if the owner prefers web tech, use Phaser (TypeScript) wrapped with Capacitor for Android, with Playwright for QA. If the owner's team already knows Unity or Flutter/Flame, switch and adapt this brief.
+**Fallback [ASSUMPTION]:** if the owner prefers web tech, use Phaser (TypeScript) wrapped with Capacitor for Android, with Playwright for QA. If the owner already knows Unity or Flutter/Flame, switch and adapt this brief.
 
 **Prerequisites the owner must install (Claude Code cannot do these for them):** Godot 4 (with Android export templates), Android SDK + command-line tools, a JDK, and `adb` for installing on a phone. Check `godot --version` and `adb devices`.
 
@@ -290,7 +290,7 @@ Pitch: run a Lagos danfo for one day without going broke, losing passengers, or 
 ## Hard rules
 - Build window is 30 Nov to 6 Dec 2026. No gameplay code before 30 Nov unless the owner says organizers allow it.
 - Submission due 6 Dec 2026, 11:59 PM WAT: public GitHub repo, demo video (MP4/WebM/MOV, <=300 MB), name, description.
-- The project must be the team's own work. Confirm the AI-use position with the owner before writing large amounts of code.
+- The project must be your own work. Confirm the AI-use position with the owner before writing large amounts of code.
 - Commit small and often with clear messages. Never leave work uncommitted at the end of a session.
 - Log every external asset in CREDITS.md. No assets with unclear licences.
 - PG content, fictional names for officials, no real politicians or brands.
@@ -452,7 +452,7 @@ Today is about 21 November 2026. Registration closes 27 Nov. The build window is
 |---|---|
 | Scope creep from the "spice" list | Hold the priority list in section 9.2; run `cut-scope` at every end-of-day |
 | Godot/Android toolchain problems on the owner's machine | Test an empty project export before 30 Nov |
-| Game is fun for the team but unclear to strangers | Playtest silently with a stranger by Day 4 |
+| Game is fun for the developer but unclear to strangers | Playtest silently with a stranger by Day 4 |
 | Crashes on low-end phones | Device test every day; keep art simple |
 | Danfo games already exist | Lean into the people/consequence design, not driving |
 | AI-use rules unclear | Ask organizers; adjust Claude Code's role (section 2) |
@@ -466,9 +466,9 @@ Do these steps in order. Use plan mode for step 3.
 
 1. **Read this entire file.** Then summarize in 10 lines what you understood and list anything unclear.
 2. **Ask the owner these questions (all [OPEN] items), one short message:**
-   - Do you or your friend already know Godot, Unity, or a web stack? What Android phone will you test on? (Confirms or changes the engine in 6.1.)
+   - Do you already know Godot, Unity, or a web stack? What Android phone will you test on? (Confirms or changes the engine in 6.1.)
    - Have you asked the Mavuly organizers whether AI-assisted code is allowed? If not, please do before 30 Nov.
-   - Are you registered (deadline 27 Nov)? Is your friend a teammate on the registration?
+   - Are you registered (deadline 27 Nov)?
    - Do you want the full spice list in section 4 or the lean version with the shout-decoding mechanic as the one signature feature?
    - Which licence do you want on the repo (MIT suggested)? What should the repo be named? (`danfo-empire` suggested.)
    - Do you have `gh` (GitHub CLI) installed and authenticated?

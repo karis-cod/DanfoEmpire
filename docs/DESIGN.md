@@ -1,6 +1,6 @@
 # Danfo Empire: Design
 
-Art direction, UI rules, screens, sound and text tone. Karris owns the look; this file records what we agreed.
+Art direction, UI rules, screens, sound and text tone. This file records the agreed look.
 Reference sketches: `mockups/first_look.png` (Morning, Route, Evening), approved 23 Nov 2026.
 
 ## 1. The one rule
@@ -94,7 +94,7 @@ Short effects only for the MVP: `tap`, `coin`, `error`, `horn`, `card`, `day_end
 - PG. Satire of the system, not of poor people.
 - Fictional officials only: "Officer Bello", "Chairman of the Park".
 - Light, authentic Pidgin in passenger lines; short lines (one bubble, a few words).
-- Every line of in-game text lives in `docs/COPY.md` (Karris).
+- Every line of in-game text lives in `docs/COPY.md`.
 
 ## 9. Not yet decided
 

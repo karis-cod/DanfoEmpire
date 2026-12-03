@@ -1,7 +1,7 @@
 # Danfo Empire: Product Requirements (PRD)
 
-Source: `docs/BRIEF.md` (master brief) and the Team Guide (22 Nov 2026).
-Tags: **[DECIDED]** chosen by the team. **[PROPOSED]** suggested, needs both teammates to agree. **[OPEN]** not answered yet.
+Source: `docs/BRIEF.md` (master brief).
+Tags: **[DECIDED]** settled. **[PROPOSED]** suggested, not confirmed yet. **[OPEN]** not answered yet.
 
 ## 1. Pitch
 
@@ -142,7 +142,7 @@ Cut from the bottom when time runs out.
 
 ## 13. Not doing
 
-No driving. No network code, accounts, ads or analytics. No real politicians, brands or named people. No landscape mode.
+No driving. No accounts, ads or analytics. The only network code is the Mavuly Hackathon session tracker (Android only, see `docs/ARCHITECTURE.md`). No real politicians, brands or named people. No landscape mode.
 
 ## 14. Content rules
 
@@ -160,6 +160,6 @@ PG. Satire of the system, not of poor people. Fictional names for officials ("Of
 
 - **[OPEN]** May work start before 30 Nov? Until confirmed: planning and setup only.
 - **[OPEN]** Who submits the entry?
-- **[OPEN]** Licence (MIT suggested). Repo: `karis-cod/DanfoEmpire` (created by Karris).
-- **[OPEN]** Which phone each of us tests on.
+- **[OPEN]** Licence (MIT suggested). Repo: `karis-cod/DanfoEmpire`.
+- **[OPEN]** Which phones to test on.
 - **[OPEN]** Debt limit value.

@@ -1,6 +1,5 @@
 # Giving change for one passenger. No nodes, no UI.
-# PLACEHOLDER by Hero for the Route scene. Karris owns the final change.gd
-# and docs/RULES.md: replace or extend this, keep add_note / remove_note / reject_note.
+# Rules and worked examples: docs/RULES.md. Keep add_note / remove_note / reject_note.
 class_name Change
 extends RefCounted
 

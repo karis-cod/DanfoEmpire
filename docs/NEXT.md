@@ -73,7 +73,7 @@ Hero played the new UI build (`build/danfo-empire-64bit.apk`) on the phone and f
 - This needs a phone test: finger scrolling cannot be tested on desktop, because Godot ignores emulated touch for scrolling.
 
 ### 0.6 "Restart the tutorial": already there
-Main menu → **How to play** → **Show first-time tips again** (at the bottom of the guide). It resets every first-time tip, so the tips show again in the next run. Karris's Settings and Pause screens can call the same function, `SaveStore.reset_tips()`. Nothing to build.
+Main menu → **How to play** → **Show first-time tips again** (at the bottom of the guide). It resets every first-time tip, so the tips show again in the next run. The Settings and Pause screens can call the same function, `SaveStore.reset_tips()`. Nothing to build.
 
 ### Order of work (3 Dec)
 1. Fuel refill (0.1) and the fuel gauge (0.4): one change to `day_loop.gd`, `hud.gd` and `route.gd`, plus the test.
@@ -187,7 +187,7 @@ Feedback: the three meters look like background; when they change nobody notices
 - Danger (20 or less): screen-edge red pulse plus the danger sound (sound and bar blink already exist).
 
 ### 4.1 Meter levels change how the whole game plays (not only cards) (BUILT 2 Dec, first version)
-Built: 7 levels in `data/meter_effects.json`, `GameState.meter_mod`, effects on riders, stop-1 loading, patience, fake notes, trip time, wear, breakdown and tout cards; shown on the travel screen, in the Route sheet when crossed, and on the event card. Not built yet: outcome weights by Goodwill, shop prices by Park, cash/debt cards, `"needs"` on cards, the sputtering engine sound. Section 4 (bigger HUD meters) waits for Karris's pause button in the HUD.
+Built: 7 levels in `data/meter_effects.json`, `GameState.meter_mod`, effects on riders, stop-1 loading, patience, fake notes, trip time, wear, breakdown and tout cards; shown on the travel screen, in the Route sheet when crossed, and on the event card. Not built yet: outcome weights by Goodwill, shop prices by Park, cash/debt cards, `"needs"` on cards, the sputtering engine sound. Section 4 (bigger HUD meters) is still to do.
 Decided (2 Dec): where each meter sits should change **everything that happens**, not just which cards show. A meter is then a state you feel, not a number you watch. Today the meters only end the run at 0 (or Park at 100).
 
 What each level could change (numbers are placeholders, all in data):
@@ -211,7 +211,7 @@ How to build it, data first, like the upgrades:
 - Balance sim (Day 5) must include it: these rules can easily snowball (low Goodwill → fewer riders → less cash → worse choices). Keep each effect small and test that a bad day can be recovered.
 
 ## 5. UI overhaul and polish day
-Agreed to do together later, not now.
+Later, not now.
 - Passengers as people (section 2) and a street background behind them (Lagos skyline, bus stop sign with the stop name).
 - Real font (DESIGN.md open item), app icon.
 - Morning: weather chip (rain, rush hour, fuel scarcity) and fares that rise with it (PRD section 6).
@@ -223,9 +223,9 @@ Agreed to do together later, not now.
 
 ## 6. Still on the original plan (TASKS.md days 4 to 7)
 - ~~**Save and load**~~ (DONE 2 Dec): resumes at the exact stop, card or evening; Continue / New run on the main menu; damaged saves fall back safely (unit-tested). Still to check on the phone: kill the app mid-stop and mid-card, then Continue.
-- **Pause menu and Android Back** (screen 10): Resume, Settings, Quit run with "Quit run?" confirm. Right now Back may close the app.
-- **Run end screen** (screen 7): replace the placeholder overlay; reasons, score, new best, Play again.
-- **Settings** (screen 8): sound on/off (`AudioBus.muted` already exists), music on/off, high-contrast.
+- ~~**Pause menu and Android Back**~~ (DONE 4 Dec): pause button in the top bar; Resume, Sound on/off, How to play, Main menu (run stays saved, so no "Quit run?"). Android Back / Esc: pause or resume in a run, leave from the crew and run end screens, quit from the main menu. New run over a saved run asks "Start over?".
+- ~~**Run end screen**~~ (DONE 4 Dec): reason icon and line, "Run over" / "Week complete!", New best badge, score card (days, cash, reputation), Play again and Main menu.
+- ~~**Settings**~~ (DONE 4 Dec): Settings screen from the main menu and the Pause menu: Sound on/off and High contrast on/off (a full-screen contrast filter, `Contrast` autoload, strength `high_contrast` in game.json). Both saved.
 - ~~**Unlocks and reputation**~~ (DONE 2 Dec as the "Your crew" screen: buses and drivers unlock with reputation). Could also lock routes later.
 - ~~**Gameplay overhaul**~~ (DONE 2 Dec): fare call each stop, seats and squeezing, exact payers, fuel tank, owner's delivery with 3 strikes. Needs the balance sim and a phone test.
 - ~~**Tutorial**~~ (DONE 2 Dec): first-time tips during play + How to play guide on the main menu.

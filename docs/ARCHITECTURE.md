@@ -1,19 +1,19 @@
 # Danfo Empire: Architecture
 
-How the code is organised, and the interfaces Karris's screens connect to. Hero owns this file; Karris suggests edits.
-Nothing here is gameplay code. Function and signal names are the agreed contract; change them only together.
+How the code is organised, and the interfaces the screens connect to. Hero owns this file.
+Nothing here is gameplay code. Function and signal names are a contract: change them on purpose and update this file in the same change.
 
 ## 1. Stack [DECIDED]
 
 | Piece | Choice |
 |---|---|
-| Engine | Godot 4.7.2 stable, standard build (not .NET). Both teammates use the same version. |
+| Engine | Godot 4.7.2 stable, standard build (not .NET). |
 | Language | GDScript, typed |
 | Renderer | Mobile |
 | Target | Android APK, arm64-v8a and armeabi-v7a (Android Go phones are 32-bit) |
 | Screen | Portrait, 1080×1920 base, stretch mode `canvas_items`, aspect `expand`; test 16:9 and 20:9 |
 | Saves | Local JSON on the phone |
-| Network | None. No ads, no analytics, no accounts. |
+| Network | Only the Mavuly Hackathon session tracker (`Mavuly` autoload, Android only). No ads, no analytics, no accounts. |
 
 ## 2. Three layers
 
@@ -27,10 +27,10 @@ Each layer only talks to the one next to it. Systems never call each other direc
 
 ```
 data/            events.json, passengers.json, routes.json, upgrades.json, meter_effects.json, crew.json, tips.json, game.json
-src/autoload/    game_state.gd, event_bus.gd, save_store.gd, rng.gd, audio_bus.gd
+src/autoload/    game_state.gd, event_bus.gd, save_store.gd, rng.gd, audio_bus.gd, contrast.gd, mavuly.gd
 src/systems/     change.gd, meters.gd, day_loop.gd, passengers.gd, events.gd, shop.gd
-src/ui/          Karris: main_menu, morning, shop, evening, run_end, settings, unlocks, pause, hud, theme
-src/scenes/      Hero: route, event_card
+src/ui/          main_menu, morning, shop, evening, run_end, settings, pause, crew, guide, tips, hud, ui (theme)
+src/scenes/      route, event_card
 tests/           worked examples from docs/RULES.md as tests
 tools/           validate_data.gd, balance_sim.gd
 scripts/         smoke.sh, build_apk.sh
@@ -44,7 +44,9 @@ scripts/         smoke.sh, build_apk.sh
 | `EventBus` | Signals only. No logic. |
 | `SaveStore` | Load and save JSON. Survives an empty or corrupted file. |
 | `Rng` | The only source of randomness. Seedable for the daily route. |
-| `AudioBus` | Plays short sounds by name (`tap`, `coin`, `error`, `horn`). |
+| `AudioBus` | Plays short sounds by name (`tap`, `coin`, `error`, `horn`). Applies the `sound` setting. |
+| `Contrast` | High-contrast mode: a full-screen filter on top of every scene, on when the `high_contrast` setting is on. |
+| `Mavuly` | Hackathon user tracking, Android only: `session-start` on launch, `heartbeat` every 30 s while the app is in front (paused in the background). Fails silently offline. Settings in `game.json` `mavuly`. Talks to no other system. |
 
 ## 5. EventBus signals [PROPOSED contract]
 
@@ -55,7 +57,7 @@ signal day_started(day: int, route_id: String)
 signal stop_started(stop_index: int, stop_count: int)
 signal stop_arrived(crowd: int, seats_free: int)  # added 2 Dec: at the stop, waiting for the fare call
 signal fuel_ran_out(cost: int)              # added 2 Dec: empty tank, roadside fuel bought
-signal stop_cleared(stop_index: int)        # added 1 Dec by Hero, Karris to confirm
+signal stop_cleared(stop_index: int)        # added 1 Dec
 signal day_ended(ledger: Dictionary)        # {"earned": int, "spent": int, "lines": [{"id": "fares", "amount": int}, ...]}
 signal run_ended(reason: String)            # see section 8
 
@@ -91,7 +93,7 @@ UI rule: screens listen to signals to update, and call one system function per t
 | `passengers.gd` | `call_fare(call: String, squeeze := false)` ("cheap" / "normal" / "high"), `preview(call) -> {board, extra, fare}` | Route scene (fare call panel) |
 | `change.gd` | `add_note(value: int)`, `remove_note(value: int)`, `reject_note()`, `collect()` (exact payers) | Route scene |
 | `passengers.gd` | `grant_discount()`, `refuse_discount()` | Route scene (Student) |
-| `passengers.gd` | `tick(delta: float)`: patience and the gap between passengers (added 1 Dec, Karris to confirm) | Route scene `_process`, tests, balance sim |
+| `passengers.gd` | `tick(delta: float)`: patience and the gap between passengers (added 1 Dec) | Route scene `_process`, tests, balance sim |
 | `events.gd` | `choose(choice_index: int)`, `can_afford(choice_index: int) -> bool`, `visible_choices() -> Array[int]` (hides upgrade choices you do not own) | Event card scene |
 | `shop.gd` | `buy(upgrade_id: String) -> bool` (next level), `can_buy(...)`, `next_price(...) -> int`, `paint(paint_id) -> bool`, `can_paint(...)` | Shop |
 | `SaveStore` | `tip_seen(id) -> bool`, `mark_tip(id)`, `reset_tips()` (first-time tips, `data/tips.json`) | Tips, How to play |
@@ -109,7 +111,7 @@ Flow between stops: on `stop_cleared`, `DayLoop` either starts the next stop or 
 
 - **Money is always `int` naira.** Never `float`.
 - Note values: 50, 100, 200, 500 (paid notes can be larger, for example 1000).
-- `change.gd` and its rules belong to Karris, written from `docs/RULES.md` with worked examples. Every example becomes a test in `tests/`.
+- `change.gd` and its rules are written from `docs/RULES.md` with worked examples. Every example becomes a test in `tests/`.
 - Must handle: exact change, overpaying, and the case where the change cannot be made with the notes available.
 
 ## 8. Meters and run end
@@ -117,7 +119,7 @@ Flow between stops: on `stop_cleared`, `DayLoop` either starts the next stop or 
 - After every change: clamp Goodwill, Bus and Park to 0..100.
 - Checked immediately after each change: Bus = 0, Goodwill = 0, Park = 0, Park = 100.
 - Checked at the end of each day: Cash below the debt limit.
-- **[OPEN]** If two endings trigger at the same moment, which wins? Proposed order: Bus, Goodwill, Park 0, Park 100, Cash. Karris confirms in `docs/RULES.md`.
+- **[OPEN]** If two endings trigger at the same moment, which wins? Proposed order: Bus, Goodwill, Park 0, Park 100, Cash. To confirm in `docs/RULES.md`.
 - `run_ended(reason)` reasons: `broke`, `owner_took_bus`, `no_goodwill`, `bus_dead`, `park_locked_out`, `park_takeover`, `week_complete`.
 
 ## 9. Data files
@@ -150,7 +152,7 @@ Similar shapes: `passengers.json` (type, patience, fare range, note rules), `rou
 
 - All randomness goes through `Rng`. No `randi()` or `randf()` anywhere else.
 - Daily seed: hash of the date string `YYYY-MM-DD` (local date).
-- The same seed must give the same run on two phones. Karris checks this on Day 5.
+- The same seed must give the same run on two phones. Check this on two phones on Day 5.
 
 ## 11. Saves
 
