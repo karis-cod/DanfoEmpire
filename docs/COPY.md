@@ -348,12 +348,12 @@ Each choice rolls one of 3 results. Follow-ups (karma) come once a run after a c
 - Tip button: "Got it". Main menu: "How to play". Guide: title "How to play", "Show first-time tips again" / "Tips will show again", "Back".
 
 ## Running the bus (fare call, seats, fuel, owner)
-- Fare call: "Call your fare"; "N waiting · N seats free · Fuel N"; buttons "Cheap ₦200 · 7 board", "Normal ₦300 · 4 board", "High ₦450 · 2 board"
+- Fare call: "Call your fare"; "N waiting · N seats free"; buttons "Cheap ₦200 · 7 board", "Normal ₦300 · 4 board", "High ₦450 · 2 board"
 - Day 1 and 2 hint: "High fare: more per rider, fewer board. Cheap: full bus, Goodwill up."
 - Squeeze toggle: "Squeeze extra riders: ON/OFF" / "More cash · Bus wears · officers likelier"
-- Beside the passenger: "+N waiting", "Seats free N/N", "Fuel N"
+- Beside the passenger: "+N waiting", "Seats free N/N"; fuel is a gauge in the top bar (can icon, bar, number)
 - Exact payer: "Exact fare!", button "Collect ₦250"; Day 1 hint "Tap Collect"
-- Empty tank: "Tank empty! Roadside fuel ▼ −₦N"
+- Empty tank: "Out of fuel! Roadside fuel for the rest of the trip ▼ −₦N"
 - Morning: "Fuel: tank N → N  ·  ₦N  (₦N a unit)" above the tank slider (drag to the level to fill to; starts at enough for the longest route today); routes "Yaba · needs 28 fuel"
 - Evening ledger: "Roadside fuel", "Owner's delivery"; warning "Could not pay the owner! Strike N of 3."
 - Run end: "The owner took his bus back."
@@ -361,13 +361,13 @@ Each choice rolls one of 3 results. Follow-ups (karma) come once a run after a c
 ## Your crew (before Day 1)
 - Title: "Your crew"; "Reputation: N  (earned at the end of each run)"; headings "Bus (all week)", "Driver (all week)"; button "Start the week"
 - Locked: "<name>  ·  Unlock for N reputation"
-- Buses and drivers (name / line): see `data/crew.json` — Classic Danfo "Balanced. Does the job."; Long Body "+1 waiting at every stop, but 20% more fuel and slower trips"; each bus also shows "N seats · owner wants ₦N a day"; Tokunbo Express "Starts at Bus 100, faster trips, fewer breakdowns, but ₦1,000 less cash"; Rickety Rocket "₦1,500 extra cash, but starts at Bus 55 and wears fast"; Sola the Steady "Passengers 10% more patient, less bus wear"; Tunde Speed "30% faster trips, but more bus wear"; Chinedu Smooth Talk "Students and elders give more Goodwill; card outcomes roll better"; Aunty Bisi "Park friends: starts at Park +15, tout cards much rarer"
+- Buses and drivers (name / line): see `data/crew.json` — Classic Danfo "Balanced."; Long Body "More riders, more fuel, slower."; Tokunbo Express "Like new, but less cash."; Rickety Rocket "More cash, worn-out bus."; each bus adds "N seats · owner ₦N a day"; Sola the Steady "Patient riders, less wear."; Tunde Speed "Fast trips, more wear."; Chinedu Smooth Talk "More Goodwill, better luck."; Aunty Bisi "Park friend, fewer touts."
 
 ## Shop levels and paint
-- Tile lines: "Now: <level effect>", "Next: <next level effect>", "Special choice on the <card> card"; price or "MAX"
+- Tile line (one only): "Next: <next level effect>" (first level: just the effect; at MAX: the owned effect); price or "MAX"
 - Buying: "LEVEL 2!", "2 spare tyres", "Fresh paint!"
 - Paint heading: "Paint job (one at a time)"; tags "On your bus", "Free", price
-- Paints: Danfo yellow "Plain and proud"; Ese Oluwa "More elders, and they give more Goodwill"; Mafo "More students, +1 rider at every stop"; No Shaking "Passengers 10% more patient"
+- Paints: Danfo yellow "Plain and proud"; Ese Oluwa "More elders, more Goodwill"; Mafo "More students, +1 rider"; No Shaking "More patient riders"
 - Level lines are in `data/upgrades.json` (`levels[].desc`)
 
 ## Upgrade choices on cards

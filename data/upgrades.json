@@ -44,8 +44,8 @@
   ],
   "paints": [
     { "id": "yellow", "name": "Danfo yellow", "slogan": "", "price": 0, "body": "#F7C600", "stripe": "#16130F", "desc": "Plain and proud", "mods": {} },
-    { "id": "ese_oluwa", "name": "Ese Oluwa", "slogan": "ESE OLUWA", "price": 1500, "body": "#FFFAF0", "stripe": "#1D4ED8", "desc": "More elders, and they give more Goodwill", "mods": { "type_weight_elder": 60, "type_goodwill_elder": 1 } },
-    { "id": "mafo", "name": "Mafo", "slogan": "MAFO", "price": 2000, "body": "#B3261E", "stripe": "#F7C600", "desc": "More students, +1 rider at every stop", "mods": { "type_weight_student": 60, "extra_riders": 1 } },
-    { "id": "no_shaking", "name": "No Shaking", "slogan": "NO SHAKING", "price": 1500, "body": "#1F7A45", "stripe": "#FFFAF0", "desc": "Passengers 10% more patient", "mods": { "patience_pct": 10 } }
+    { "id": "ese_oluwa", "name": "Ese Oluwa", "slogan": "ESE OLUWA", "price": 1500, "body": "#FFFAF0", "stripe": "#1D4ED8", "desc": "More elders, more Goodwill", "mods": { "type_weight_elder": 60, "type_goodwill_elder": 1 } },
+    { "id": "mafo", "name": "Mafo", "slogan": "MAFO", "price": 2000, "body": "#B3261E", "stripe": "#F7C600", "desc": "More students, +1 rider", "mods": { "type_weight_student": 60, "extra_riders": 1 } },
+    { "id": "no_shaking", "name": "No Shaking", "slogan": "NO SHAKING", "price": 1500, "body": "#1F7A45", "stripe": "#FFFAF0", "desc": "More patient riders", "mods": { "patience_pct": 10 } }
   ]
 }
