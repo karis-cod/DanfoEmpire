@@ -71,6 +71,7 @@ func _run() -> void:
 	check_management()
 	check_tips()
 	check_touch_scroll()
+	check_repairs()
 
 
 # Placeholder change.gd examples; Karris replaces these with docs/RULES.md examples.
@@ -590,21 +591,38 @@ func check_management() -> void:
 	cash = GameState.cash
 	c.collect()
 	expect_equal(GameState.cash, cash + 200, "Collect takes the fare")
-	# Empty tank: the roadside seller fills it for every leg left today, at the mark-up,
-	# so the tank counts down and is empty at the last stop (bug 0.1).
+	# Empty tank: the roadside seller fills it for every leg left today plus a spare, at the
+	# mark-up, so the tank counts down and still holds the spare at the last stop (bug 0.1).
 	GameState.fuel = 0
 	GameState.card_after = []
 	var need: int = DayLoop.fuel_need("yaba")
 	var mult: int = int(Data.game()["fuel"]["roadside_mult"])
 	var stops: int = (Data.find("routes", "routes", "yaba")["stops"] as Array).size()
 	var legs_left: int = stops - 1
+	var spare: int = int(Data.game()["fuel"]["roadside_spare"])
+	var bought: int = need * legs_left + spare
 	EventBus.stop_cleared.emit(0)
-	expect_equal(GameState.fuel, need * (legs_left - 1), "roadside fuel: tank holds the legs still to drive")
-	expect_equal(int(GameState.ledger.get("roadside_fuel", 0)), -need * legs_left * 30 * mult, "roadside fuel: missing fuel at the mark-up")
+	expect_equal(GameState.fuel, need * (legs_left - 1) + spare, "roadside fuel: tank holds the legs still to drive and a spare")
+	expect_equal(int(GameState.ledger.get("roadside_fuel", 0)), -bought * 30 * mult, "roadside fuel: bought at the mark-up")
 	for i: int in range(1, stops - 1):
 		EventBus.stop_cleared.emit(i)
-	expect_equal(GameState.fuel, 0, "roadside fuel: tank empty at the last stop")
-	expect_equal(int(GameState.ledger.get("roadside_fuel", 0)), -need * legs_left * 30 * mult, "roadside fuel: bought once")
+	expect_equal(GameState.fuel, spare, "roadside fuel: never 0 after buying, the spare is left")
+	expect_equal(int(GameState.ledger.get("roadside_fuel", 0)), -bought * 30 * mult, "roadside fuel: bought once")
+	# Fuel cards put fuel in the tank (never past it), and the fuel queue only shows when low.
+	GameState.fuel = 12
+	GameState.apply({"fuel": 30})
+	expect_equal(GameState.fuel, 42, "fuel card: +30 fuel")
+	GameState.apply({"fuel": 500})
+	expect_equal(GameState.fuel, int(Data.game()["fuel"]["tank"]), "fuel card: never past a full tank")
+	var queue: Dictionary = Data.find("events", "cards", "fuel_queue")
+	for ch: Dictionary in queue["choices"]:
+		for oc: Dictionary in ch["outcomes"]:
+			expect_equal(int((oc["effects"] as Dictionary).get("fuel", 0)) > 0, true, "fuel queue: '%s' fills the tank" % ch["label"])
+	var ev: Events = Events.new()
+	GameState.fuel = int(queue["max_fuel"]) + 1
+	expect_equal(ev._eligible(queue, 24), false, "fuel queue: not with fuel in the tank")
+	GameState.fuel = int(queue["max_fuel"])
+	expect_equal(ev._eligible(queue, 24), true, "fuel queue: shows when the tank is low")
 	# The owner: three missed deliveries and he takes the bus.
 	GameState.reset()
 	loop.start_run(false)
@@ -641,11 +659,44 @@ func check_touch_scroll() -> void:
 	scroll.free()
 
 
+# NEXT.md 0.7: the morning repair and the shop's full service raise Bus, once a day each,
+# never past 100, never with too little cash; a new morning allows them again.
+func check_repairs() -> void:
+	var loop: DayLoop = DayLoop.new()
+	var shop: Shop = Shop.new()
+	loop.start_run(false)
+	var repair: Dictionary = Data.game()["repair"] as Dictionary
+	var service: Dictionary = Data.game()["service"] as Dictionary
+	GameState.bus = 50
+	GameState.cash = 10000
+	expect_equal(loop.repair(), true, "repair: works in the morning")
+	expect_equal(GameState.bus, 50 + int(repair["bus"]), "repair: Bus up")
+	expect_equal(GameState.cash, 10000 - int(repair["price"]), "repair: costs its price")
+	expect_equal(loop.repair(), false, "repair: once a day")
+	var bus: int = GameState.bus
+	expect_equal(shop.service(), true, "service: works")
+	expect_equal(GameState.bus, bus + int(service["bus"]), "service: Bus up")
+	expect_equal(shop.service(), false, "service: once a day")
+	loop.next_day()
+	GameState.bus = 99
+	expect_equal(loop.repair(), true, "repair: allowed again the next morning")
+	expect_equal(GameState.bus, 100, "repair: never past 100")
+	loop.next_day()
+	expect_equal(shop.can_service(), false, "service: not at Bus 100")
+	GameState.bus = 50
+	GameState.cash = int(repair["price"]) - 1
+	expect_equal(DayLoop.can_repair(), false, "repair: not without the cash")
+	GameState.cash = 10000
+	GameState.phase = "route"
+	expect_equal(DayLoop.can_repair(), false, "repair: only in the morning")
+	GameState.reset()
+
+
 # Tips and the guide: every tip the game asks for exists, no {placeholder} is left
 # unfilled, and a seen tip stays seen until "Show tips again".
 func check_tips() -> void:
 	var ids: Array[String] = ["crew", "morning", "shop", "fare_call", "squeeze", "change", "exact", "student",
-		"fake", "card", "upgrade_option", "evening", "strike", "danger", "roadside"]
+		"fake", "card", "upgrade_option", "evening", "strike", "danger"]
 	for id: String in ids:
 		expect_equal(Data.has("tips", "tips", id), true, "tip exists: " + id)
 	var all: Array = (Data.load_file("tips")["tips"] as Array) + (Data.load_file("tips")["guide"] as Array)

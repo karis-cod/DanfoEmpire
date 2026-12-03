@@ -9,8 +9,8 @@ const PAPER: Color = Color("#FFFAF0")
 const GOOD: Color = Color("#1F7A45")
 const BAD: Color = Color("#B3261E")
 const MARGIN: int = 32
-const EFFECT_ORDER: Array[String] = ["cash", "goodwill", "bus", "park"]
-const EFFECT_NAMES: Dictionary = {"cash": "Cash", "goodwill": "Goodwill", "bus": "Bus", "park": "Park"}
+const EFFECT_ORDER: Array[String] = ["cash", "fuel", "goodwill", "bus", "park"]
+const EFFECT_NAMES: Dictionary = {"cash": "Cash", "fuel": "Fuel", "goodwill": "Goodwill", "bus": "Bus", "park": "Park"}
 
 var events: Events
 var _card: Dictionary = {}
@@ -92,7 +92,7 @@ func _on_choice_made(card_id: String, _choice_index: int, effects: Dictionary) -
 	for key: String in EFFECT_ORDER:
 		var v: int = int(effects.get(key, 0))
 		if v != 0:
-			var amount: String = ("₦%d" if key == "cash" else "%d") % absi(v)
+			var amount: String = Ui.naira(absi(v)) if key == "cash" else str(absi(v))
 			_box.add_child(_label("%s  %s" % [EFFECT_NAMES[key], ("▲ +" if v > 0 else "▼ −") + amount],
 				52, GOOD if v > 0 else BAD))
 	if events.last_upgrade != "":

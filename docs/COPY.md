@@ -188,6 +188,7 @@ Each choice rolls one of 3 results. Follow-ups (karma) come once a run after a c
 - Choice "Slow right down": Slow and steady. Some hissing. / Smooth. Nobody notices. / Even slow, it bites.
 - Choice "Swerve round it": Sharp turn. A passenger hits the window. / Neat move! / You cut off a truck. Big wahala.
 - Choice "Hit it fast": BANG. Something under the bus is loose. / Everyone flies, then laughs. / A hubcap and a passenger's phone are gone.
+- Choice "Welder checks the axle ₦600" (repairs Bus): He straightens the axle. The ride is smoother. / He finds a loose bolt too. The bus feels new. / He takes your money and shrugs. "Nothing wrong."
 
 ### Loud phone call
 - A passenger is shouting on his phone. Others are complaining.
@@ -209,7 +210,7 @@ Each choice rolls one of 3 results. Follow-ups (karma) come once a run after a c
 
 ### Flat tyre
 - A nail in the back tyre. It is going flat.
-- Choice "Vulcaniser ₦500": Patched in ten minutes. / He is fast and friendly. / He finds two more nails. More money.
+- Choice "Vulcaniser ₦500" (repairs Bus): Patched in ten minutes, and he checks the other tyres. / He is fast and friendly, and tightens everything. The bus feels better. / He finds two more nails. More money.
 - Choice "Drive on it": The rim scrapes. Bad for the bus. / You make it to the next stop. / The tyre shreds.
 - Choice "Pump it and pray ₦100": It holds for a while. / It holds all day! / Flat again in five minutes.
 
@@ -353,14 +354,14 @@ Each choice rolls one of 3 results. Follow-ups (karma) come once a run after a c
 - Squeeze toggle: "Squeeze extra riders: ON/OFF" / "More cash · Bus wears · officers likelier"
 - Beside the passenger: "+N waiting", "Seats free N/N"; fuel is a gauge in the top bar (can icon, bar, number)
 - Exact payer: "Exact fare!", button "Collect ₦250"; Day 1 hint "Tap Collect"
-- Empty tank: "Out of fuel! Roadside fuel for the rest of the trip ▼ −₦N"
+- Empty tank (the bus stops mid-drive, a big card): title "OUT OF FUEL!", "A roadside seller fills your tank for the rest of the trip, at twice the pump price.", "▼ −₦N", "Fill up more in the morning.", button "Pay and go"
 - Morning: "Fuel: tank N → N  ·  ₦N  (₦N a unit)" above the tank slider (drag to the level to fill to; starts at enough for the longest route today); routes "Yaba · needs 28 fuel"
 - Evening ledger: "Roadside fuel", "Owner's delivery"; warning "Could not pay the owner! Strike N of 3."
 - Run end: "The owner took his bus back."
 
 ## Your crew (before Day 1)
-- Title: "Your crew"; "Reputation: N  (earned at the end of each run)"; headings "Bus (all week)", "Driver (all week)"; button "Start the week"
-- Locked: "<name>  ·  Unlock for N reputation"
+- Title: "Your crew"; "Reputation: N"; headings "Bus", "Driver"; rows show only art, name and a tag ("✓ Equipped" or "Unlock · N rep"; locked rows are greyed); button "Start the week"
+- Tap a row: sheet with the name, its line, for buses "N seats · owner ₦N a day", button "Equip" / "✓ Equipped" / "Unlock · N rep", and "Close"
 - Buses and drivers (name / line): see `data/crew.json` — Classic Danfo "Balanced."; Long Body "More riders, more fuel, slower."; Tokunbo Express "Like new, but less cash."; Rickety Rocket "More cash, worn-out bus."; each bus adds "N seats · owner ₦N a day"; Sola the Steady "Patient riders, less wear."; Tunde Speed "Fast trips, more wear."; Chinedu Smooth Talk "More Goodwill, better luck."; Aunty Bisi "Park friend, fewer touts."
 
 ## Shop levels and paint

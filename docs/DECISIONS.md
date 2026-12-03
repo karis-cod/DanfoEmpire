@@ -97,3 +97,13 @@ Decision: Fixed the five phone bugs in `docs/NEXT.md` section 0 (roadside fuel f
 Why: On the phone the Danfo numbers were hard to read at a glance, and tips and the shop showed so much text at once that players could not tell what was happening.
 Agreed by: Hero. Karris to review the shorter lines in `data/tips.json`, `data/crew.json` and `data/upgrades.json` (her area).
 
+## 2026-12-03: Fuel cards fill the tank; running dry is shown
+Decision: Event card effects can carry `"fuel"` (units into the tank, never past it). The fuel queue card now fills the tank: queue and skip +30 fuel paid at the pump (₦900, ₦1,100 at the dearer station, ₦1,200 when the attendant takes more), jerrycan +20 for its ₦800. Cards can set `"max_fuel"`: the fuel queue ("Fuel light is on") only shows with 30 fuel or less. Running dry is now shown in red on the travel screen and again under the first passenger.
+Why: On the phone, paying ₦600 to skip the queue cost cash and Goodwill but gave no fuel, and an empty tank on the last leg looked like nothing happened (the message was hidden behind the travel screen, then wiped).
+Agreed by: Hero. Numbers are placeholders until the balance simulator exists (`tools/balance_sim.gd` is not built yet).
+
+## 2026-12-03: More cards, greyed locked items, roadside spare
+Decision: `cards_per_day` goes from [2, 3] to [3, 5] (50% more; still capped by the gaps between stops, so 4-stop routes show 3). Locked or unaffordable items in the shop and on the crew screen are greyed out (`Ui.LOCKED`), with the price or "Unlock · N rep" still readable. Roadside fuel now adds `roadside_spare` (10) units on top of the legs left, so the tank never shows 0 right after buying; this costs a little more (10 units at twice the price).
+Why: Hero's phone playtest: too few cards a day, locked things looked buyable, and after paying for roadside fuel the gauge still read 0.
+Agreed by: Hero. Numbers wait for the balance simulator.
+

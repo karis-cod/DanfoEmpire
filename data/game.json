@@ -8,9 +8,11 @@
   "fare_step": 50,
   "gap_seconds": 0.6,
   "travel_seconds": 1.4,
-  "cards_per_day": [2, 3],
+  "cards_per_day": [3, 5],
   "card_repeat_after": 0.7,
   "shop_from_day": 2,
+  "repair": { "price": 800, "bus": 10, "per_day": 1 },
+  "service": { "price": 2000, "bus": 25, "per_day": 1 },
   "fare_calls": {
     "cheap": { "name": "Cheap", "fare_pct": -25, "accept_pct": 100, "patience_pct": 15, "goodwill": 2 },
     "normal": { "name": "Normal", "fare_pct": 0, "accept_pct": 70, "patience_pct": 0, "goodwill": 0 },
@@ -18,12 +20,12 @@
   },
   "squeeze": { "max_extra": 3, "bus_per_extra": 1, "officer_card_pct_per_extra": 40 },
   "exact_pay_pct": 40,
-  "fuel": { "tank": 100, "price": [25, 40], "roadside_mult": 2 },
+  "fuel": { "tank": 100, "price": [25, 40], "roadside_mult": 2, "roadside_spare": 10 },
   "owner_strikes": 3,
   "option_luck_per_level": 3,
   "reputation": { "per_day": 10, "week_bonus": 30 },
   "routes_per_day": 3,
   "notes_bottom_gap": 24,
-  "audio": { "sfx_players": 6, "sfx_db": 0, "voice_db": 2, "music_db": -16, "traffic_db": -20, "crowd_db": -24, "vibrate_ms": 20 },
-  "juice": { "pop_rise_px": 90, "pop_seconds": 0.9, "shake_px": 10 }
+  "audio": { "sfx_players": 6, "sfx_db": 0, "music_db": -16, "traffic_db": -20, "crowd_db": -24, "vibrate_ms": 20 },
+  "juice": { "pop_rise_px": 90, "pop_seconds": 0.9, "shake_px": 10, "alarm_vibrate_ms": 300 }
 }

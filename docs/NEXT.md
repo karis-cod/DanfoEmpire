@@ -84,6 +84,14 @@ Main menu → **How to play** → **Show first-time tips again** (at the bottom 
 
 ---
 
+## 0.7 Ways to raise the Bus meter (agreed 3 Dec, BUILT 3 Dec)
+Built as below, with two changes: neither the morning repair nor the full service is a ledger line (they are bought before the route, like the shop, and the ledger covers the drive), and the full service is once a day, not once per visit (closing and reopening the shop would allow unlimited buys). Cards: the pothole gets "Welder checks the axle ₦600"; the vulcaniser (flat tyre) and the mechanic (small breakdown) now raise Bus +3 / +6 / 0. Unit test: `check_repairs`. Still to do: the balance sim.
+Today Bus only goes up through a few event-card outcomes (mostly follow-ups), so a worn bus just slides to 0. Hero picked three fixes. All numbers are placeholders for the balance sim; prices and amounts go in `data/`, new lines in `docs/COPY.md`.
+1. **Mechanic in the Morning.** A secondary "Repair ₦800 · Bus +10" button on the Morning screen, once a day (greyed out when used or unaffordable). Logic in `day_loop.gd` (e.g. `repair()`), numbers in `game.json` (`"repair": {"price": 800, "bus": 10, "per_day": 1}`), ledger line `repair`.
+2. **Full service in the Shop.** A one-time-per-visit item "Full service ₦2,000 · Bus +25" in the shop list (not an upgrade level). Logic in `shop.gd` (e.g. `service() -> bool`, `can_service()`), numbers in `upgrades.json` or `game.json`.
+3. **More repair outcomes on existing cards.** Give the pothole, flat tyre and breakdown-style cards a paid choice whose outcomes raise Bus (e.g. +3 / +6 / 0), keeping the rules: every choice costs something, one no-cash choice per card.
+Check: the balance sim must show repairs keep a careful player alive without making Bus free to ignore.
+
 ## 1. Event cards, round 2 (DONE 2 Dec, except route-only cards)
 Built: 24 base cards, 26 karma follow-ups, 3 random outcomes per option, 70% repeat rule, 7 new card icons. Data rules are unit-tested. Still open: route-only cards ("routes" field, see 1.1) and karma from the change game itself (1.3). Details kept below for reference.
 
@@ -153,7 +161,6 @@ Now: a coloured rectangle per type. Plan: flat cartoon people drawn in code (no 
 - **Big-note payer**: agbada, phone in hand.
 - **Fake-note payer**: dark shades, cap low, fidgets.
 - Walk in from the side, small bob while waiting, hop into the bus when served, turn and walk off when patience runs out (the tweens for scale/slide already exist in `route.gd`).
-- Mouth or bubble "talk" bounce while their voice clip plays.
 
 ### 2.1 More passenger types (ideas, need data + art + COPY lines)
 Currently 5 types: Regular, Student, Elder, Big-note payer, Fake-note payer.
@@ -167,26 +174,8 @@ Currently 5 types: Regular, Student, Elder, Big-note payer, Fake-note payer.
 
 ---
 
-## 3. Voice lines to record
-Decided: **real recorded lines**. Drop each file at the path below (Ogg Vorbis, mono, short, quiet room). The game plays it automatically when that passenger arrives (`AudioBus`, `line_index` in each passenger). No code change needed.
-
-Problem: lines contain `{stop}` (the stop name changes). Options: record the line without the stop ("Abeg!"), or record one clip per stop (too many). Suggested: record the part without the stop name.
-
-| File | Who | Line on screen |
-|---|---|---|
-| `assets/voices/regular_0.ogg` | Regular | {stop}, abeg! |
-| `assets/voices/regular_1.ogg` | Regular | {stop} dey your side? |
-| `assets/voices/regular_2.ogg` | Regular | Drop me for {stop}. |
-| `assets/voices/student_0.ogg` | Student | {stop}. Abeg, student price! |
-| `assets/voices/student_1.ogg` | Student | Conductor, I be student o. {stop}. |
-| `assets/voices/elder_0.ogg` | Elder | My son, {stop}. Gently. |
-| `assets/voices/elder_1.ogg` | Elder | {stop}, my daughter. Take your time. |
-| `assets/voices/big_note_0.ogg` | Big-note payer | {stop}. Na only this big note I get. |
-| `assets/voices/big_note_1.ogg` | Big-note payer | Oga, {stop}. Find my change. |
-| `assets/voices/fake_note_0.ogg` | Fake-note payer | {stop}! Quick quick, I dey rush. |
-| `assets/voices/fake_note_1.ogg` | Fake-note payer | Collect am, {stop}. No wahala. |
-
-Add a row to `CREDITS.md` (Audio) naming who recorded them. Conductor shouts ("Oshodi! Oshodi! Enter with your change!") on the travel screen would be a great extra clip.
+## 3. Voice lines (DROPPED 3 Dec)
+Hero decided not to record passenger voices. The voice playback code was removed from `AudioBus`.
 
 ---
 
@@ -245,6 +234,7 @@ Agreed to do together later, not now.
 - **Before the final APK**: remove the `MCPGameBridge` autoload; release keystore via `GODOT_ANDROID_KEYSTORE_RELEASE_*`; README, demo video, licence file.
 
 ## 7. Known issues and notes
+- Running dry mid-route (3 Dec): the bus now rolls to a stop on the travel screen (shake, red flash, alarm, buzz) and a big "OUT OF FUEL!" card shows the roadside cost with one "Pay and go" button; the trip waits for it. The "roadside" first-time tip is gone (the card says it).
 - "System UI isn't responding" on the Redmi (3 Dec), when the phone is already busy (MTN app, long use). The game starved Android's own UI. Lightened: `run/low_processor_mode` (no redraw when nothing moves), `run/max_fps.arm32=30` (the 32-bit APK runs at 30 FPS; 64-bit stays 60), and `Ui.font()` shares one font per weight instead of a new one per label. Phone check on the next APK; if it still happens, next suspects are the three looping Ogg streams (music, traffic, crowd).
 - Screenshots on the test phone show "not allowed": that is a phone setting, not the game. Use another phone's camera for bug photos.
 - The test phone (Redmi, Android 12 Go) is 32-bit and low on storage: it needs about 800 MB free to install. The 32-bit APK is 29 MB; the 64-bit one (for judges) is 27 MB. The engine is ~25 MB of each; only a custom-built engine template would make it smaller.

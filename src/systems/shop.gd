@@ -29,6 +29,23 @@ func next_price(upgrade_id: String) -> int:
 	return int((levels[level] as Dictionary)["price"]) if level < levels.size() else -1
 
 
+# Full service: a big Bus repair, once a day (game.json "service"). Not an upgrade level.
+func service() -> bool:
+	if not can_service():
+		return false
+	var cfg: Dictionary = Data.game()["service"] as Dictionary
+	GameState.bought_today["service"] = int(GameState.bought_today.get("service", 0)) + 1
+	GameState.apply({"cash": -int(cfg["price"]), "bus": int(cfg["bus"])})
+	return true
+
+
+func can_service() -> bool:
+	var cfg: Dictionary = Data.game()["service"] as Dictionary
+	if GameState.ended_reason != "" or GameState.bus >= GameState.METER_MAX:
+		return false
+	return int(GameState.bought_today.get("service", 0)) < int(cfg["per_day"]) and GameState.cash >= int(cfg["price"])
+
+
 # One paint job at a time: repainting replaces the old one.
 func paint(paint_id: String) -> bool:
 	if not can_paint(paint_id):

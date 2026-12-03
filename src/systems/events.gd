@@ -105,6 +105,8 @@ func _on_requested() -> void:
 # card_repeat_after (70%) of the other base cards have shown since it last did.
 func _eligible(card: Dictionary, base_count: int) -> bool:
 	var id: String = str(card["id"])
+	if card.has("max_fuel") and GameState.fuel > int(card["max_fuel"]):
+		return false  # e.g. "Fuel light is on" only shows when the tank is low
 	var needs: Array = card.get("requires_flags", []) as Array
 	if not needs.is_empty():
 		if id in GameState.cards_seen:

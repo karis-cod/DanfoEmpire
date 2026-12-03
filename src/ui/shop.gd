@@ -66,6 +66,7 @@ func open() -> void:
 	_tiles = {}
 	_bus.bus_id = ""  # the run's bus and paint
 	_bus.queue_redraw()
+	_box.add_child(_service_tile())
 	for u: Dictionary in Data.load_file("upgrades").get("upgrades", []):
 		_box.add_child(_tile(u))
 	_box.add_child(_label("Paint job (one at a time)", 48, INK))
@@ -77,6 +78,38 @@ func open() -> void:
 		paints.add_child(_paint(p))
 	_box.add_child(paints)
 	visible = true
+
+
+# Full service (game.json "service"): Bus up, once a day. Same layout as an upgrade tile.
+func _service_tile() -> PanelContainer:
+	var cfg: Dictionary = Data.game()["service"] as Dictionary
+	var tile: PanelContainer = _panel(PAPER)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 20)
+	tile.add_child(row)
+	row.add_child(IconArt.new("breakdown", 110))
+	var text: VBoxContainer = VBoxContainer.new()
+	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	text.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_child(text)
+	text.add_child(_label("Full service", 44, INK))
+	var done: bool = int(GameState.bought_today.get("service", 0)) > 0
+	text.add_child(_label("Serviced today" if done else "Bus +%d · once a day" % int(cfg["bus"]), 32, GOOD if done else MUTED))
+	var buy: Button = Button.new()
+	buy.custom_minimum_size = Vector2(230, 130)
+	buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	buy.add_theme_font_size_override("font_size", 40)
+	buy.text = "✓" if done else Ui.naira(int(cfg["price"]))
+	buy.disabled = not shop.can_service()
+	buy.pressed.connect(func() -> void:
+		if shop.service():
+			AudioBus.play("cash")
+			open()
+			Juice.punch(_bus, 1.2))
+	row.add_child(buy)
+	if buy.disabled and not done:
+		_lock(tile, row, buy)
+	return tile
 
 
 # Icon, name with level pips, Now / Next lines, and the price button (or MAX).
@@ -123,6 +156,8 @@ func _tile(u: Dictionary) -> PanelContainer:
 		buy.pressed.connect(shop.buy.bind(id))
 	row.add_child(buy)
 	_tiles[id] = tile
+	if buy.disabled and level < levels.size():
+		_lock(tile, row, buy)
 	return tile
 
 
@@ -149,7 +184,7 @@ func _paint(p: Dictionary) -> Button:
 		b.add_theme_color_override(state, text_color)
 	b.disabled = not shop.can_paint(id)
 	if id != GameState.paint and b.disabled:
-		b.modulate.a = 0.6  # cannot afford it yet
+		b.modulate = Ui.LOCKED  # cannot afford it yet: greyed, the price still shows
 	b.pressed.connect(shop.paint.bind(id))
 	_tiles["paint_" + id] = b
 	return b
@@ -181,6 +216,16 @@ func _celebrate(id: String) -> void:
 func _on_back() -> void:
 	visible = false
 	back_pressed.emit()
+
+
+# Cannot buy it yet: grey tile, faded icon and name; the price on the button stays readable.
+func _lock(tile: PanelContainer, row: HBoxContainer, buy: Button) -> void:
+	var sb: StyleBoxFlat = (tile.get_theme_stylebox("panel") as StyleBoxFlat).duplicate() as StyleBoxFlat
+	sb.bg_color = Ui.SAND
+	tile.add_theme_stylebox_override("panel", sb)
+	for c: Node in row.get_children():
+		if c != buy:
+			(c as CanvasItem).modulate = Ui.LOCKED
 
 
 func _panel(color: Color) -> PanelContainer:

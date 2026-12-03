@@ -14,8 +14,7 @@
     { "id": "upgrade_option", "title": "Your upgrade helps", "text": "Green choices come from your upgrades." },
     { "id": "evening", "title": "End of the day", "text": "Your profit, after the owner's daily cut." },
     { "id": "strike", "title": "The owner is angry", "text": "Owner not paid! {strikes} misses and he takes the bus." },
-    { "id": "danger", "title": "A meter is in danger", "text": "Red meter! At 0 the run ends." },
-    { "id": "roadside", "title": "Out of fuel", "text": "Roadside fuel costs {roadside} times more. Fill up in the morning." }
+    { "id": "danger", "title": "A meter is in danger", "text": "Red meter! At 0 the run ends." }
   ],
   "guide": [
     { "title": "The goal", "text": "Last {days} days. Do not go broke or lose your bus." },

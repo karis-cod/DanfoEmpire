@@ -59,6 +59,10 @@ var _overlay: ColorRect
 var _travel: Control
 var _travel_text: Label
 var _travel_levels: Label
+var _fuel_stop: Control      # "OUT OF FUEL!": the bus stops, a big card, Pay and go
+var _fuel_cost: Label
+var _roadside_pending: int = 0  # set by fuel_ran_out, just before the drive starts
+var _roadside: int = 0       # this drive's roadside fuel; the trip waits until Pay and go
 var _travel_bus: BusArt
 var _travel_tween: Tween
 var _overlay_box: VBoxContainer
@@ -84,9 +88,8 @@ func _ready() -> void:
 	EventBus.run_ended.connect(_on_run_ended)
 	EventBus.meter_changed.connect(_on_meter_changed)
 	EventBus.stop_arrived.connect(_on_stop_arrived)
-	EventBus.fuel_ran_out.connect(func(cost: int) -> void:
-		_say("Out of fuel! Roadside fuel for the rest of the trip ▼ −₦%d" % cost, BAD)
-		AudioBus.play("danger"))
+	# It fires just before the drive; the travel screen then plays the out-of-fuel stop.
+	EventBus.fuel_ran_out.connect(func(cost: int) -> void: _roadside_pending = cost)
 	if SaveStore.take_loaded():
 		_resume()
 	else:
@@ -94,8 +97,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _card.visible or _tips.visible:
-		return  # the next passenger waits until the card is closed
+	if _card.visible or _tips.visible or _roadside > 0:
+		return  # the trip waits for the card, a tip, or Pay and go after running dry
 	_pax.tick(delta)
 	if not _pax.current.is_empty():
 		_patience.value = _pax.patience_left / float(_pax.current["patience"]) * _patience.max_value
@@ -223,14 +226,49 @@ func _show_travel(text: String) -> void:
 	for l: Dictionary in GameState.meter_levels():
 		lines.append(_level_line(l))
 	_travel_levels.text = "\n".join(lines)
+	_roadside = _roadside_pending  # only this drive's, never a stale one
+	_roadside_pending = 0
 	_travel.visible = true
-	# Loops until a passenger arrives: the trip can last longer than one pass when an
-	# event card pauses it, and the bus must never be gone while the text still shows.
 	if _travel_tween != null:
 		_travel_tween.kill()
 	var width: float = _travel_bus.get_combined_minimum_size().x
+	if _roadside > 0:
+		# Out of fuel: the bus rolls in, sputters to a stop mid-screen, then the big card.
+		_travel_tween = _travel_bus.create_tween()
+		_travel_tween.tween_property(_travel_bus, "position:x", (size.x - width) / 2, Passengers.travel_time()) \
+			.from(-width).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		_travel_tween.tween_callback(_run_dry)
+		return
+	_drive(-width)
+
+
+# Loops until a passenger arrives: the trip can last longer than one pass when an
+# event card pauses it, and the bus must never be gone while the text still shows.
+func _drive(from_x: float) -> void:
 	_travel_tween = _travel_bus.create_tween().set_loops()
-	_travel_tween.tween_property(_travel_bus, "position:x", size.x, Passengers.travel_time()).from(-width)
+	_travel_tween.tween_property(_travel_bus, "position:x", size.x, Passengers.travel_time()).from(from_x)
+
+
+# The tank is dry: shake, red flash, alarm, buzz, then "OUT OF FUEL!" with Pay and go.
+func _run_dry() -> void:
+	Juice.shake(_travel_bus)
+	Juice.flash(_travel, Ui.BAD_LIGHT)
+	AudioBus.play("danger")
+	Input.vibrate_handheld(int((Data.game()["juice"] as Dictionary)["alarm_vibrate_ms"]))
+	_fuel_cost.text = "▼ −" + Ui.naira(_roadside)
+	var wait: Tween = create_tween()
+	wait.tween_interval(0.5)
+	wait.tween_callback(func() -> void:
+		_fuel_stop.visible = true
+		Juice.punch(_fuel_stop.get_child(0) as Control, 1.08))
+
+
+func _pay_and_go() -> void:
+	_fuel_stop.visible = false
+	_roadside = 0
+	if _travel_tween != null:
+		_travel_tween.kill()
+	_drive(_travel_bus.position.x)
 
 
 # A meter crossed into a level: say so at once, in the Route sheet.
@@ -448,7 +486,6 @@ func _build_ui() -> void:
 			if not GameState.delivery_paid:
 				_tips.show_tip("strike"))
 	EventBus.meter_in_danger.connect(func(_m: String) -> void: _tips.show_tip("danger"))
-	EventBus.fuel_ran_out.connect(func(_cost: int) -> void: _tips.show_tip("roadside"))
 
 
 func _build_passenger_area() -> void:
@@ -618,6 +655,46 @@ func _build_travel() -> void:
 	_travel_levels.anchor_bottom = 0.68
 	_travel_levels.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_travel.add_child(_travel_levels)
+	_build_fuel_stop()
+
+
+# "OUT OF FUEL!" over the travel screen (the top bar stays visible: cash and fuel move).
+func _build_fuel_stop() -> void:
+	_fuel_stop = ColorRect.new()
+	(_fuel_stop as ColorRect).color = Color(INK, 0.7)
+	_fuel_stop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_fuel_stop.visible = false
+	_travel.add_child(_fuel_stop)
+	var card: PanelContainer = PanelContainer.new()
+	card.add_theme_stylebox_override("panel", Ui.card(PAPER, 40))
+	card.anchor_left = 0.06
+	card.anchor_right = 0.94
+	card.anchor_top = 0.5
+	card.anchor_bottom = 0.5
+	card.grow_vertical = Control.GROW_DIRECTION_BOTH
+	_fuel_stop.add_child(card)
+	var box: VBoxContainer = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 20)
+	card.add_child(box)
+	var disc: PanelContainer = PanelContainer.new()  # same badge as the event cards
+	disc.add_theme_stylebox_override("panel", Ui.box(Ui.BAD, 999, 0, Ui.OUTLINE + 2, 20))
+	disc.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	var can: IconArt = IconArt.new("fuel", 160)
+	can.tint = PAPER
+	disc.add_child(can)
+	box.add_child(disc)
+	var title: Label = _centred("OUT OF FUEL!", Ui.HEADLINE, Ui.BAD)
+	title.add_theme_font_override("font", Ui.font(800))
+	box.add_child(title)
+	box.add_child(_centred("A roadside seller fills your tank for the rest of the trip, at twice the pump price.", 44, INK))
+	_fuel_cost = _centred("", Ui.DISPLAY - 24, Ui.BAD)
+	_fuel_cost.add_theme_font_override("font", Ui.font(800))
+	box.add_child(_fuel_cost)
+	box.add_child(_centred("Fill up more in the morning.", 40, MUTED))
+	var go: Button = Ui.button("Pay and go", "", 170)
+	go.add_theme_font_size_override("font_size", Ui.TITLE)
+	go.pressed.connect(_pay_and_go)
+	box.add_child(go)
 
 
 func _build_call() -> void:

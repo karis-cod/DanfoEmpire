@@ -82,6 +82,24 @@ func next_day() -> void:
 	_offer_routes()
 
 
+# Morning mechanic: Bus up for cash, per_day times a day (game.json "repair"). Like the shop,
+# it is bought before the day's route, so it is not in the evening ledger.
+func repair() -> bool:
+	if not can_repair():
+		return false
+	var cfg: Dictionary = Data.game()["repair"] as Dictionary
+	GameState.bought_today["repair"] = int(GameState.bought_today.get("repair", 0)) + 1
+	GameState.apply({"cash": -int(cfg["price"]), "bus": int(cfg["bus"])})
+	return true
+
+
+static func can_repair() -> bool:
+	var cfg: Dictionary = Data.game()["repair"] as Dictionary
+	if GameState.ended_reason != "" or GameState.phase != "morning" or GameState.bus >= GameState.METER_MAX:
+		return false
+	return int(GameState.bought_today.get("repair", 0)) < int(cfg["per_day"]) and GameState.cash >= int(cfg["price"])
+
+
 # Fuel used per leg on this route (Long Body burns more).
 static func fuel_need(route_id: String) -> int:
 	return GameState.pct(int(Data.find("routes", "routes", route_id)["fuel_per_leg"]), GameState.mod("fuel_pct"))
@@ -118,13 +136,13 @@ func _start_stop(stop_index: int, burn: bool = true) -> void:
 
 
 # The drive to the next stop burns fuel. If the tank cannot cover this leg, the roadside
-# seller fills it for every leg left today (at most a full tank) at the mark-up, so the tank
-# counts down to 0 at the last stop. Same total cost as buying leg by leg.
+# seller fills it for every leg left today plus a little spare (roadside_spare; at most a
+# full tank) at the mark-up, so the tank never shows 0 right after buying.
 func _burn_fuel(stop_index: int) -> void:
 	var need: int = fuel_need(GameState.route_id)
 	if GameState.fuel < need:
 		var cfg: Dictionary = Data.game()["fuel"] as Dictionary
-		var fill: int = clampi(need * (_stop_count - stop_index), need, int(cfg["tank"]))
+		var fill: int = clampi(need * (_stop_count - stop_index) + int(cfg["roadside_spare"]), need, int(cfg["tank"]))
 		var cost: int = (fill - GameState.fuel) * GameState.fuel_price * int(cfg["roadside_mult"])
 		GameState.fuel = fill - need
 		GameState.apply({"cash": -cost})
@@ -153,6 +171,7 @@ func _offer_routes() -> void:
 	GameState.routes_today = []
 	GameState.onboard = []
 	GameState.day_mods = {}
+	GameState.bought_today = {}
 	var price: Array = (Data.game()["fuel"] as Dictionary)["price"] as Array
 	GameState.fuel_price = Rng.int_range(int(price[0]), int(price[1]))
 	for i: int in mini(int(Data.game()["routes_per_day"]), pool.size()):

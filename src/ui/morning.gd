@@ -55,14 +55,28 @@ func show_day() -> void:
 	if note != "":
 		_box.add_child(_label(note, 44, BAD))
 	if GameState.day >= int(Data.game()["shop_from_day"]):
-		# Secondary action: smaller and paper-coloured, above the route buttons.
+		# Secondary actions: smaller and paper-coloured, above the route buttons.
+		var row: HBoxContainer = HBoxContainer.new()
+		row.add_theme_constant_override("separation", 24)
+		_box.add_child(row)
 		var shop: Button = Ui.button("Shop", "Secondary")
-		shop.custom_minimum_size.x = 420
-		shop.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		shop.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		shop.pressed.connect(func() -> void:
 			visible = false
 			shop_pressed.emit())
-		_box.add_child(shop)
+		row.add_child(shop)
+		# The mechanic: once a day, Bus up for cash (game.json "repair").
+		var cfg: Dictionary = Data.game()["repair"] as Dictionary
+		var fix: Button = Ui.button("Repair %s · Bus +%d" % [Ui.naira(int(cfg["price"])), int(cfg["bus"])], "Secondary")
+		fix.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fix.add_theme_font_size_override("font_size", Ui.LABEL)
+		if int(GameState.bought_today.get("repair", 0)) > 0:
+			fix.text = "✓ Repaired today"
+		fix.disabled = not DayLoop.can_repair()
+		fix.pressed.connect(func() -> void:
+			if loop.repair():
+				show_day())
+		row.add_child(fix)
 	var spacer: Control = Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_box.add_child(spacer)

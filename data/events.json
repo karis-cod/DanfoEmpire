@@ -85,6 +85,7 @@
    "text": "Fuel light is on. The only station with fuel has a long queue.",
    "icon": "fuel",
    "weight": 10,
+   "max_fuel": 30,
    "requires_flags": [],
    "choices": [
     {
@@ -94,22 +95,27 @@
       {
        "weight": 6,
        "effects": {
-        "goodwill": -6
+        "goodwill": -6,
+        "fuel": 30,
+        "cash": -900
        },
-       "result": "Twenty minutes in the line. Two passengers get down and take another bus."
+       "result": "Twenty minutes in the line. Two passengers take another bus. You fill up."
       },
       {
        "weight": 3,
        "effects": {
-        "goodwill": -3
+        "goodwill": -3,
+        "fuel": 30,
+        "cash": -900
        },
-       "result": "The line moves fast today. Only small grumbling."
+       "result": "The line moves fast today. You fill up with small grumbling."
       },
       {
        "weight": 1,
        "effects": {
         "goodwill": -8,
-        "cash": -200
+        "fuel": 30,
+        "cash": -1100
        },
        "result": "Fuel finishes just before you. The next station is dearer."
       }
@@ -125,21 +131,24 @@
       {
        "weight": 6,
        "effects": {
-        "bus": -4
+        "bus": -4,
+        "fuel": 20
        },
        "result": "Fast, but the fuel is dirty. The engine coughs."
       },
       {
        "weight": 3,
        "effects": {
-        "bus": -1
+        "bus": -1,
+        "fuel": 20
        },
        "result": "Clean enough. You are back on the road."
       },
       {
        "weight": 1,
        "effects": {
-        "bus": -10
+        "bus": -10,
+        "fuel": 20
        },
        "result": "Half water. The engine knocks badly."
       }
@@ -155,15 +164,18 @@
       {
        "weight": 6,
        "effects": {
-        "goodwill": -3
+        "goodwill": -3,
+        "fuel": 30,
+        "cash": -900
        },
-       "result": "You jump the line. The queue curses your name."
+       "result": "You jump the line and fill up. The queue curses your name."
       },
       {
        "weight": 3,
        "effects": {
         "goodwill": -3,
-        "cash": -300
+        "fuel": 30,
+        "cash": -1200
        },
        "result": "\"Na ₦600? Add something.\" He takes more."
       },
@@ -171,9 +183,11 @@
        "weight": 1,
        "effects": {
         "goodwill": -6,
-        "park": -3
+        "park": -3,
+        "fuel": 30,
+        "cash": -900
        },
-       "result": "A queue marshal sees it and reports you to the park."
+       "result": "You fill up, but a queue marshal reports you to the park."
       }
      ],
      "set_flags": [
@@ -407,14 +421,15 @@
       {
        "weight": 6,
        "effects": {
-        "goodwill": -2
+        "goodwill": -2,
+        "bus": 3
        },
        "result": "A roadside mechanic fixes it fast. Some passengers walk away."
       },
       {
        "weight": 3,
        "effects": {
-        "bus": 5
+        "bus": 6
        },
        "result": "He fixes another fault too. The bus feels new."
       },
@@ -2063,6 +2078,34 @@
      "set_flags": [
       "reckless"
      ]
+    },
+    {
+     "label": "Welder checks the axle ₦600",
+     "cost": 600,
+     "outcomes": [
+      {
+       "weight": 6,
+       "effects": {
+        "bus": 3
+       },
+       "result": "He straightens the axle. The ride is smoother."
+      },
+      {
+       "weight": 3,
+       "effects": {
+        "bus": 6
+       },
+       "result": "He finds a loose bolt too. The bus feels new."
+      },
+      {
+       "weight": 1,
+       "effects": {},
+       "result": "He takes your money and shrugs. \"Nothing wrong.\""
+      }
+     ],
+     "set_flags": [
+      "good_fix"
+     ]
     }
    ]
   },
@@ -2393,14 +2436,17 @@
       {
        "weight": 6,
        "effects": {
-        "goodwill": -2
+        "goodwill": -2,
+        "bus": 3
        },
-       "result": "Patched in ten minutes."
+       "result": "Patched in ten minutes, and he checks the other tyres."
       },
       {
        "weight": 3,
-       "effects": {},
-       "result": "He is fast and friendly."
+       "effects": {
+        "bus": 6
+       },
+       "result": "He is fast and friendly, and tightens everything. The bus feels better."
       },
       {
        "weight": 1,
