@@ -22,7 +22,7 @@ var _rows: Dictionary = {}
 var _pulses: Dictionary = {}  # meter -> Tween blinking its bar while in danger
 var _fuel_bar: ProgressBar
 var _fuel_value: Label
-var _pause: Button  # hidden once the run is over: nothing left to pause
+var _pause: Button  # only on the road (route or card): not between days, not after the run
 
 
 func _ready() -> void:
@@ -32,6 +32,7 @@ func _ready() -> void:
 	EventBus.cash_changed.connect(_on_cash_changed)
 	EventBus.meter_changed.connect(_on_meter_changed)
 	EventBus.run_ended.connect(func(_r: String) -> void: refresh())
+	EventBus.day_ended.connect(func(_l: Dictionary) -> void: refresh())  # Evening: no pause button
 	EventBus.stop_started.connect(func(_i: int, _n: int) -> void: refresh())  # the drive burnt fuel
 	EventBus.fuel_ran_out.connect(func(_cost: int) -> void: refresh())
 	refresh()
@@ -62,7 +63,10 @@ func _on_meter_changed(meter: String, old_value: int, new_value: int) -> void:
 
 
 func refresh() -> void:
-	_pause.visible = GameState.ended_reason == ""
+	# Invisible and untappable rather than hidden, so the day chip never jumps sideways.
+	var on_road: bool = GameState.ended_reason == "" and GameState.phase in ["route", "card"]
+	_pause.disabled = not on_road
+	_pause.modulate.a = 1.0 if on_road else 0.0
 	_day.text = "DAY %d/%d" % [GameState.day, int(Data.game()["days_in_week"])]
 	_cash.text = Ui.naira(GameState.cash)
 	_cash.add_theme_color_override("font_color", YELLOW if GameState.cash >= 0 else BAD_TEXT)
