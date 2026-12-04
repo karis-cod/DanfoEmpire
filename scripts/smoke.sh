@@ -45,5 +45,7 @@ fi
 # 3. Data validation, then unit tests. Add the 20-day bot run here with the same gd call.
 if [ -f tools/validate_data.gd ]; then gd validate_data 60 -s tools/validate_data.gd; fi
 if [ -f tests/run_tests.tscn ]; then gd run_tests 60 res://tests/run_tests.tscn; fi
+# 4. Edge cases (~20 s): every ending, fuel, card outcome, damaged save, screen Back/Pause.
+if [ -f tools/edge_cases.tscn ]; then gd edge_cases 180 res://tools/edge_cases.tscn; fi
 
 echo "smoke: OK"

@@ -116,3 +116,25 @@ Agreed by: Hero.
 Decision: Each morning has one condition (`game.json` "weather"): Clear, Rain (fares +20%, riders less patient, rain card likelier), Rush hour (+1 rider a stop, fares +10%) or Fuel scarcity (fuel +50%, fuel queue likelier), shown as a chip on the Morning screen. Daily route: same seed for everyone on a date, Classic Danfo and Sola, replays allowed with the day's best kept, Share result copies a text to the clipboard. Meters: changes of 5 or more pop mid-screen, a one-line tip the first time each meter drops, and a red pulsing screen edge while any meter is in danger. Evening profit counts up and a small bus drives home. Three route-only cards: Obalende checkpoint, Mile 12 market day, Ikorodu long road. The pause button hides once the run is over.
 Why: Polish for the judges' "would people play it" and "reason to replay" questions (PRD section 2), and the PRD's Should item for the daily route.
 Agreed by: Hero. Weather numbers are placeholders until the balance simulator exists.
+
+## 2026-12-04: Balance simulator and edge-case runner built; first balance result
+Decision: `tools/balance_sim.tscn` plays whole weeks through the real systems with five bots (casual, greedy, cautious, random, best), with simulated reading and tapping time so patience matters. It reports win rate, last day reached, end reasons, the first upgrade bought, and cards with a choice that beats all others. `tools/edge_cases.tscn` runs 1,167 edge cases (part of `smoke.sh`) and found two save bugs, now fixed. No numbers changed yet.
+First result (200 runs per bot, Classic Danfo + Sola, numbers as of 3 Dec):
+
+| Bot | Win | Avg last day | Ends mostly by |
+|---|---|---|---|
+| casual | 52% | 6.6 | bus_dead 48% |
+| greedy | 0.5% | 5.0 | bus_dead 89% |
+| cautious | 100% | 7.0 | - |
+| random | 99% | 7.0 | - |
+| best | 100% | 7.0 | - |
+
+Targets (PRD 15): casual lasts 4 to 5 days; best bots win 5 to 15%. The game is far too easy: cash never threatens (average end cash ₦12,000 to ₦22,000 against a ₦5,000 debt limit), only the Bus meter ends runs, and the mechanic and full service fix that. Upgrades: none dominates (every first pick wins about 99 to 100%). Cards with a choice that is best on every count: `rival_truce` "Shake on it", `reckless_report` "Apologise to the Chairman".
+Why: Every number was a placeholder until the simulator existed (`.claude/rules/balance.md`).
+Agreed by: pending Hero (tuning not started).
+
+## 2026-12-04: Less Goodwill from serving, a bigger owner's delivery
+Decision: Serving a passenger with exact change no longer adds Goodwill for regulars, students and big-note payers (+1 to 0); elders give +2 (was +3). Goodwill now comes from choices: Cheap fares, granting discounts, elders, cards. The owner's daily delivery rises by about 20%: Classic Danfo ₦1,800 (was ₦1,500), Long Body ₦2,150, Tokunbo ₦2,650, Rickety ₦1,450. Fuel prices unchanged.
+Result (balance sim, 100 runs): casual Goodwill at day end averages 64 (was 93) and is 70+ on 36% of days (was 93%); casual cash at the end of the week ₦16,600 (was ₦22,800); best bot ₦12,900 (was ₦14,200). Win rates are still far above target (casual 64%, best 99%), so the game stays too easy; this change was only about Goodwill and a little cash.
+Why: Hero: Goodwill was always high, and cash needed tightening "a tad".
+Agreed by: Hero.

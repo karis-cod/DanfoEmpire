@@ -159,7 +159,7 @@ PG. Satire of the system, not of poor people. Fictional names for officials ("Of
 ## 16. Open questions
 
 - **[OPEN]** May work start before 30 Nov? Until confirmed: planning and setup only.
-- **[OPEN]** Who submits the entry?
+- **[DECIDED]** Hero submits the entry (solo project).
 - **[OPEN]** Licence (MIT suggested). Repo: `karis-cod/DanfoEmpire`.
 - **[OPEN]** Which phones to test on.
 - **[OPEN]** Debt limit value.

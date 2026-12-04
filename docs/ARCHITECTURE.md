@@ -32,7 +32,7 @@ src/systems/     change.gd, meters.gd, day_loop.gd, passengers.gd, events.gd, sh
 src/ui/          main_menu, morning, shop, evening, run_end, settings, pause, crew, guide, tips, hud, ui (theme)
 src/scenes/      route, event_card
 tests/           worked examples from docs/RULES.md as tests
-tools/           validate_data.gd, balance_sim.gd
+tools/           validate_data.gd, balance_sim, edge_cases (scenes)
 scripts/         smoke.sh, build_apk.sh
 ```
 
@@ -171,7 +171,8 @@ Similar shapes: `passengers.json` (type, patience, fare range, note rules), `rou
 |---|---|
 | `scripts/smoke.sh` | Boots headless, validates data, runs 20 simulated days with a bot, fails on any error or soft-lock |
 | `godot --headless -s tools/validate_data.gd` | Data file format |
-| `godot --headless -s tools/balance_sim.gd` | 1,000 runs per bot style (greedy, cautious, random) against the targets in PRD section 15 |
+| `godot --headless --path . res://tools/balance_sim.tscn` | Runs per bot style (casual, greedy, cautious, random, best) against the targets in PRD section 15; also lists dominant card choices and how each first upgrade does |
+| `godot --headless --path . res://tools/edge_cases.tscn` | 1,000+ edge cases through the real systems and the Route scene: endings, fuel, every card outcome, shop, crew, weather grid, Continue and damaged saves, daily route, screens |
 | `scripts/build_apk.sh` | 32-bit, 64-bit and universal APKs (one CPU type each halves the size) |
 
 ## 13. Performance budget

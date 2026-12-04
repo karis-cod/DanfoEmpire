@@ -116,6 +116,8 @@ func resume() -> String:
 		GameState.phase = "morning"  # damaged save: replay the day from the Morning
 	if GameState.phase == "card" and not Data.has("events", "cards", GameState.card_id):
 		GameState.phase = "route"
+	if GameState.phase == "morning" and not _routes_ok():
+		_offer_routes()  # damaged save: no routes (or unknown ones) to pick would soft-lock the Morning
 	if GameState.phase in ["route", "card"]:
 		EventBus.day_started.emit(GameState.day, GameState.route_id)
 	if GameState.phase == "route":
@@ -123,6 +125,15 @@ func resume() -> String:
 	elif GameState.phase == "evening":
 		EventBus.day_ended.emit(_make_ledger())
 	return GameState.phase
+
+
+static func _routes_ok() -> bool:
+	if GameState.routes_today.is_empty():
+		return false
+	for r: String in GameState.routes_today:
+		if not Data.has("routes", "routes", r):
+			return false
+	return true
 
 
 func _start_stop(stop_index: int, burn: bool = true) -> void:

@@ -20,7 +20,8 @@ Developer: Hero, solo (systems, screens, content, art, builds, testing). Hero pr
 ## Commands
 - Smoke test (also the Stop hook): `bash scripts/smoke.sh`
 - Validate data: `godot --headless --path . -s tools/validate_data.gd`
-- Balance sim: `godot --headless --path . -s tools/balance_sim.gd`
+- Balance sim: `"$GODOT" --headless --path . res://tools/balance_sim.tscn` (add `-- --runs=200 --bots=casual,best`). Runs as a scene so autoloads exist.
+- Edge cases: `"$GODOT" --headless --path . res://tools/edge_cases.tscn` (add `-- --only=fuel` or `-- --verbose`). Prints one FAIL line per broken case; exits 1 if any.
 - Unit tests: add `check_*` functions to `tests/run_tests.gd`; `smoke.sh` runs it.
 - APKs: `bash scripts/build_apk.sh` makes `build/danfo-empire-64bit.apk` (most phones, 27 MB), `-32bit.apk` (Android Go and old phones) and `-universal.apk` (both, twice the size). Copy one to the phone and open it. The phones cannot use USB debugging, so never rely on `adb`.
 - Desktop screenshot: `"$GODOT" --path . --resolution 540x960 --write-movie build/shots/x.png --fixed-fps 30 --quit-after 90 res://<scene>.tscn` (real window, never `--headless`).

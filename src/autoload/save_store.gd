@@ -16,6 +16,7 @@ var _loaded: bool = false  # Continue was pressed: the Route scene resumes inste
 var new_best: bool = false  # the run that just ended beat the best day (for the run end screen)
 var rep_earned: int = 0     # reputation the run that just ended earned (for the run end screen)
 var _daily: bool = false    # Daily route was pressed: the Route scene starts today's daily run
+var autosave: bool = true   # the balance sim and edge-case runner turn this off (thousands of runs)
 
 
 func _ready() -> void:
@@ -34,7 +35,7 @@ func has_run() -> bool:
 
 
 func save_run() -> void:
-	if GameState.ended_reason != "":
+	if GameState.ended_reason != "" or not autosave:
 		return
 	var run: Dictionary = GameState.to_dict()
 	run["rng"] = str(Rng.state)  # a string: JSON numbers lose the low bits of a 64-bit int
@@ -143,6 +144,8 @@ func reset_tips() -> void:
 # Connected before any scene, so new_best, rep_earned and best_day() are ready when a
 # screen hears run_ended.
 func _on_run_ended(reason: String) -> void:
+	if not autosave:
+		return
 	new_best = GameState.day > best_day()
 	_meta["best_day"] = maxi(best_day(), GameState.day)
 	var rep: Dictionary = Data.game()["reputation"] as Dictionary

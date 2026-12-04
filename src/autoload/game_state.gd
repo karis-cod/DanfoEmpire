@@ -214,7 +214,7 @@ func from_dict(d: Dictionary) -> void:
 	bought_today = _numbers(d.get("bought_today"))
 	if Data.has("game", "weather", str(d.get("weather", ""))):
 		weather = str(d.get("weather"))
-	fuel = clampi(_num(d.get("fuel"), fuel), 0, 1000)
+	fuel = clampi(_num(d.get("fuel"), fuel), 0, int((Data.game()["fuel"] as Dictionary)["tank"]))
 	fuel_price = maxi(_num(d.get("fuel_price"), fuel_price), 0)
 	for o: Variant in _list(d.get("onboard")):
 		onboard.append(_num(o, 0))

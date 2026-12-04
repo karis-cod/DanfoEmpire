@@ -289,6 +289,11 @@ func check_save() -> void:
 	expect_equal(GameState.cash, 0, "damaged save: wrong types keep fresh values")
 	expect_equal(GameState.phase, "morning", "damaged save: unknown phase falls back to Morning")
 	expect_equal(DayLoop.new().resume(), "morning", "damaged save resumes at the Morning")
+	GameState.from_dict({"phase": "morning", "routes_today": ["atlantis"], "fuel": 99999})
+	expect_equal(GameState.fuel, int((Data.game()["fuel"] as Dictionary)["tank"]), "damaged save: fuel at most a full tank")
+	DayLoop.new().resume()
+	expect_equal(GameState.routes_today.size() > 0 and Data.has("routes", "routes", GameState.routes_today[0]), true,
+		"damaged save: the Morning gets real routes")
 
 	# Mid-day, a card on screen.
 	var loop: DayLoop = DayLoop.new()

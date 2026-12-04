@@ -9,7 +9,7 @@
       "pay": "smallest",
       "fake": false,
       "discount": 0,
-      "goodwill_exact": 1,
+      "goodwill_exact": 0,
       "goodwill_walkoff": -4,
       "lines": ["{stop}, abeg!", "{stop} dey your side?", "Drop me for {stop}."]
     },
@@ -23,7 +23,7 @@
       "discount": 50,
       "goodwill_grant": 3,
       "goodwill_refuse": -2,
-      "goodwill_exact": 1,
+      "goodwill_exact": 0,
       "goodwill_walkoff": -4,
       "lines": ["{stop}. Abeg, student price!", "Conductor, I be student o. {stop}."]
     },
@@ -35,7 +35,7 @@
       "pay": "smallest",
       "fake": false,
       "discount": 0,
-      "goodwill_exact": 3,
+      "goodwill_exact": 2,
       "goodwill_walkoff": -8,
       "lines": ["My son, {stop}. Gently.", "{stop}, my daughter. Take your time."]
     },
@@ -47,7 +47,7 @@
       "pay": "largest",
       "fake": false,
       "discount": 0,
-      "goodwill_exact": 1,
+      "goodwill_exact": 0,
       "goodwill_walkoff": -4,
       "lines": ["{stop}. Na only this big note I get.", "Oga, {stop}. Find my change."]
     },
