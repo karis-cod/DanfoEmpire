@@ -160,6 +160,6 @@ PG. Satire of the system, not of poor people. Fictional names for officials ("Of
 
 - **[OPEN]** May work start before 30 Nov? Until confirmed: planning and setup only.
 - **[DECIDED]** Hero submits the entry (solo project).
-- **[OPEN]** Licence (MIT suggested). Repo: `karis-cod/DanfoEmpire`.
+- **[DECIDED]** Licence: MIT (`LICENSE`). Repo: `karis-cod/DanfoEmpire`.
 - **[OPEN]** Which phones to test on.
 - **[OPEN]** Debt limit value.
