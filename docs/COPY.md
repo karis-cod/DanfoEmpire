@@ -452,3 +452,9 @@ Shown on the travel screen at every stop, and in the Route sheet the moment a me
 - Big meter change (5+), middle of the screen: "Goodwill ▼ −8"
 - First drop tips: "Goodwill 0 means nobody enters your bus.", "Bus 0 means the bus dies for good.", "Park 0 locks you out. Park 100: the union takes your bus."
 - Main menu, New run with a saved run: "Start over?", "Your current run is lost.", buttons "Start over", "Cancel"
+
+## Demo video end card (demo APK only, data/demo.json)
+
+- Danfo Empire
+- Free on Android
+- github.com/karis-cod/DanfoEmpire

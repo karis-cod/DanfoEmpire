@@ -1,0 +1,36 @@
+{
+  "_note": "Demo video autopilot (src/autoload/demo.gd), used only by the demo APK (bash scripts/build_apk.sh demo) or the desktop with -- --demo. Follows docs/DEMO_SCRIPT.md. Seconds in pace.",
+  "seed": 20261206,
+  "pace": {
+    "menu": 6.0,
+    "menu_short": 3.0,
+    "crew": 3.0,
+    "sheet": 3.0,
+    "tip": 2.2,
+    "before_tap": 0.35,
+    "first_look": 1.2,
+    "between_notes": 0.45,
+    "call": 2.0,
+    "card_read": 3.0,
+    "card_result": 2.5,
+    "morning": 2.5,
+    "fuel_drag": 1.0,
+    "shop": 2.0,
+    "evening": 6.0,
+    "run_end": 4.0,
+    "short": 1.0,
+    "end_fade": 0.8
+  },
+  "passengers": ["regular", "regular", "student", "fake_note", "elder", "regular"],
+  "overpay": [1],
+  "fuel_extra": 10,
+  "routes": ["yaba", "ojuelegba", "oshodi", "mile12", "obalende", "ikorodu", "ojota"],
+  "days": [
+    { "calls": ["normal", "high"], "cards": ["roadside_officer", "radio_hit", "bus_preacher"] },
+    { "shop": "spare_tyre", "calls": ["high"], "cards": ["small_breakdown"], "card_after": [0], "end_after_card": true }
+  ],
+  "daily": { "calls": ["high"], "cards": ["tyre_puncture"], "card_after": [0], "end_after_card": true },
+  "choices": { "roadside_officer": 2, "radio_hit": 0, "bus_preacher": 0, "small_breakdown": 2, "tyre_puncture": 1 },
+  "locked_tile": 2,
+  "end_card": ["Danfo Empire", "Free on Android", "github.com/karis-cod/DanfoEmpire"]
+}

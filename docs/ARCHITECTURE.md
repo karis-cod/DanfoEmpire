@@ -47,6 +47,7 @@ scripts/         smoke.sh, build_apk.sh
 | `AudioBus` | Plays short sounds by name (`tap`, `coin`, `error`, `horn`). Applies the `sound` setting. |
 | `Contrast` | High-contrast mode: a full-screen filter on top of every scene, on when the `high_contrast` setting is on. |
 | `Mavuly` | Hackathon user tracking, Android only: `session-start` on launch, `heartbeat` every 30 s while the app is in front (paused in the background). Fails silently offline. Settings in `game.json` `mavuly`. Talks to no other system. |
+| `Demo` | Demo video autopilot, only in the demo APK (`bash scripts/build_apk.sh demo`, custom feature `demo`) or with `-- --demo`: plays `docs/DEMO_SCRIPT.md` by itself with real taps and a finger dot. Own save (`user://demo_save.json`), fixed seed (`Rng.fixed_seed`), and set passengers and cards through `GameState.script_types` / `script_cards`. Script in `data/demo.json`. Does nothing in normal builds. |
 
 ## 5. EventBus signals [PROPOSED contract]
 

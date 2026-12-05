@@ -11,7 +11,7 @@ A people-and-consequences management game for Android, built for the Mavuly Hack
 
 **Download (Android):** [64-bit, most phones](https://github.com/karis-cod/DanfoEmpire/releases/latest/download/danfo-empire-64bit.apk) · [32-bit, Android Go and old phones](https://github.com/karis-cod/DanfoEmpire/releases/latest/download/danfo-empire-32bit.apk) · [universal, any phone](https://github.com/karis-cod/DanfoEmpire/releases/latest/download/danfo-empire-universal.apk)
 
-**Demo video:** *link goes here*
+**Demo video:** [watch on Google Drive](https://drive.google.com/file/d/1f6D3JptDz1Z3brZgOPgWLadHMKzjAb-f/view?usp=sharing)
 
 ## How to play
 
@@ -40,8 +40,6 @@ First-time tips teach each thing the first time it happens. "How to play" on the
 ## Tech
 
 Godot 4.7.2, typed GDScript, Mobile renderer, Android APK. Plays fully offline, no ads, no accounts. The Android build sends anonymous session pings (a device id and a session id, nothing else) to the Mavuly Hackathon tracker so the organisers can count real players; with no internet it simply skips them. See `docs/ARCHITECTURE.md`.
-
-Built with Claude Code for AI-assisted coding, as permitted by the organizers. Hero did all the prompting.
 
 ## Developer
 

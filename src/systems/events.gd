@@ -85,6 +85,9 @@ func choose(choice_index: int) -> void:
 
 
 func _on_requested() -> void:
+	if not GameState.script_cards.is_empty():  # demo video: cards in a set order
+		_show(Data.find("events", "cards", GameState.script_cards.pop_front()))
+		return
 	var cards: Array = Data.load_file("events").get("cards", []) as Array
 	var base_count: int = 0
 	for c: Dictionary in cards:
@@ -101,7 +104,11 @@ func _on_requested() -> void:
 		# Nothing left to show: let the day go on rather than soft-lock.
 		EventBus.event_choice_made.emit("", -1, {})
 		return
-	current = pool[i] as Dictionary
+	_show(pool[i] as Dictionary)
+
+
+func _show(card: Dictionary) -> void:
+	current = card
 	var id: String = str(current["id"])
 	GameState.cards_seen.append(id)
 	GameState.card_id = id

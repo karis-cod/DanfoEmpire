@@ -10,9 +10,6 @@ set -eu
 cd "$(dirname "$0")/.."
 . scripts/godot_bin.sh
 
-# The open editor holds the godot-mcp port; do not start a second server.
-export GODOT_MCP_DISABLE_SERVER=1
-
 GODOT_BIN="$(find_godot)" || { echo "build_apk: Godot not found. Set GODOT." >&2; exit 1; }
 mkdir -p build && touch build/.gdignore  # screenshots in build/ must never be imported or exported
 # Release template signed with the Android debug key: installs on any phone and
@@ -35,6 +32,18 @@ export_one() {  # name v7a arm64
   [ -f "$apk" ] || { echo "build_apk: no $apk produced (run the export in the editor to see why)" >&2; exit 1; }
   echo "build_apk: $apk ($(du -h "$apk" | cut -f1))"
 }
+
+# Demo APK for recording the demo video (bash scripts/build_apk.sh demo): plays the run in
+# docs/DEMO_SCRIPT.md by itself (src/autoload/demo.gd). Its own app id and name, so it
+# installs beside the real game with its own save, and it never reports to Mavuly.
+if [ "${1:-}" = "demo" ]; then
+  sed -i -e 's|^custom_features=.*|custom_features="demo"|' \
+         -e 's|^package/unique_name=.*|package/unique_name="com.danfoempire.game.demo"|' \
+         -e 's|^package/name=.*|package/name="Danfo Empire Demo"|' export_presets.cfg
+  export_one demo true true
+  echo "Install it beside the game, start the phone's screen recorder, then open Danfo Empire Demo."
+  exit 0
+fi
 
 export_one 32bit true false
 export_one 64bit false true

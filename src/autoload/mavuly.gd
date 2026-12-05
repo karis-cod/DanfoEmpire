@@ -15,8 +15,8 @@ var _cfg: Dictionary
 
 
 func _ready() -> void:
-	if not OS.has_feature("android"):
-		return
+	if not OS.has_feature("android") or OS.has_feature("demo"):
+		return  # the demo APK plays itself: those sessions must not count
 	process_mode = Node.PROCESS_MODE_ALWAYS  # the pause menu still counts as playing
 	_cfg = Data.game()["mavuly"] as Dictionary
 	_http = HTTPRequest.new()

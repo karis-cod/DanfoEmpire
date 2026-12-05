@@ -186,6 +186,7 @@ func _next() -> void:
 
 @warning_ignore("integer_division")
 func _make() -> Dictionary:
+	var scripted: bool = not GameState.script_types.is_empty()  # demo video: never an exact payer
 	var type: Dictionary = _pick_type()
 	var route: Dictionary = _route()
 	var game: Dictionary = Data.game()
@@ -200,7 +201,7 @@ func _make() -> Dictionary:
 				paid = int(n)
 				break
 	# Exact payers hand over the fare: one tap (Change.collect), no change to give.
-	var exact: bool = not bool(type["fake"]) and int(type["discount"]) == 0 and Rng.chance(int(game["exact_pay_pct"]))
+	var exact: bool = not scripted and not bool(type["fake"]) and int(type["discount"]) == 0 and Rng.chance(int(game["exact_pay_pct"]))
 	if exact:
 		paid = fare
 	var stops: Array = route["stops"] as Array
@@ -225,6 +226,8 @@ func _make() -> Dictionary:
 
 
 func _pick_type() -> Dictionary:
+	if not GameState.script_types.is_empty():  # demo video: passengers in a set order
+		return Data.find("passengers", "types", GameState.script_types.pop_front())
 	var types: Array = Data.load_file("passengers")["types"] as Array
 	var weights: Array[int] = []
 	for t: Dictionary in types:

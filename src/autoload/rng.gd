@@ -2,6 +2,7 @@
 extends Node
 
 var _rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var fixed_seed: int = 0  # set only by the demo video autopilot
 
 # Where the generator is, so a resumed run rolls the same as before (SaveStore keeps it).
 var state: int:
@@ -17,6 +18,8 @@ func _init() -> void:
 
 # A new random seed for a normal (not daily) run.
 func fresh_seed() -> int:
+	if fixed_seed != 0:  # demo video: the same run every time
+		return fixed_seed
 	_rng.randomize()
 	return _rng.seed
 

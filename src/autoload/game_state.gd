@@ -37,6 +37,10 @@ var card_id: String = ""            # the card on screen in "card"
 var cards_seen: Array[String] = []  # card ids in the order shown this run (repeat rule)
 var ledger: Dictionary = {}         # today's ledger so far: line id -> naira
 var day_start: Dictionary = {}      # cash and meters when today's route began
+# Demo video only (src/autoload/demo.gd): passenger types and card ids to use next, in order.
+# Empty in normal play; never saved.
+var script_types: Array[String] = []
+var script_cards: Array[String] = []
 
 
 func reset() -> void:
@@ -70,6 +74,8 @@ func reset() -> void:
 	cards_seen = []
 	ledger = {}
 	day_start = {}
+	script_types = []
+	script_cards = []
 
 
 # Systems change cash and meters only through here: clamps meters to 0..100 and

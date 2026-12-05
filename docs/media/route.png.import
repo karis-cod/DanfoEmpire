@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bfe3pvq28voe1"
-path="res://.godot/imported/first_look.png-b8d1bbb82c3bb54919079cde05a3780d.ctex"
+uid="uid://dbtyef6dus5y8"
+path="res://.godot/imported/route.png-f80b837a1e991a1f8e90a85e488a3454.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://mockups/first_look.png"
-dest_files=["res://.godot/imported/first_look.png-b8d1bbb82c3bb54919079cde05a3780d.ctex"]
+source_file="res://docs/media/route.png"
+dest_files=["res://.godot/imported/route.png-f80b837a1e991a1f8e90a85e488a3454.ctex"]
 
 [params]
 
