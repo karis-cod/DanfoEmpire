@@ -361,7 +361,7 @@ Each choice rolls one of 3 results. Follow-ups (karma) come once a run after a c
 
 ## Running the bus (fare call, seats, fuel, owner)
 - Fare call: "Call your fare"; "N waiting · N seats free"; buttons "Cheap ₦200 · 7 board", "Normal ₦300 · 4 board", "High ₦450 · 2 board"
-- Day 1 and 2 hint: "High fare: more per rider, fewer board. Cheap: full bus, Goodwill up."
+- Day 1 and 2 hint: "High pays · Cheap fills"
 - Squeeze toggle: "Squeeze extra riders: ON/OFF" / "More cash · Bus wears · officers likelier"
 - Beside the passenger: "+N waiting", "Seats free N/N"; fuel is a gauge in the top bar (can icon, bar, number)
 - Exact payer: "Exact fare!", button "Collect ₦250"; Day 1 hint "Tap Collect"
@@ -458,3 +458,12 @@ Shown on the travel screen at every stop, and in the Route sheet the moment a me
 - Danfo Empire
 - Free on Android
 - github.com/karis-cod/DanfoEmpire
+
+## Short text (5 Dec: icons and numbers replace sentences)
+
+Replaces the route hints, weather chip lines, tip lines and How to play pages above.
+
+- Route card: name, then fuel, fare and crowd icons with numbers.
+- Weather chip: name, then icons with values (data/game.json "weather" chips).
+- Tips: "Pick crew"; "Fuel, route"; "New choices"; "Pick fare"; "Squeeze extras?"; "Tap notes"; "Tap Collect"; "Grant, Refuse?"; "Tap Reject"; "Pick one"; "Green choice"; "Day's profit"; "{strikes} strikes max"; "Red meter!"; "0 = empty bus"; "0 = dead bus"; "Avoid 0, 100"
+- How to play: The goal ({days} days, No debt); Meters (0 ends, 0 ends, 0/100 ends, -₦{debt_limit}); Meter levels (70+ helps, 30- hurts); Morning (Buy fuel, Pick route, Day {shop_day} shop); Fare call (High pays, Cheap fills); Seats (Squeeze extras, More wear); Change (Tap notes, Tap back); Passengers (Student discount, Elder patient, Fake note); Fuel (Drive burns, Empty ×{roadside}); Owner (Pay nightly, {strikes} strikes); Event cards (All cost, Some return); Upgrades (New choices, Paint riders); Crew (Earn rep, Unlock more); Winning (Survive {days})

@@ -51,7 +51,13 @@ func _ready() -> void:
 		inner.add_theme_constant_override("separation", 12)
 		panel.add_child(inner)
 		inner.add_child(_label(str(page["title"]), 52, INK))
-		inner.add_child(_label(Tips.fill(str(page["text"])), 38, MUTED))
+		var grid: GridContainer = GridContainer.new()  # "icon:value|icon:value"
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 48)
+		grid.add_theme_constant_override("v_separation", 16)
+		inner.add_child(grid)
+		for item: String in Tips.fill(str(page["text"])).split("|"):
+			grid.add_child(IconArt.chip(item.get_slice(":", 0), item.get_slice(":", 1)))
 	_again = Button.new()
 	_again.theme_type_variation = "Flat"
 	_again.custom_minimum_size = Vector2(0, 126)

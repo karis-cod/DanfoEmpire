@@ -142,9 +142,9 @@ func _morning_step(r: Node) -> void:
 			await t.finished
 	for id: Variant in _cfg["routes"] as Array:
 		if str(id) in GameState.routes_today:
-			await _tap(_find(m, str(Data.find("routes", "routes", str(id))["name"]) + " ·"))
+			await _tap(_route_card(m, str(id)))
 			return
-	await _tap(_find(m, " · needs "))
+	await _tap(_route_card(m, GameState.routes_today[0]))
 
 
 func _call_step(r: Node) -> void:
@@ -330,6 +330,13 @@ func _route() -> Node:
 
 
 # Last visible button whose text holds `text` (the last one is on top).
+func _route_card(m: Node, id: String) -> Button:
+	for n: Node in m.find_children("*", "Button", true, false):
+		if n.get_meta("route", "") == id and not n.is_queued_for_deletion():
+			return n as Button
+	return null
+
+
 func _find(root: Node, text: String) -> Button:
 	if root == null:
 		return null

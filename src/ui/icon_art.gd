@@ -8,7 +8,7 @@ const ICONS: Array[String] = [
 	"goodwill", "bus", "park", "rain", "fuel", "tout", "officer", "breakdown", "crowd",
 	"dispute", "bag", "rival", "roadblock", "friend", "radio",
 	"preacher", "hawker", "sick", "flood", "pothole", "tyre", "phone",
-	"seat", "engine", "horn", "cashbox", "driver",
+	"seat", "engine", "horn", "cashbox", "driver", "clock",
 ]
 const INK: Color = Color("#16130F")
 const SAND: Color = Color("#E6D3B3")
@@ -46,6 +46,22 @@ func _init(icon_name: String = "", side: float = 64.0) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
+# An icon and its short value, side by side: used instead of sentences.
+static func chip(icon_name: String, value: String, text_size: int = 40) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if icon_name != "":
+		row.add_child(IconArt.new(icon_name, text_size * 1.4))
+	var l: Label = Label.new()
+	l.text = value
+	l.add_theme_font_size_override("font_size", text_size)
+	l.add_theme_color_override("font_color", INK)
+	l.add_theme_font_override("font", Ui.font(800))
+	row.add_child(l)
+	return row
+
+
 func _draw() -> void:
 	var side: float = minf(size.x, size.y)
 	if _texture != null:
@@ -54,6 +70,11 @@ func _draw() -> void:
 	var s: float = side / 100.0
 	draw_set_transform((size - Vector2(100, 100) * s) / 2, 0.0, Vector2(s, s))
 	match icon:
+		"clock":
+			draw_circle(Vector2(50, 50), 42, INK)
+			draw_circle(Vector2(50, 50), 32, PAPER)
+			draw_line(Vector2(50, 50), Vector2(50, 28), INK, 8)
+			draw_line(Vector2(50, 50), Vector2(68, 56), INK, 8)
 		"goodwill":
 			draw_circle(Vector2(33, 40), 20, BAD)
 			draw_circle(Vector2(67, 40), 20, BAD)

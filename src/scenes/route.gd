@@ -185,7 +185,7 @@ func _fill_call(crowd: int, seats_free: int) -> void:
 		chip.add_theme_stylebox_override("panel", Ui.box(PAPER, 12, 0, Ui.OUTLINE, 14))
 		chip.add_child(_label(fact, Ui.LABEL, INK))
 		facts.add_child(chip)
-	var hint: String = "High fare: more per rider, fewer board. Cheap: full bus, Goodwill up."
+	var hint: String = "High pays · Cheap fills"
 	_call_box.add_child(_centred(hint if GameState.day <= 2 else "", 36, MUTED))
 	var spacer: Control = Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL

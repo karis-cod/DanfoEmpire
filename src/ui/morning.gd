@@ -83,34 +83,51 @@ func show_day() -> void:
 	_box.add_child(spacer)
 	_add_fuel()
 	for id: String in GameState.routes_today:
-		var r: Dictionary = Data.find("routes", "routes", id)
-		var b: Button = Button.new()
-		var need: int = DayLoop.fuel_need(id) * (r["stops"] as Array).size()
-		b.text = "%s · needs %d fuel\n%s" % [r["name"], need, r["hint"]]
-		b.theme_type_variation = "Choice"  # three equal choices; each one starts the day
-		b.add_theme_font_size_override("font_size", Ui.BODY + 2)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.custom_minimum_size = Vector2(0, 180)
-		b.pressed.connect(_pick.bind(str(r["id"])))
-		_box.add_child(b)
+		_box.add_child(_route_button(id))
 	visible = true
 
 
-# Today's condition: icon, name and its one-line effect, in a chip.
+# A destination: its name, then fuel needed, fare and crowd as icons with numbers.
+func _route_button(id: String) -> Button:
+	var r: Dictionary = Data.find("routes", "routes", id)
+	var b: Button = Button.new()
+	b.theme_type_variation = "Choice"  # three equal choices; each one starts the day
+	b.custom_minimum_size = Vector2(0, 190)
+	b.set_meta("route", id)  # the demo autopilot finds it by this
+	b.pressed.connect(_pick.bind(id))
+	var col: VBoxContainer = VBoxContainer.new()
+	col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(col)
+	col.add_child(_label(str(r["name"]), Ui.BODY + 8, INK))
+	var row: HBoxContainer = _row(56)
+	col.add_child(row)
+	row.add_child(IconArt.chip("fuel", str(DayLoop.fuel_need(id) * (r["stops"] as Array).size())))
+	row.add_child(IconArt.chip("tout", "₦%d–%d" % [int(r["fare"][0]), int(r["fare"][1])]))
+	row.add_child(IconArt.chip("crowd", "%d–%d" % [int(r["crowd"][0]), int(r["crowd"][1])]))
+	return b
+
+
+func _row(gap: int) -> HBoxContainer:
+	var row: HBoxContainer = HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", gap)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return row
+
+
+# Today's condition: icon and name, then each effect as an icon with its value.
 func _weather_chip() -> PanelContainer:
 	var w: Dictionary = Data.find("game", "weather", GameState.weather)
 	var chip: PanelContainer = PanelContainer.new()
 	chip.add_theme_stylebox_override("panel", Ui.box(Color("#FFFAF0"), 20, 0, Ui.OUTLINE, 16))
 	chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	var row: HBoxContainer = HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	var row: HBoxContainer = _row(36)
 	chip.add_child(row)
-	if str(w.get("icon", "")) != "":
-		var icon: IconArt = IconArt.new(str(w["icon"]), 56)
-		row.add_child(icon)
-	var text: Label = _label("%s · %s" % [w.get("name", ""), w.get("text", "")], 38, INK)
-	text.add_theme_font_override("font", Ui.font(800))
-	row.add_child(text)
+	row.add_child(IconArt.chip(str(w.get("icon", "")), str(w.get("name", ""))))
+	for effect: Array in w.get("chips", []):
+		row.add_child(IconArt.chip(str(effect[0]), str(effect[1])))
 	return chip
 
 
@@ -138,7 +155,11 @@ func _add_fuel() -> void:
 			_fill = maxi(_fill, DayLoop.fuel_need(id) * (Data.find("routes", "routes", id)["stops"] as Array).size())
 		_fill = mini(maxi(_fill, GameState.fuel), tank)
 	_fill = clampi(_fill, GameState.fuel, most)
-	var info: Label = _label("", 40, INK)
+	var info: HBoxContainer = _row(56)
+	var level: HBoxContainer = IconArt.chip("fuel", "", 48)
+	var bill: HBoxContainer = IconArt.chip("cashbox", "", 48)
+	info.add_child(level)
+	info.add_child(bill)
 	_box.add_child(info)
 	var slider: HSlider = HSlider.new()
 	slider.min_value = 0
@@ -155,7 +176,8 @@ func _add_fuel() -> void:
 		if int(slider.value) != _fill:
 			slider.set_value_no_signal(_fill)  # cannot go below the tank or past the cash
 		var cost: int = (_fill - GameState.fuel) * price
-		info.text = "Fuel: tank %d → %d  ·  %s  (₦%d a unit)" % [GameState.fuel, _fill, Ui.naira(cost), price]
+		(level.get_child(1) as Label).text = "%d → %d" % [GameState.fuel, _fill]
+		(bill.get_child(1) as Label).text = Ui.naira(cost)
 	slider.value_changed.connect(show)
 	show.call(slider.value)
 	_box.add_child(slider)
